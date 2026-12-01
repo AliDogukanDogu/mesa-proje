@@ -37,10 +37,40 @@ pytest                                   # testler
 | `mesa/agirlik.py` | karar matrisi ve ağırlıklar | A, C |
 | `mesa/sinyal.py` | skor, risk ayarı, filtre, sonuç | A |
 | `mesa/backtest.py` | walk-forward, metrikler | B, A |
-| `mesa/servis.py` | arayüzün çağırdığı fonksiyonlar | A |
+| `mesa/servis.py` | arayüzün çağırdığı fonksiyonlar, günlük hat | A |
+| `mesa/yayin.py` | yayınlanan özet dosyaları okuma/yazma | A |
 | `mesa/cli.py` | `mesa` komutları | B |
 | `app.py`, `pages/` | Streamlit sayfaları | D |
 | `tests/` | testler | herkes |
+
+## Yayın: nasıl çalışıyor?
+
+```
+GitHub Actions (veri.yml, her iş günü 19:00)          Streamlit Community Cloud
+  mesa veri-indir  → Yahoo Finance                      app.py + pages/
+  mesa degerlendir → ayın ilk pazartesi                 mesa.servis → yayın dosyalarını okur
+  mesa backtest    → değerlendirmeden sonra                    ▲
+  mesa gunluk      → sinyaller + data/yayin/*                  │
+        │                                                      │
+        └──── "veri" dalına yazar (mesa.db + yayin/) ──────────┘
+```
+
+- `veri` dalı otomatik üretilir; elle değiştirmeyin. Arayüz dosyaları
+  `config/ayarlar.yaml → yayin.url` adresinden okur.
+- Yayınlanmış veri yoksa arayüz örnek veriyle açılır ve bunu sayfada belirtir.
+- Elle çalıştırma: GitHub → Actions → "Veri ve sinyal" → Run workflow
+  (değerlendirme, backtest ve tek seferlik hold-out seçenekleriyle).
+- Hold-out testi yalnız bir kez çalışır; ikinci denemede uyarı verir ve denemeyi kaydeder.
+- Değerlendirme, hold-out çalışana kadar hold-out dönemine (1 Kas 2025 – 31 Eki 2026) dokunmaz.
+
+## Entegrasyon notları (A)
+
+- B ve D'nin pull request'lerindeki dosyalar içeriği değiştirilmeden doğru klasörlere alındı
+  (`pages/`, `tests/`); B'nin ilk betikleri `mesa_rolB_Kerem/` klasöründe arşiv olarak duruyor.
+- Paketin uçtan uca çalışması için eksik kalan parçalar yazıldı ve dosya başlarında not düşüldü:
+  `mesa/veri.py`, `mesa/db.py`, `backtest.pencereler/islemleri_simule_et/ozsermaye_egrisi` (B),
+  `degerlendirme.test1–test6`, `karneleri_uret`, `agirlik.agirliklari_hesapla` (C).
+  Sahipleri kendi sürümlerini getirirse fonksiyon imzaları aynı kaldığı sürece yerine konabilir.
 
 ## Nereden başlarım?
 

@@ -43,6 +43,8 @@ class Karne:
     marjinal_guven_araligi: tuple[float, float] = (0.0, 0.0)  # Test 7, %95
     karar: Karar = Karar.RED
     agirlik: float = 0.0
+    testler: dict[str, bool | None] = field(default_factory=dict)  # "Test 1".."Test 7" -> gecti mi
+    ic_bozunma: dict[str, float] = field(default_factory=dict)     # {"1G": ic, "5G": ic, ...}
 
 
 @dataclass
@@ -66,6 +68,7 @@ class Islem:
     cikis_fiyati: float
     getiri: float            # maliyet sonrasi
     cikis_nedeni: str        # SAT | skor<=0 | zarar-kes | sure
+    agirlik: float = 0.0     # portfoydeki pay (islem basi risk %1 kuralindan)
 
 
 @dataclass
@@ -75,3 +78,4 @@ class Metrikler:
     sharpe: float
     max_dusus: float
     islem_sayisi: int
+    rastgele_dagilim: list[float] = field(default_factory=list)  # rastgele stratejilerin toplam getirisi (%)
