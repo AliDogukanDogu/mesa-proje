@@ -9,7 +9,7 @@ import pandas as pd
 def _sayfa_modulunu_yukle():
     """pages/ altindaki hisse detayi modulunu dosya adindan bagimsiz yukler."""
     pages_dizini = Path(__file__).resolve().parent.parent / "pages"
-    adaylar = sorted(pages_dizini.glob("*hisse*.py"))
+    adaylar = sorted(pages_dizini.glob("*[Hh]isse*.py"))
     assert adaylar, "pages/ klasorunde hisse detayi dosyasi bulunamadi."
     spec = importlib.util.spec_from_file_location("hisse_detayi_sayfasi", adaylar[0])
     modul = importlib.util.module_from_spec(spec)

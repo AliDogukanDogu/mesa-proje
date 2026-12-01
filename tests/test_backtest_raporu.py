@@ -10,7 +10,7 @@ import pandas as pd
 def _sayfa_modulunu_yukle():
     """pages/ altindaki backtest raporu modulunu dosya adindan bagimsiz yukler."""
     pages_dizini = Path(__file__).resolve().parent.parent / "pages"
-    adaylar = sorted(pages_dizini.glob("*backtest*.py"))
+    adaylar = sorted(pages_dizini.glob("*[Bb]acktest*.py"))
     assert adaylar, "pages/ klasorunde backtest raporu dosyasi bulunamadi."
     spec = importlib.util.spec_from_file_location("backtest_raporu_sayfasi", adaylar[0])
     modul = importlib.util.module_from_spec(spec)

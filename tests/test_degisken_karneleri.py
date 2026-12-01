@@ -10,7 +10,7 @@ import pandas as pd
 def _sayfa_modulunu_yukle():
     """pages/ altindaki degisken karneleri modulunu dosya adindan bagimsiz yukler."""
     pages_dizini = Path(__file__).resolve().parent.parent / "pages"
-    adaylar = sorted(pages_dizini.glob("*karne*.py"))
+    adaylar = sorted(pages_dizini.glob("*[Kk]arne*.py"))
     assert adaylar, "pages/ klasorunde degisken karneleri dosyasi bulunamadi."
     spec = importlib.util.spec_from_file_location("degisken_karneleri_sayfasi", adaylar[0])
     modul = importlib.util.module_from_spec(spec)

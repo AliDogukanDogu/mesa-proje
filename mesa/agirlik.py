@@ -134,4 +134,4 @@ def agirliklari_hesapla(karneler: list[Karne], onceki: dict[str, float] | None =
         oran = float(c["yumusatma_yeni"])
         karisik = {a: oran * yeni[a] + (1 - oran) * float(onceki.get(a, yeni[a])) for a in yeni}
         yeni = hesapla(karisik)
-    return {a: round(v, 6) for a, v in yeni.items()}
+    return yeni
