@@ -203,9 +203,11 @@ def gunluk_calistir() -> None:
         gunluk["tarih"] = pd.to_datetime(gunluk["tarih"])
         bas = gunluk["tarih"].max() + pd.Timedelta(days=1)
     yeni = pd.DataFrame()
-    if bas <= son_gun and ag.get("agirliklar"):
-        yeni = backtest.sinyal_tablosu(b, ag["agirliklar"], ag.get("isaretler", {}), bas, son_gun,
-                                       karne_listesi)
+    if bas <= son_gun:
+        # Aktif degisken yoksa agirliklar bostur: motor tanimi geregi her hisse icin S = 0 ve
+        # BEKLE uretir (ya da rejim bayragi aciksa "Sistem devre disi").
+        yeni = backtest.sinyal_tablosu(b, ag.get("agirliklar", {}), ag.get("isaretler", {}), bas,
+                                       son_gun, karne_listesi)
         bos_gunluk = gunluk is None or gunluk.empty
         yeni["kaynak"] = np.where((yeni["tarih"] < son_gun) & bos_gunluk, "geri hesap", "canlı")
     parcalar = [d for d in (gunluk, yeni) if d is not None and not d.empty]
@@ -253,6 +255,7 @@ def _yayini_tamamla(b, son_gun: pd.Timestamp) -> None:
         "son_veri_gunu": son_gun.date().isoformat(),
         "rejim_nedeni": sinyal.rejim_nedeni(b.piyasa, son_gun.date()),
         "askidaki_seriler": kalite.loc[kalite["askida"], "seri"].tolist() if not kalite.empty else [],
+        "aktif_degisken_sayisi": len(ag.get("agirliklar") or {}),
         "agirlik_kesimi": ag.get("kesim"),
         "agirlik_tarihi": ag.get("tarih"),
         "holdout_karari": holdout.get("karar") if holdout else None,

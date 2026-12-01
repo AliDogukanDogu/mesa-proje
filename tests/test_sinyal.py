@@ -73,3 +73,8 @@ def test_sat_ve_bekle():
     w = {"a": 0.5, "b": 0.5}
     assert _hesapla({"a": 0.0, "b": 0.0}, w).sonuc == Sonuc.SAT
     assert _hesapla({"a": 0.6, "b": 0.5}, w).sonuc == Sonuc.BEKLE
+
+
+def test_aktif_degisken_yoksa_bekle():
+    s = _hesapla({}, {})
+    assert (s.skor, s.sonuc, s.katkilar) == (0.0, Sonuc.BEKLE, [])
