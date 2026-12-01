@@ -4,47 +4,227 @@ Kurallar (Kapsam belgesi "Varlik evreni ve veri kaynaklari", SRS FG-01..03):
 - Yahoo kodu: hisse kodu + ".IS"; piyasa serileri config/hisseler.yaml'da.
 - Bosluklar yalniz ILERIYE dogru doldurulur (ffill). Geriye doldurma YASAK.
 - Makro veri yayin_tarihi'nden once kullanilamaz.
+
+Not (entegrasyon, A): B'nin ilk betikleri mesa_rolB_Kerem/ klasorunde (veri_indir.py,
+veri_temizle.py). Buradaki fonksiyonlar ayni mantigi paketin arayuzune tasir: tam OHLCV,
+artimli guncelleme, kalite tablosu.
 """
 
-from datetime import date
+import csv
+import time
+from datetime import date, timedelta
+from pathlib import Path
 
+import numpy as np
 import pandas as pd
+from sqlalchemy import select, text
+
+from mesa import db
+from mesa.ayarlar import CONFIG, ayarlar, bugun, hisse_kodlari, hisseler
+
+SUTUNLAR = ["acilis", "yuksek", "dusuk", "kapanis", "hacim"]
+
+
+def yahoo_kodu(kod: str) -> str:
+    """Hisse icin KOD.IS, piyasa serisi icin config'deki Yahoo kodu."""
+    return hisseler()["piyasa_serileri"].get(kod, f"{kod}.IS")
+
+
+def _bos_fiyat() -> pd.DataFrame:
+    bos = pd.DataFrame(columns=SUTUNLAR, dtype=float)
+    bos.index = pd.DatetimeIndex([], name="tarih")
+    return bos
 
 
 def fiyat_indir(yahoo_kodu: str, baslangic: date, bitis: date | None = None) -> pd.DataFrame:
-    """TODO(B): yfinance ile gunluk OHLCV indir.
+    """yfinance ile gunluk OHLCV indirir.
 
     Donus: index=tarih, sutunlar = acilis, yuksek, dusuk, kapanis, hacim (duzeltilmis fiyat).
     """
-    raise NotImplementedError("B: veri.fiyat_indir")
+    import yfinance as yf
+
+    son = (bitis + timedelta(days=1)).isoformat() if bitis else None
+    ham = yf.download(yahoo_kodu, start=baslangic.isoformat(), end=son, auto_adjust=True,
+                      progress=False, threads=False)
+    if ham is None or ham.empty:
+        return _bos_fiyat()
+    if isinstance(ham.columns, pd.MultiIndex):
+        ham.columns = ham.columns.get_level_values(0)
+    ham = ham.rename(columns={"Open": "acilis", "High": "yuksek", "Low": "dusuk",
+                              "Close": "kapanis", "Volume": "hacim"})
+    df = ham[[c for c in SUTUNLAR if c in ham.columns]].astype(float)
+    idx = pd.to_datetime(df.index)
+    if idx.tz is not None:
+        idx = idx.tz_localize(None)
+    df.index = pd.DatetimeIndex(idx.normalize(), name="tarih")
+    return df.dropna(how="all")
+
+
+def _hisseleri_yaz() -> None:
+    satirlar = [{"kod": h["kod"], "ad": h.get("ad"), "sektor": h.get("sektor")}
+                for h in hisseler()["hisseler"]]
+    with db.baglanti().begin() as baglan:
+        baglan.execute(text("INSERT OR REPLACE INTO hisse (kod, ad, sektor) VALUES (:kod, :ad, :sektor)"),
+                       satirlar)
+
+
+def _son_tarih(kod: str) -> date | None:
+    with db.baglanti().connect() as baglan:
+        deger = baglan.execute(text("SELECT MAX(tarih) FROM fiyat WHERE kod = :kod"),
+                               {"kod": kod}).scalar()
+    return date.fromisoformat(deger) if deger else None
+
+
+def _fiyat_yaz(kod: str, df: pd.DataFrame) -> None:
+    if df.empty:
+        return
+    satirlar = []
+    for tarih, s in df.iterrows():
+        satir = {"kod": kod, "tarih": pd.Timestamp(tarih).date().isoformat()}
+        for c in SUTUNLAR:
+            v = s.get(c, np.nan)
+            satir[c] = None if pd.isna(v) else float(v)
+        satirlar.append(satir)
+    with db.baglanti().begin() as baglan:
+        baglan.execute(text(
+            "INSERT OR REPLACE INTO fiyat (kod, tarih, acilis, yuksek, dusuk, kapanis, hacim) "
+            "VALUES (:kod, :tarih, :acilis, :yuksek, :dusuk, :kapanis, :hacim)"), satirlar)
+
+
+def _kalite_yaz(seri: str, sorunlar: list[dict]) -> None:
+    if not sorunlar:
+        return
+    satirlar = [{"seri": seri, "tarih": pd.Timestamp(s["tarih"]).date().isoformat(),
+                 "sorun_turu": s["sorun_turu"]} for s in sorunlar]
+    with db.baglanti().begin() as baglan:
+        baglan.execute(text("INSERT OR REPLACE INTO kalite (seri, tarih, sorun_turu) "
+                            "VALUES (:seri, :tarih, :sorun_turu)"), satirlar)
 
 
 def hepsini_guncelle(baslangic: date) -> None:
-    """TODO(B): 20 hisse + 8 seriyi indir; veritabaninda olan son gunden sonrasini ekle."""
-    raise NotImplementedError("B: veri.hepsini_guncelle")
+    """20 hisse + 8 seriyi indirir; veritabaninda olan son gunden sonrasini ekler (artimli)."""
+    db.tablolari_olustur()
+    _hisseleri_yaz()
+    kodlar = hisse_kodlari() + list(hisseler()["piyasa_serileri"])
+    for kod in kodlar:
+        son = _son_tarih(kod)
+        # Son gunu de yeniden indir: gun ici yazilmis eksik bir mum varsa duzelir.
+        bas = son if son else baslangic
+        if bas > bugun():
+            continue
+        ham = _bos_fiyat()
+        for deneme in range(3):
+            try:
+                ham = fiyat_indir(yahoo_kodu(kod), bas)
+                break
+            except Exception as hata:  # ag hatasi, Yahoo kisiti
+                print(f"  {kod}: indirme hatasi ({hata}); tekrar deneniyor")
+                time.sleep(3 * (deneme + 1))
+        if ham.empty:
+            print(f"  {kod}: yeni veri yok")
+            continue
+        temiz, sorunlar = temizle(ham)
+        _fiyat_yaz(kod, temiz)
+        _kalite_yaz(kod, sorunlar)
+        print(f"  {kod}: {len(temiz)} gun yazildi")
+        time.sleep(0.5)
 
 
 def temizle(df: pd.DataFrame) -> tuple[pd.DataFrame, list[dict]]:
-    """TODO(B): tekrarlari sil, ffill uygula, sifir hacim ve |z|>6 degerleri isaretle.
+    """Tekrarlari siler, ffill uygular, sifir hacim ve |z|>6 degerleri isaretler.
 
     Donus: (temiz tablo, sorun listesi [{'tarih':..., 'sorun_turu':...}])
     """
-    raise NotImplementedError("B: veri.temizle")
-
-
-def kalite_raporu() -> pd.DataFrame:
-    """TODO(B): seri basina eksik gun orani, aykiri sayisi, son tarih, askida mi?
-
-    Bitti olcutu: her seride eksik gun < %2 (B1).
-    """
-    raise NotImplementedError("B: veri.kalite_raporu")
+    if df.empty:
+        return df.copy(), []
+    df = df[~df.index.duplicated(keep="last")].sort_index().copy()
+    sorunlar: list[dict] = []
+    if "kapanis" in df.columns:
+        for t in df.index[df["kapanis"].isna()]:
+            sorunlar.append({"tarih": t, "sorun_turu": "eksik"})
+    df = df.ffill()  # yalniz ileriye dogru
+    if "hacim" in df.columns and (df["hacim"] > 0).any():
+        for t in df.index[df["hacim"] == 0]:
+            sorunlar.append({"tarih": t, "sorun_turu": "sifir_hacim"})
+    if "kapanis" in df.columns and len(df) > 2:
+        getiri = np.log(df["kapanis"].where(df["kapanis"] > 0)).diff()
+        std = getiri.std()
+        if std and std > 0:
+            z = (getiri - getiri.mean()) / std
+            for t in df.index[z.abs() > float(ayarlar()["veri"]["aykiri_z"])]:
+                sorunlar.append({"tarih": t, "sorun_turu": "aykiri"})
+    return df, sorunlar
 
 
 def fiyat_oku(kod: str) -> pd.DataFrame:
-    """TODO(B): veritabanindan bir hissenin/serinin fiyat tablosunu oku."""
-    raise NotImplementedError("B: veri.fiyat_oku")
+    """Veritabanindan bir hissenin/serinin fiyat tablosunu okur (yoksa bos tablo)."""
+    yol = db.veritabani_yolu()
+    if not yol.exists():
+        return _bos_fiyat()
+    sorgu = select(db.fiyat).where(db.fiyat.c.kod == kod).order_by(db.fiyat.c.tarih)
+    try:
+        with db.baglanti().connect() as baglan:
+            df = pd.read_sql(sorgu, baglan)
+    except Exception:
+        return _bos_fiyat()
+    if df.empty:
+        return _bos_fiyat()
+    df.index = pd.DatetimeIndex(pd.to_datetime(df["tarih"]), name="tarih")
+    return df[SUTUNLAR].astype(float)
+
+
+def kalite_raporu() -> pd.DataFrame:
+    """Seri basina eksik gun orani, aykiri sayisi, son tarih, askida mi?
+
+    Hisseler BIST takvimine (XU100 gunleri), diger seriler is gunlerine gore olculur.
+    Bitti olcutu: her seride eksik gun < %2 (B1).
+    """
+    v = ayarlar()["veri"]
+    xu = fiyat_oku("XU100")
+    takvim = xu.index
+    with db.baglanti().connect() as baglan:
+        aykiri = pd.read_sql(text("SELECT seri, COUNT(*) AS n FROM kalite "
+                                  "WHERE sorun_turu = 'aykiri' GROUP BY seri"), baglan)
+    aykiri_say = dict(zip(aykiri["seri"], aykiri["n"]))
+    satirlar = []
+    for kod in hisse_kodlari() + list(hisseler()["piyasa_serileri"]):
+        df = fiyat_oku(kod)
+        if df.empty:
+            satirlar.append({"seri": kod, "eksik_oran": 1.0, "aykiri": 0, "son_tarih": None,
+                             "askida": True})
+            continue
+        ilk, son = df.index.min(), df.index.max()
+        if kod in hisse_kodlari() and len(takvim):
+            beklenen = takvim[(takvim >= ilk) & (takvim <= son)]
+        else:
+            beklenen = pd.bdate_range(ilk, son)
+        eksik = 1.0 - len(df.index.intersection(beklenen)) / max(len(beklenen), 1)
+        bayat = (bugun() - son.date()).days > int(v["bayat_gun"])
+        satirlar.append({"seri": kod, "eksik_oran": round(max(eksik, 0.0), 4),
+                         "aykiri": int(aykiri_say.get(kod, 0)), "son_tarih": son.date().isoformat(),
+                         "askida": bool(eksik > float(v["eksik_esik"]) or bayat)})
+    return pd.DataFrame(satirlar)
 
 
 def makro_oku(seri: str, bugun: date) -> pd.Series:
-    """TODO(B, Should): EVDS'den (yedek: CSV) gelen seri; yalniz yayin_tarihi <= bugun olanlar."""
-    raise NotImplementedError("B: veri.makro_oku")
+    """(Should) Makro seri; yalniz yayin_tarihi <= bugun olan degerler.
+
+    Kaynak: config/makro.csv (sutunlar: seri, tarih, deger, yayin_tarihi). EVDS anahtari olmadan
+    calisabilmek icin CSV yedegi kullanilir; dosya yoksa bos seri doner ve ilgili degiskenler
+    degerlendirmede veri yetersizligi nedeniyle elenir.
+    """
+    yol = Path(CONFIG / "makro.csv")
+    if not yol.exists():
+        return pd.Series(dtype=float, name=seri)
+    tarihler, degerler = [], []
+    with yol.open(encoding="utf-8") as f:
+        for satir in csv.DictReader(f):
+            if satir.get("seri") != seri:
+                continue
+            yayin = date.fromisoformat(satir.get("yayin_tarihi") or satir["tarih"])
+            if yayin <= bugun:
+                # Deger, yayinlandigi gunden itibaren kullanilabilir (look-ahead onlemi).
+                tarihler.append(pd.Timestamp(yayin))
+                degerler.append(float(satir["deger"]))
+    return pd.Series(degerler, index=pd.DatetimeIndex(tarihler, name="tarih"),
+                     name=seri, dtype=float).sort_index()

@@ -1,0 +1,86 @@
+# Gunluk veri, degerlendirme ve sinyal hatti. SORUMLU: A.
+# Her is gunu 19:00 (Istanbul) calisir; sonuclari "veri" dalina yazar. Arayuz oradan okur.
+# Ayin ilk pazartesi gunu degerlendirme (7 test + agirliklar) ve walk-forward backtest de calisir.
+name: Veri ve sinyal
+on:
+  schedule:
+    - cron: "0 16 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      degerlendir:
+        description: "7 testi ve agirliklari yeniden hesapla"
+        type: boolean
+        default: false
+      backtest:
+        description: "Walk-forward backtest ve rastgele kiyas"
+        type: boolean
+        default: false
+      holdout:
+        description: "Hold-out testini calistir (YALNIZ BIR KEZ yapilir)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: veri
+  cancel-in-progress: false
+
+jobs:
+  hat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt && pip install -e .
+
+      - name: Onceki veriyi al (veri dali)
+        run: |
+          mkdir -p data
+          if git ls-remote --exit-code --heads origin veri >/dev/null; then
+            git fetch --depth=1 origin veri
+            git archive FETCH_HEAD | tar -x -C data
+            echo "ILK_CALISMA=0" >> "$GITHUB_ENV"
+          else
+            echo "ILK_CALISMA=1" >> "$GITHUB_ENV"
+          fi
+
+      - name: Fiyatlari guncelle
+        run: mesa veri-indir
+
+      - name: Degerlendirme
+        run: |
+          gun=$(date -u +%d); hafta_gunu=$(date -u +%u)
+          if [ "${{ inputs.degerlendir }}" = "true" ] || [ "$ILK_CALISMA" = "1" ] || { [ "$hafta_gunu" = "1" ] && [ "$gun" -le 7 ]; }; then
+            mesa degerlendir
+            echo "BACKTEST_GEREK=1" >> "$GITHUB_ENV"
+          fi
+
+      - name: Walk-forward backtest
+        if: inputs.backtest || env.BACKTEST_GEREK == '1'
+        run: mesa backtest
+
+      - name: Hold-out (tek sefer)
+        if: inputs.holdout
+        run: mesa backtest --holdout
+
+      - name: Gunluk sinyaller ve yayin
+        run: mesa gunluk
+
+      - name: veri dalina yaz
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd data
+          git init -q -b veri
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          printf '# MESA veri dali\n\nGitHub Actions (veri.yml) tarafindan otomatik uretilir. Elle degistirmeyin.\n' > README.md
+          git add -A
+          git commit -qm "Veri: $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" veri

@@ -43,3 +43,7 @@ backtest:
   maliyet_duyarlilik: [0.001, 0.003]
   max_tutma_gun: 20
   rastgele_simulasyon: 1000
+
+yayin:
+  # GitHub Actions'in her is gunu guncelledigi ozet dosyalar (veri dali). Arayuz buradan okur.
+  url: "https://raw.githubusercontent.com/AliDogukanDogu/mesa-proje/veri/yayin"

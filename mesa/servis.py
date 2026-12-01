@@ -1,19 +1,23 @@
 """Servis katmani: arayuzun ve komut satirinin cagirdigi TEK giris noktasi. SORUMLU: A.
 
 D (arayuz) yalniz bu dosyadaki fonksiyonlari kullanir.
-Gercek motorlar hazir olana kadar ornek_* fonksiyonlari sahte veri dondurur;
-boylece arayuz Gun 6'dan itibaren bagimsiz gelistirilebilir.
+Yayinlanmis gercek veri (mesa.yayin) bulunamazsa ornek_* fonksiyonlari sahte veri dondurur ve
+ORNEK_MOD = True olur; arayuz bunu kullaniciya bildirir.
 """
 
-from datetime import timedelta
+import json
+from dataclasses import asdict
+from datetime import date, datetime, timedelta
 
 import numpy as np
 import pandas as pd
+from sqlalchemy import text
 
-from mesa.ayarlar import bugun, hisse_kodlari
+from mesa import yayin
+from mesa.ayarlar import ayarlar, bugun, hisse_kodlari
 from mesa.tipler import Karar, Karne, Metrikler, Sinyal, Sonuc
 
-ORNEK_MOD = True  # Gun 9'da A gercek motorlara baglayinca False olur.
+ORNEK_MOD = not yayin.mevcut_mu()
 
 
 # ---------- Arayuzun kullandigi fonksiyonlar ----------
@@ -34,40 +38,302 @@ def karneler() -> list[Karne]:
 
 
 def backtest_ozeti() -> tuple[pd.Series, Metrikler]:
-    """Backtest sayfasi: (ozsermaye egrisi, metrikler)."""
+    """Backtest sayfasi: (ozsermaye egrisi, metrikler).
+
+    Gercek modda egri iki sutunlu bir tablodur: strateji (ozsermaye) ve xu100 (endeks).
+    """
     return _ornek_backtest() if ORNEK_MOD else _gercek_backtest()
+
+
+def durum() -> dict:
+    """Son guncelleme, veri tarihi, rejim bayragi ve hold-out sonucu (meta.json)."""
+    return yayin.oku_json("meta.json", {}) or {}
 
 
 # ---------- Komut satirinin kullandigi fonksiyonlar ----------
 
+def _karne_sozluk(k: Karne) -> dict:
+    d = asdict(k)
+    d["karar"] = k.karar.value
+    d["marjinal_guven_araligi"] = list(k.marjinal_guven_araligi)
+    return d
+
+
+def _karne_nesne(d: dict) -> Karne:
+    d = dict(d)
+    d["karar"] = Karar(d.get("karar", "RED"))
+    d["marjinal_guven_araligi"] = tuple(d.get("marjinal_guven_araligi", (0.0, 0.0)))
+    alanlar = Karne.__dataclass_fields__
+    return Karne(**{k: v for k, v in d.items() if k in alanlar})
+
+
+def _holdout_kesimi() -> date | None:
+    """Hold-out calismadan once degerlendirme hold-out donemine dokunmaz."""
+    from mesa import backtest
+
+    if backtest._kilit_yolu().exists():
+        return None
+    return date.fromisoformat(ayarlar()["veri"]["holdout_baslangic"])
+
+
 def degerlendirmeyi_calistir() -> None:
-    raise NotImplementedError("A: servis.degerlendirmeyi_calistir (Gun 9)")
+    """Ozellikler, 7 test, karneler ve agirliklar; sonuclar yayina ve veritabanina yazilir."""
+    from mesa import db, degerlendirme
+
+    kesim = _holdout_kesimi()
+    onceki = (yayin.oku_json("agirliklar.json", {}, yerel=True) or {}).get("agirliklar")
+    b = degerlendirme.baglam_olustur(kesim=kesim)
+    karne_listesi = degerlendirme.karneleri_uret(b, onceki)
+    yayin.yaz_json("karneler.json", [_karne_sozluk(k) for k in karne_listesi])
+    yayin.yaz_json("agirliklar.json", {
+        "agirliklar": {k.degisken_id: k.agirlik for k in karne_listesi if k.agirlik > 0},
+        "isaretler": {k.degisken_id: (1 if k.ic > 0 else -1) for k in karne_listesi if k.agirlik > 0},
+        "kesim": kesim.isoformat() if kesim else None,
+        "tarih": datetime.now().isoformat(timespec="seconds"),
+    })
+    gun = bugun().isoformat()
+    db.tablolari_olustur()
+    with db.baglanti().begin() as baglan:
+        baglan.execute(text(
+            "INSERT OR REPLACE INTO karne (degisken_id, calisma_tarihi, ic, q_degeri, istikrar, "
+            "isaret_tutarlilik, en_iyi_ufuk, tekrar_ile, marjinal_sharpe_farki, karar, agirlik) "
+            "VALUES (:degisken_id, :calisma_tarihi, :ic, :q_degeri, :istikrar, :isaret_tutarlilik, "
+            ":en_iyi_ufuk, :tekrar_ile, :marjinal_sharpe_farki, :karar, :agirlik)"),
+            [{**{a: getattr(k, a) for a in ("degisken_id", "ic", "q_degeri", "istikrar",
+                                            "isaret_tutarlilik", "en_iyi_ufuk", "tekrar_ile",
+                                            "marjinal_sharpe_farki", "agirlik")},
+              "karar": k.karar.value, "calisma_tarihi": gun} for k in karne_listesi])
+    for k in karne_listesi:
+        print(f"  {k.degisken_id:20s} IC={k.ic:+.4f} q={k.q_degeri:.4f} {k.karar.value:9s} "
+              f"w={k.agirlik:.3f}")
 
 
 def backtesti_calistir(holdout: bool = False) -> None:
-    raise NotImplementedError("A: servis.backtesti_calistir (Gun 9)")
+    """Walk-forward raporu ya da (holdout=True) tek seferlik hold-out testi."""
+    from mesa import backtest, db, degerlendirme
+
+    if holdout:
+        ag = yayin.oku_json("agirliklar.json", {}, yerel=True) or {}
+        resmi = ag.get("kesim") == ayarlar()["veri"]["holdout_baslangic"] and ag.get("agirliklar")
+        m = backtest.holdout_calistir(agirliklar=ag["agirliklar"] if resmi else None,
+                                      ic_isaretleri=ag.get("isaretler") if resmi else None)
+        kayit = json.loads(backtest._kilit_yolu().read_text(encoding="utf-8"))
+        yayin.yaz_json("holdout.json", kayit)
+        print(f"  Hold-out: Sharpe={m.sharpe} kar faktoru={m.kar_faktoru} islem={m.islem_sayisi} "
+              f"-> {kayit['karar']}")
+        return
+
+    kesim = date.fromisoformat(ayarlar()["veri"]["holdout_baslangic"])
+    b = degerlendirme.baglam_olustur(kesim=kesim)
+    sonuc = backtest.walk_forward(b)
+    egri: pd.Series = sonuc["egri"]
+    rastgele = backtest.rastgele_sonuclar(sonuc["sinyaller"], b.fiyatlar, gunler=egri.index)
+    m: Metrikler = sonuc["metrik"]
+    m.rastgele_dagilim = [g for _, g in rastgele]
+    xu = b.piyasa["XU100"] if "XU100" in b.piyasa else pd.Series(dtype=float)
+    tablo = pd.DataFrame({"strateji": egri,
+                          "xu100": xu.reindex(xu.index.union(egri.index)).ffill().reindex(egri.index)})
+    tablo.index.name = "tarih"
+    yayin.yaz_tablo("backtest_egri.parquet", tablo.reset_index())
+    rastgele_sharpe = [s for s, _ in rastgele]
+    yayin.yaz_json("backtest.json", {
+        **{a: getattr(m, a) for a in ("isabet_orani", "kar_faktoru", "sharpe", "max_dusus",
+                                      "islem_sayisi", "rastgele_dagilim")},
+        "rastgele_sharpe": rastgele_sharpe,
+        "rastgele_sharpe_yuzdelik": float(np.mean(np.array(rastgele_sharpe) <= m.sharpe))
+        if rastgele_sharpe else None,
+        "pencere_sayisi": sonuc["pencere_sayisi"],
+        "donem": [egri.index.min().date().isoformat(), egri.index.max().date().isoformat()],
+        "maliyet": ayarlar()["backtest"]["maliyet"],
+        "tarih": datetime.now().isoformat(timespec="seconds"),
+    })
+    db.tablolari_olustur()
+    with db.baglanti().begin() as baglan:
+        calisma = baglan.execute(text(
+            "INSERT INTO backtest_calisma (tarih, tur, parametreler, metrikler) "
+            "VALUES (:tarih, 'walk-forward', :p, :m)"),
+            {"tarih": bugun().isoformat(), "p": json.dumps(ayarlar()["backtest"]),
+             "m": json.dumps({k: v for k, v in m.__dict__.items() if k != "rastgele_dagilim"})})
+        cid = calisma.lastrowid
+        if sonuc["islemler"]:
+            baglan.execute(text(
+                "INSERT INTO islem (calisma_id, kod, giris_tarihi, giris_fiyati, cikis_tarihi, "
+                "cikis_fiyati, getiri, cikis_nedeni) VALUES (:cid, :kod, :gt, :gf, :ct, :cf, :g, :n)"),
+                [{"cid": cid, "kod": i.kod, "gt": i.giris_tarihi.isoformat(), "gf": i.giris_fiyati,
+                  "ct": i.cikis_tarihi.isoformat(), "cf": i.cikis_fiyati, "g": i.getiri,
+                  "n": i.cikis_nedeni} for i in sonuc["islemler"]])
+    print(f"  Walk-forward: {sonuc['pencere_sayisi']} pencere, {m.islem_sayisi} islem, "
+          f"Sharpe={m.sharpe}, kar faktoru={m.kar_faktoru}, max dusus={m.max_dusus}")
 
 
 def gunluk_calistir() -> None:
-    raise NotImplementedError("A: servis.gunluk_calistir (Gun 9)")
+    """Yeni gunu indirir, sinyalleri uretir, sinyal gunlugune ekler ve yayin dosyalarini yazar.
+
+    Sinyal gunlugu yalniz eklenerek buyur: bir kez yazilmis gunun sinyali bir daha degismez.
+    Gunluk bossa son bir yil, mevcut agirliklarla "geri hesap" olarak doldurulur.
+    """
+    from mesa import backtest, db, degerlendirme, veri
+
+    veri.hepsini_guncelle(date.fromisoformat(ayarlar()["veri"]["baslangic"]))
+    ag = yayin.oku_json("agirliklar.json", None, yerel=True)
+    if not ag:
+        degerlendirmeyi_calistir()
+        ag = yayin.oku_json("agirliklar.json", {}, yerel=True)
+    karne_listesi = [_karne_nesne(d) for d in yayin.oku_json("karneler.json", [], yerel=True)]
+    b = degerlendirme.baglam_olustur()
+    tarihler = b.yuzdelik.index.get_level_values("tarih")
+    son_gun = tarihler.max()
+
+    gunluk = yayin.oku_tablo("sinyaller.parquet", yerel=True)
+    if gunluk is None or gunluk.empty:
+        bas = son_gun - pd.Timedelta(days=365)
+    else:
+        gunluk["tarih"] = pd.to_datetime(gunluk["tarih"])
+        bas = gunluk["tarih"].max() + pd.Timedelta(days=1)
+    yeni = pd.DataFrame()
+    if bas <= son_gun and ag.get("agirliklar"):
+        yeni = backtest.sinyal_tablosu(b, ag["agirliklar"], ag.get("isaretler", {}), bas, son_gun,
+                                       karne_listesi)
+        bos_gunluk = gunluk is None or gunluk.empty
+        yeni["kaynak"] = np.where((yeni["tarih"] < son_gun) & bos_gunluk, "geri hesap", "canlı")
+    parcalar = [d for d in (gunluk, yeni) if d is not None and not d.empty]
+    if parcalar:
+        gunluk = (pd.concat(parcalar, ignore_index=True)
+                  .drop_duplicates(["tarih", "kod"], keep="first").sort_values(["tarih", "kod"]))
+        yayin.yaz_tablo("sinyaller.parquet", gunluk)
+    if not yeni.empty:
+        satirlar = []
+        for r in yeni.itertuples():
+            k1, k2, k3 = _katki_metinleri(r.katkilar)
+            satirlar.append({"kod": r.kod, "tarih": pd.Timestamp(r.tarih).date().isoformat(),
+                             "S": r.skor, "Sa": r.ayarli_skor, "sonuc": r.sonuc,
+                             "k1": k1, "k2": k2, "k3": k3})
+        with db.baglanti().begin() as baglan:
+            baglan.execute(text(
+                "INSERT OR IGNORE INTO sinyal (kod, tarih, S, S_ayarli, sonuc, katki_1, katki_2, "
+                "katki_3) VALUES (:kod, :tarih, :S, :Sa, :sonuc, :k1, :k2, :k3)"), satirlar)
+
+    _yayini_tamamla(b, son_gun)
+    print(f"  Gunluk: {len(yeni)} yeni sinyal satiri, son veri gunu {son_gun.date()}")
 
 
-# ---------- Gercek baglantilar (A, Gun 9) ----------
+def _katki_metinleri(katkilar_json: str) -> list[str | None]:
+    metin = [f"{a}:{v}" for a, v in json.loads(katkilar_json or "[]")][:3]
+    return metin + [None] * (3 - len(metin))
+
+
+def _yayini_tamamla(b, son_gun: pd.Timestamp) -> None:
+    from mesa import backtest, sinyal, veri
+
+    satirlar = []
+    alt_sinir = son_gun - pd.Timedelta(days=3 * 365)
+    for kod, df in b.fiyatlar.items():
+        parca = df.loc[df.index >= alt_sinir, ["kapanis"]].copy()
+        parca["kod"] = kod
+        satirlar.append(parca.reset_index())
+    if satirlar:
+        yayin.yaz_tablo("fiyatlar.parquet", pd.concat(satirlar, ignore_index=True))
+    kalite = veri.kalite_raporu()
+    holdout = yayin.oku_json("holdout.json", None, yerel=True)
+    ag = yayin.oku_json("agirliklar.json", {}, yerel=True) or {}
+    yayin.yaz_json("meta.json", {
+        "guncelleme": datetime.now().isoformat(timespec="seconds"),
+        "son_veri_gunu": son_gun.date().isoformat(),
+        "rejim_nedeni": sinyal.rejim_nedeni(b.piyasa, son_gun.date()),
+        "askidaki_seriler": kalite.loc[kalite["askida"], "seri"].tolist() if not kalite.empty else [],
+        "agirlik_kesimi": ag.get("kesim"),
+        "agirlik_tarihi": ag.get("tarih"),
+        "holdout_karari": holdout.get("karar") if holdout else None,
+        "kilit": backtest._kilit_yolu().exists(),
+    })
+
+
+def baglamdan_sinyal(kod: str, tarih: date) -> Sinyal:
+    """sinyal.sinyal_uret icin: veritabani ve guncel agirliklarla tek sinyal."""
+    from mesa import backtest, degerlendirme
+
+    ag = yayin.oku_json("agirliklar.json", {}, yerel=True) or {}
+    karne_listesi = [_karne_nesne(d) for d in yayin.oku_json("karneler.json", [], yerel=True)]
+    b = degerlendirme.baglam_olustur(kesim=tarih + timedelta(days=1))
+    tablo = backtest.sinyal_tablosu(b, ag.get("agirliklar", {}), ag.get("isaretler", {}),
+                                    tarih, tarih, karne_listesi)
+    satir = tablo[tablo["kod"] == kod]
+    if satir.empty:
+        raise ValueError(f"{kod} icin {tarih} tarihinde veri yok")
+    r = satir.iloc[0]
+    return Sinyal(kod=kod, tarih=tarih, skor=float(r["skor"]), ayarli_skor=float(r["ayarli_skor"]),
+                  sonuc=Sonuc(r["sonuc"]), katkilar=[tuple(k) for k in json.loads(r["katkilar"])])
+
+
+# ---------- Gercek baglantilar ----------
+
+def _sinyal_satirindan(r) -> Sinyal:
+    return Sinyal(kod=r["kod"], tarih=pd.Timestamp(r["tarih"]).date(), skor=float(r["skor"]),
+                  ayarli_skor=float(r["ayarli_skor"]), sonuc=Sonuc(r["sonuc"]),
+                  katkilar=[tuple(k) for k in json.loads(r["katkilar"] or "[]")])
+
 
 def _gercek_sinyaller() -> list[Sinyal]:
-    raise NotImplementedError
+    gunluk = yayin.oku_tablo("sinyaller.parquet")
+    if gunluk is None or gunluk.empty:
+        return []
+    gunluk["tarih"] = pd.to_datetime(gunluk["tarih"])
+    son = gunluk[gunluk["tarih"] == gunluk["tarih"].max()]
+    sira = {k: i for i, k in enumerate(hisse_kodlari())}
+    son = son.sort_values("kod", key=lambda s: s.map(sira).fillna(99))
+    return [_sinyal_satirindan(r) for _, r in son.iterrows()]
+
+
+def _yon(sonuc: str) -> str:
+    if sonuc in (Sonuc.GUCLU_AL.value, Sonuc.TEMKINLI_AL.value):
+        return "AL"
+    if sonuc == Sonuc.SAT.value:
+        return "SAT"
+    return "BEKLE"
 
 
 def _gercek_gecmis(kod: str):
-    raise NotImplementedError
+    fiyatlar = yayin.oku_tablo("fiyatlar.parquet")
+    gunluk = yayin.oku_tablo("sinyaller.parquet")
+    fiyat = pd.DataFrame(columns=["tarih", "kapanis"])
+    if fiyatlar is not None and not fiyatlar.empty:
+        fiyat = fiyatlar[fiyatlar["kod"] == kod][["tarih", "kapanis"]].copy()
+        fiyat["tarih"] = pd.to_datetime(fiyat["tarih"])
+        fiyat = fiyat.sort_values("tarih").set_index(fiyat["tarih"].rename(None))
+    gecmis = pd.DataFrame(columns=["tarih", "sinyal", "durum", "skor", "ayarli_skor", "katkilar"])
+    if gunluk is not None and not gunluk.empty:
+        g = gunluk[gunluk["kod"] == kod].copy()
+        g["tarih"] = pd.to_datetime(g["tarih"])
+        gecmis = pd.DataFrame({
+            "tarih": g["tarih"],
+            "sinyal": g["sonuc"].map(_yon),
+            "durum": g["sonuc"],
+            "skor": g["skor"].round(4),
+            "ayarli_skor": g["ayarli_skor"].round(4),
+            "katkilar": g["katkilar"].map(lambda s: [tuple(k) for k in json.loads(s or "[]")]),
+        }).sort_values("tarih").reset_index(drop=True)
+    return fiyat, gecmis
 
 
 def _gercek_karneler() -> list[Karne]:
-    raise NotImplementedError
+    return [_karne_nesne(d) for d in yayin.oku_json("karneler.json", []) or []]
 
 
 def _gercek_backtest():
-    raise NotImplementedError
+    tablo = yayin.oku_tablo("backtest_egri.parquet")
+    ozet = yayin.oku_json("backtest.json", {}) or {}
+    if tablo is None or tablo.empty:
+        egri = pd.DataFrame(columns=["strateji", "xu100"])
+    else:
+        tablo["tarih"] = pd.to_datetime(tablo["tarih"])
+        egri = tablo.set_index("tarih")[["strateji", "xu100"]]
+    m = Metrikler(isabet_orani=float(ozet.get("isabet_orani", 0.0)),
+                  kar_faktoru=float(ozet.get("kar_faktoru", 0.0)),
+                  sharpe=float(ozet.get("sharpe", 0.0)),
+                  max_dusus=float(ozet.get("max_dusus", 0.0)),
+                  islem_sayisi=int(ozet.get("islem_sayisi", 0)),
+                  rastgele_dagilim=list(ozet.get("rastgele_dagilim", [])))
+    return egri, m
 
 
 # ---------- Ornek (sahte) veri: yalniz gelistirme icin ----------
