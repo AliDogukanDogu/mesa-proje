@@ -2,7 +2,7 @@
 
 D (arayuz) yalniz bu dosyadaki fonksiyonlari kullanir.
 Yayinlanmis gercek veri (mesa.yayin) bulunamazsa ornek_* fonksiyonlari sahte veri dondurur ve
-ORNEK_MOD = True olur; arayuz bunu kullaniciya bildirir.
+servis.ORNEK_MOD True doner; arayuz bunu kullaniciya bildirir.
 """
 
 import json
@@ -17,24 +17,36 @@ from mesa import yayin
 from mesa.ayarlar import ayarlar, bugun, hisse_kodlari
 from mesa.tipler import Karar, Karne, Metrikler, Sinyal, Sonuc
 
-ORNEK_MOD = not yayin.mevcut_mu()
+
+
+def _ornek_mi() -> bool:
+    """Yayinlanmis veri yoksa ornek mod. Yayin okumasi 15 dk onbelleklenir; bu yuzden
+    calisan uygulama yeni veri yayinlandiginda yeniden baslatilmadan gercek moda gecer."""
+    return not yayin.mevcut_mu()
+
+
+def __getattr__(ad: str):
+    # servis.ORNEK_MOD her okunusta yeniden hesaplanir (arayuz bunu kullanir).
+    if ad == "ORNEK_MOD":
+        return _ornek_mi()
+    raise AttributeError(f"module 'mesa.servis' has no attribute {ad!r}")
 
 
 # ---------- Arayuzun kullandigi fonksiyonlar ----------
 
 def gunun_sinyalleri() -> list[Sinyal]:
     """Pano sayfasi: 20 hissenin bugunku sinyali."""
-    return _ornek_sinyaller() if ORNEK_MOD else _gercek_sinyaller()
+    return _ornek_sinyaller() if _ornek_mi() else _gercek_sinyaller()
 
 
 def hisse_gecmisi(kod: str) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Hisse detayi: (fiyat tablosu, gecmis sinyaller tablosu)."""
-    return _ornek_gecmis(kod) if ORNEK_MOD else _gercek_gecmis(kod)
+    return _ornek_gecmis(kod) if _ornek_mi() else _gercek_gecmis(kod)
 
 
 def karneler() -> list[Karne]:
     """Karne sayfasi."""
-    return _ornek_karneler() if ORNEK_MOD else _gercek_karneler()
+    return _ornek_karneler() if _ornek_mi() else _gercek_karneler()
 
 
 def backtest_ozeti() -> tuple[pd.Series, Metrikler]:
@@ -42,7 +54,7 @@ def backtest_ozeti() -> tuple[pd.Series, Metrikler]:
 
     Gercek modda egri iki sutunlu bir tablodur: strateji (ozsermaye) ve xu100 (endeks).
     """
-    return _ornek_backtest() if ORNEK_MOD else _gercek_backtest()
+    return _ornek_backtest() if _ornek_mi() else _gercek_backtest()
 
 
 def durum() -> dict:
