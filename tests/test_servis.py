@@ -39,3 +39,9 @@ def test_backtest_ozeti_bos_yayinda_cokmez(gecici_veri):
     egri, m = servis._gercek_backtest()
     assert egri.empty
     assert m.islem_sayisi == 0
+
+
+def test_ornek_mod_yayin_gelince_kendiliginden_kapanir(gecici_veri):
+    assert servis.ORNEK_MOD is True
+    yayin.yaz_json("meta.json", {"son_veri_gunu": "2026-11-02"})
+    assert servis.ORNEK_MOD is False
