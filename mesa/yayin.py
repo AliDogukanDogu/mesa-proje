@@ -54,7 +54,8 @@ def _ham(ad: str, yerel: bool = False) -> bytes | None:
             icerik = yanit.read()
     except Exception:
         icerik = kayit[1] if kayit else None
-    _onbellek[ad] = (simdi, icerik)
+    # Bulunamayan dosya yalniz ~1 dakika hatirlanir; yeni yayin cabuk gorunsun.
+    _onbellek[ad] = (simdi if icerik is not None else simdi - TTL_SANIYE + 60, icerik)
     return icerik
 
 
