@@ -61,3 +61,25 @@ def test_veri_kaynaklari_bos_ve_dolu(gecici_veri, monkeypatch):
     assert any("groq: 2" in m.value for m in at.markdown)
     tum_metin = " ".join(str(df.value) for df in at.dataframe)
     assert "gizli-anahtar-degeri" not in tum_metin
+
+
+SAYFA1 = str(Path(__file__).resolve().parents[1] / "pages" / "1_Hisse_detayi.py")
+
+
+def test_hisse_detayi_teknik_ve_temel_bolumu(gecici_veri):
+    at = AppTest.from_file(SAYFA1, default_timeout=60).run()
+    assert not at.exception
+    assert any("Teknik analiz" in h.value for h in at.subheader)
+    assert any("mali tablo verisi henüz yok" in i.value for i in at.info)
+
+    yayin = gecici_veri / "yayin"
+    yayin.mkdir()
+    (yayin / "analiz.json").write_text(json.dumps({"AKBNK": {
+        "tarih": "2026-12-15", "fiyat": 60.0,
+        "teknik": [{"gosterge": "RSI (14)", "deger": 72.1, "yorum": "aşırı alım"}],
+        "temel": {"donem": "2026-09-30", "kullanilabilir_tarih": "2026-11-29", "fk": 5.2,
+                  "pd_dd": 0.9, "roe": 0.25, "kar_buyume": -0.12, "satis_buyume": 0.4}}}))
+    at = AppTest.from_file(SAYFA1, default_timeout=60).run()
+    assert not at.exception
+    degerler = {m.label: m.value for m in at.metric}
+    assert degerler["F/K"] == "5.2" and degerler["Net kâr büyümesi (yıllık)"] == "−%12.0"

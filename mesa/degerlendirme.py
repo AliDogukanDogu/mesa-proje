@@ -90,7 +90,8 @@ def baglam_olustur(fiyatlar: dict[str, pd.DataFrame] | None = None,
                    kesim: date | None = None,
                    degisken_listesi: list[dict] | None = None,
                    makro: dict[str, pd.Series] | None = None,
-                   haber_tablolari: dict[str, pd.DataFrame] | None = None) -> Baglam:
+                   haber_tablolari: dict[str, pd.DataFrame] | None = None,
+                   temel_tablolari: dict[str, pd.DataFrame] | None = None) -> Baglam:
     """Veritabanindan (ya da verilen tablolardan) degerlendirme baglamini kurar.
 
     kesim: bu tarih ve sonrasi hic kullanilmaz (hold-out disiplini).
@@ -112,8 +113,12 @@ def baglam_olustur(fiyatlar: dict[str, pd.DataFrame] | None = None,
         # Disaridan tablo verilen (test) calismalarda veritabanindaki haberler karistirilmaz.
         from mesa import haber as haber_mod
         haber_tablolari = haber_mod.gunluk_tablolar(kesim) if veritabanindan else {}
+    if temel_tablolari is None:
+        from mesa import temel as temel_mod
+        temel_tablolari = temel_mod.tablolar(kesim) if veritabanindan else {}
     z = ozellik.ozellik_tablosu(fiyatlar=fiyatlar, piyasa=piyasa, makro=makro,
-                                degisken_listesi=degisken_listesi, haber=haber_tablolari)
+                                degisken_listesi=degisken_listesi, haber=haber_tablolari,
+                                temel=temel_tablolari)
     ufuk = int(ayarlar()["degerlendirme"]["ufuk"])
     piyasa_df = pd.DataFrame({k: v["kapanis"] for k, v in piyasa.items()
                               if not v.empty and "kapanis" in v}).sort_index()

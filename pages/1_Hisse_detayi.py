@@ -190,7 +190,44 @@ def hisse_detay_sayfasi() -> None:
     st.plotly_chart(fig_skor, use_container_width=True)
     st.dataframe(gecmis, hide_index=True, use_container_width=True)
 
+    # 4. Teknik ve temel analiz ozeti (bilgi amacli; sinyale yalniz testten gecen degiskenler girer)
+    analiz_bolumu(servis.hisse_analizi(kod))
+
     st.caption(YASAL_UYARI)
+
+
+def _yuzde(v) -> str:
+    return "—" if v is None else f"%{v * 100:+.1f}".replace("+-", "−").replace("%-", "−%")
+
+
+def analiz_bolumu(analiz: dict) -> None:
+    sol, sag = st.columns(2)
+    with sol:
+        st.subheader("Teknik analiz")
+        teknik = analiz.get("teknik") or []
+        if teknik:
+            st.dataframe(pd.DataFrame(teknik).rename(columns={
+                "gosterge": "Gösterge", "deger": "Değer", "yorum": "Yorum"}),
+                hide_index=True, use_container_width=True)
+            st.caption(f"Son veri günü: {analiz.get('tarih', '—')}")
+        else:
+            st.info("Teknik özet henüz yayınlanmadı (günlük hat çalışınca görünür).")
+    with sag:
+        st.subheader("Temel analiz")
+        t = analiz.get("temel") or {}
+        if t:
+            c1, c2, c3 = st.columns(3)
+            c1.metric("F/K", "—" if t.get("fk") is None else f"{t['fk']:.1f}")
+            c2.metric("PD/DD", "—" if t.get("pd_dd") is None else f"{t['pd_dd']:.2f}")
+            c3.metric("Özkaynak kârlılığı", _yuzde(t.get("roe")))
+            c4, c5 = st.columns(2)
+            c4.metric("Net kâr büyümesi (yıllık)", _yuzde(t.get("kar_buyume")))
+            c5.metric("Satış büyümesi (yıllık)", _yuzde(t.get("satis_buyume")))
+            st.caption(f"Dönem: {t.get('donem')} · Kullanılabilir oldu: {t.get('kullanilabilir_tarih')} "
+                       "· Kaynak: İş Yatırım mali tabloları. 2023'ten itibaren enflasyon "
+                       "muhasebesi (TMS 29) büyüme oranlarını etkiler.")
+        else:
+            st.info("Bu hisse için mali tablo verisi henüz yok (`mesa temel-guncelle`).")
 
 
 hisse_detay_sayfasi()

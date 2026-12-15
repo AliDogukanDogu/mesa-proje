@@ -143,6 +143,18 @@ def haber_gecmis(baslangic: str = "2017-06-01") -> None:
     typer.echo("✓ GDELT gecmis: " + ", ".join(f"{k} {v} gun" for k, v in sonuc.items()))
 
 
+@app.command("temel-guncelle")
+def temel_guncelle() -> None:
+    """Is Yatirim MaliTablo'dan bilanco/gelir tablosu kalemlerini indirir (eksik donemler)."""
+    from mesa import temel
+
+    sonuc = temel.temel_guncelle()
+    toplam = sum(sonuc["donem"].values())
+    typer.echo(f"✓ temel: {toplam} hisse-donem yazildi")
+    for kod, hata in sonuc["hatalar"].items():
+        typer.echo(f"  {kod}: {hata}")
+
+
 @app.command("makro-guncelle")
 def makro_guncelle() -> None:
     """TCMB EVDS'den politika faizi, TUFE ve tuketici guvenini indirir."""

@@ -75,6 +75,10 @@ jobs:
       - name: Fiyatlari guncelle
         run: mesa veri-indir
 
+      - name: Temel analiz (Is Yatirim bilancolari, anahtarsiz)
+        continue-on-error: true
+        run: mesa temel-guncelle
+
       - name: Makro veri (TCMB EVDS)
         if: env.EVDS_API_KEY != ''
         continue-on-error: true

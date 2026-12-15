@@ -45,6 +45,7 @@ def ham_degisken(
     makro: dict[str, pd.Series] | None = None,
     haber: pd.DataFrame | pd.Series | None = None,
     kod: str | None = None,
+    temel: pd.DataFrame | None = None,
 ) -> pd.Series:
     """Bir hisse icin secilen degiskenin ham degerini hesaplar.
 
@@ -83,6 +84,14 @@ def ham_degisken(
         alt_bant = ort - 2.0 * std
         genislik = (ust_bant - alt_bant).replace(0.0, np.nan)
         return (kapanis - alt_bant) / genislik
+
+    # --- Teknik analiz (mesa/teknik.py) ---
+    if degisken_id in ("macd_hist", "stokastik_k", "adx_yon", "atr_oran", "sma_50_200"):
+        return _teknik_degisken(degisken_id, fiyat)
+
+    # --- Grup 3: Temel analiz (mesa/temel.py) ---
+    if degisken_id in ("kar_getirisi", "defter_piyasa", "roe", "kar_buyume", "satis_buyume"):
+        return _temel_degisken(degisken_id, temel, kapanis)
 
     if degisken_id == "hacim_oran":
         ort_hacim = hacim.rolling(20, min_periods=20).mean().replace(0.0, np.nan)
@@ -233,6 +242,49 @@ def yuzdelik_sira(seri: pd.Series, pencere: int = 252) -> pd.Series:
     return seri.rolling(pencere, min_periods=min_gozlem).apply(_son_eleman_yuzdeligi, raw=True)
 
 
+def _teknik_degisken(degisken_id: str, fiyat: pd.DataFrame) -> pd.Series:
+    from mesa import teknik
+
+    kapanis = fiyat["kapanis"].astype(float)
+    if degisken_id == "macd_hist":
+        return teknik.macd(kapanis)["histogram_oran"]
+    if degisken_id == "sma_50_200":
+        return teknik.sma_kesisim(kapanis)
+    if not {"yuksek", "dusuk"} <= set(fiyat.columns):
+        return pd.Series(np.nan, index=fiyat.index, dtype=float)
+    if degisken_id == "stokastik_k":
+        return teknik.stokastik(fiyat)["k"]
+    if degisken_id == "atr_oran":
+        return teknik.atr(fiyat) / kapanis
+    d = teknik.adx(fiyat)                       # adx_yon
+    return d["adx"] * np.sign(d["arti_di"] - d["eksi_di"])
+
+
+def _temel_degisken(degisken_id: str, temel, kapanis: pd.Series) -> pd.Series:
+    """Temel gostergeler yayin (kullanilabilir) tarihinden itibaren ileri tasinir; oncesi NaN.
+    Bir donem 400 gunden eski kaldiysa (yeni tablo gelmediyse) deger dusurulur."""
+    bos = pd.Series(np.nan, index=kapanis.index, dtype=float)
+    if temel is None or len(temel) == 0:
+        return bos
+    t = temel[~temel.index.duplicated(keep="last")].sort_index()
+
+    def hizala(sutun: str) -> pd.Series:
+        if sutun not in t:
+            return bos
+        s = t[sutun].astype(float)
+        birlesik = s.reindex(s.index.union(kapanis.index)).ffill(limit=None)
+        yas = pd.Series(t.index, index=t.index).reindex(birlesik.index).ffill()
+        taze = (birlesik.index.to_series() - yas).dt.days <= 400
+        return birlesik.where(taze).reindex(kapanis.index)
+
+    if degisken_id in ("roe", "kar_buyume", "satis_buyume"):
+        return hizala(degisken_id)
+    sermaye = hizala("odenmis_sermaye")
+    piyasa = (kapanis * sermaye).where(sermaye > 0)
+    pay = hizala("net_kar_ttm" if degisken_id == "kar_getirisi" else "ozkaynak")
+    return pay / piyasa
+
+
 def _gunlere_hizala(seri: pd.Series, indeks: pd.Index, toplama: str = "sum") -> pd.Series:
     """Takvim gunu serisini islem gunlerine tasir: tatile denk gelen kayit sonraki islem gunune."""
     seri = seri.dropna()
@@ -281,6 +333,7 @@ def ozellik_tablosu(
     makro: dict[str, pd.Series] | None = None,
     degisken_listesi: list[dict] | None = None,
     haber: dict[str, pd.DataFrame] | None = None,
+    temel: dict[str, pd.DataFrame] | None = None,
 ) -> pd.DataFrame:
     """Tum hisseler ve aday degiskenler icin z-skorlu ozellik tablosu uretir.
 
@@ -320,7 +373,7 @@ def ozellik_tablosu(
         sutunlar: dict[str, pd.Series] = {}
         for deg_id in degisken_idleri:
             ham = ham_degisken(deg_id, fiyat_df, piyasa, makro=makro, kod=kod,
-                               haber=(haber or {}).get(kod))
+                               haber=(haber or {}).get(kod), temel=(temel or {}).get(kod))
             sutunlar[deg_id] = z_skoru(ham, pencere=252)
 
         hisse_tablo = pd.DataFrame(sutunlar, index=fiyat_df.index)

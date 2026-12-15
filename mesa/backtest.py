@@ -283,6 +283,10 @@ def sinyal_tablosu(baglam, agirliklar: dict[str, float], ic_isaretleri: dict[str
     veto_z = float(ayarlar()["sinyal"].get("haber_veto_z", -1.0))
     haber_z = (baglam.z["haber_skoru"] if "haber_skoru" in baglam.z.columns
                else pd.Series(dtype=float))
+    # Grup 3 tuzak bayragi: kar olagan disi kotulesiyorsa (z <= esik) AL -> "Tuzak riski".
+    tuzak_z = float(ayarlar()["sinyal"].get("tuzak_z", -1.0))
+    kar_z = (baglam.z["kar_buyume"] if "kar_buyume" in baglam.z.columns
+             else pd.Series(dtype=float))
     satirlar = []
     for (t, kod), satir in p.iterrows():
         s20, med = oynaklik[kod]
@@ -295,9 +299,10 @@ def sinyal_tablosu(baglam, agirliklar: dict[str, float], ic_isaretleri: dict[str
         rj = bool(rejim_gun.get(t, False))
         hz = haber_z.get((t, kod), np.nan) if len(haber_z) else np.nan
         hb = (-1.0 if hz <= veto_z else 0.0) if np.isfinite(hz) else None
+        kz = kar_z.get((t, kod), np.nan) if len(kar_z) else np.nan
         sg = sinyal.sinyal_hesapla(kod, t.date(), satir.to_dict(), ic_isaretleri, w,
                                    float(s20.get(t, np.nan)), float(med.get(t, np.nan)), rj,
-                                   haber=hb)
+                                   tuzak=bool(np.isfinite(kz) and kz <= tuzak_z), haber=hb)
         satirlar.append({"tarih": t, "kod": kod, "skor": sg.skor, "ayarli_skor": sg.ayarli_skor,
                          "sonuc": sg.sonuc.value, "katkilar": json.dumps(sg.katkilar, ensure_ascii=False)})
     return pd.DataFrame(satirlar, columns=["tarih", "kod", "skor", "ayarli_skor", "sonuc", "katkilar"])

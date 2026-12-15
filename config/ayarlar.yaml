@@ -38,6 +38,7 @@ sinyal:
   risk_payi: 0.01
   zarar_kes_atr: 2.0
   haber_veto_z: -1.0        # haber_skoru z <= bu deger: GUCLU AL -> TEMKINLI AL
+  tuzak_z: -1.0             # kar_buyume z <= bu deger: AL -> 'Tuzak riski' (ucuz ama kotulesiyor)
 
 backtest:
   egitim_yil: 3
@@ -70,3 +71,13 @@ makro:
       frekans: 5
       donusum: duzey
       gecikme_gun: 23      # ayin ~20-23'unde aciklanir
+
+temel:
+  # Is Yatirim MaliTablo (ucretsiz, anahtarsiz; resmi API degil, nazik kullanilir)
+  adres: "https://www.isyatirim.com.tr/_layouts/15/IsYatirim.Website/Common/Data.aspx/MaliTablo"
+  baslangic_yili: 2013
+  istek_arasi_sn: 1.5
+  bankalar: [AKBNK, GARAN, ISCTR, YKBNK]      # BDDK formati (UFRS); digerleri XI_29
+  # Donem sonundan sonra bu kadar gun gecmeden veri KULLANILMAZ (KAP yasal surelerinin
+  # konsolide/bagimsiz denetimli ust sinirina gore muhafazakar; look-ahead onlemi)
+  yayin_gecikmesi_gun: {3: 50, 6: 70, 9: 50, 12: 75}

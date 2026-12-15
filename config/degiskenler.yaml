@@ -146,6 +146,94 @@ degiskenler:
     durum: aday
     olcum: kesitsel
 
+  # --- Teknik analiz (fiyat verisinden; mesa/teknik.py) ---
+  - id: macd_hist
+    grup: 1
+    kaynak: fiyat
+    hesap: "MACD(12,26,9) histogrami / fiyat"
+    beklenen_yon: belirsiz
+    dalga: 1
+    durum: aday
+
+  - id: stokastik_k
+    grup: 1
+    kaynak: fiyat
+    hesap: "Stokastik %K (14)"
+    beklenen_yon: negatif
+    dalga: 1
+    durum: aday
+
+  - id: adx_yon
+    grup: 1
+    kaynak: fiyat
+    hesap: "ADX(14) x sign(+DI - -DI): yonlu trend gucu"
+    beklenen_yon: belirsiz
+    dalga: 1
+    durum: aday
+
+  - id: atr_oran
+    grup: 1
+    kaynak: fiyat
+    hesap: "ATR(14) / fiyat (oynaklik)"
+    beklenen_yon: belirsiz
+    dalga: 1
+    durum: aday
+
+  - id: sma_50_200
+    grup: 1
+    kaynak: fiyat
+    hesap: "SMA50 / SMA200 - 1 (altin/olum kesisimi)"
+    beklenen_yon: pozitif
+    dalga: 1
+    durum: aday
+
+  # --- Grup 3: Temel analiz (Is Yatirim MaliTablo; mesa/temel.py) ---
+  # Degerler yalniz KAP aciklama suresi dolduktan sonra kullanilir (look-ahead onlemi).
+  - id: kar_getirisi
+    grup: 3
+    kaynak: temel
+    hesap: "Son 12 ay net kar / piyasa degeri (F/K'nin tersi)"
+    beklenen_yon: pozitif
+    dalga: 2
+    durum: aday
+    olcum: kesitsel
+
+  - id: defter_piyasa
+    grup: 3
+    kaynak: temel
+    hesap: "Ozkaynak / piyasa degeri (PD/DD'nin tersi)"
+    beklenen_yon: pozitif
+    dalga: 2
+    durum: aday
+    olcum: kesitsel
+
+  - id: roe
+    grup: 3
+    kaynak: temel
+    hesap: "Son 12 ay net kar / ozkaynak"
+    beklenen_yon: pozitif
+    dalga: 2
+    durum: aday
+    olcum: kesitsel
+
+  - id: kar_buyume
+    grup: 3
+    kaynak: temel
+    hesap: "Son 12 ay net kar, bir yil oncesine gore % degisim"
+    beklenen_yon: pozitif
+    dalga: 2
+    durum: aday
+    olcum: kesitsel
+
+  - id: satis_buyume
+    grup: 3
+    kaynak: temel
+    hesap: "Son 12 ay satis (bankada faiz geliri), bir yil oncesine gore % degisim"
+    beklenen_yon: pozitif
+    dalga: 2
+    durum: aday
+    olcum: kesitsel
+
   # --- Dalga 2: Makroekonomi Degiskenleri (Should) ---
   - id: politika_faizi_deg
     grup: 2

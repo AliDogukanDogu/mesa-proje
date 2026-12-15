@@ -233,6 +233,7 @@ def gunluk_calistir() -> None:
 
     _golge_yaz(b, ag, son_gun)
     _yayini_tamamla(b, son_gun)
+    _analiz_yaz(b.fiyatlar)
     print(f"  Gunluk: {len(yeni)} yeni sinyal satiri, son veri gunu {son_gun.date()}")
 
 
@@ -252,6 +253,26 @@ def _golge_yaz(b, ag: dict, son_gun: pd.Timestamp, gun: int = 60) -> None:
     tablo = tablo.rename(columns={"ayarli_skor": "golge_skor"})[["tarih", "kod", "golge_skor",
                                                                  "katkilar"]]
     yayin.yaz_tablo("golge.parquet", tablo)
+
+
+def _analiz_yaz(fiyatlar: dict[str, pd.DataFrame]) -> None:
+    """Hisse detayi icin teknik ve temel ozet: yayin/analiz.json (sinyal DEGIL, bilgi amacli)."""
+    from mesa import teknik, temel
+
+    tablolar = temel.tablolar()
+    cikti = {}
+    for kod, df in fiyatlar.items():
+        if df is None or df.empty:
+            continue
+        son = float(df["kapanis"].iloc[-1])
+        cikti[kod] = {"tarih": df.index[-1].date().isoformat(), "fiyat": round(son, 4),
+                      "teknik": teknik.ozet(df), "temel": temel.ozet(tablolar.get(kod), son)}
+    yayin.yaz_json("analiz.json", cikti)
+
+
+def hisse_analizi(kod: str) -> dict:
+    """Hisse detayi sayfasi: {'teknik': [...], 'temel': {...}}; veri yoksa bos sozluk."""
+    return (yayin.oku_json("analiz.json", {}) or {}).get(kod, {})
 
 
 def golge_skorlari() -> pd.DataFrame:

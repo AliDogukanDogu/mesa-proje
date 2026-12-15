@@ -148,3 +148,26 @@ Haber skoru ağırlık almasa bile **fren** olarak çalışır: olağan dışı 
 
 **Backtest:** EVDS verisi varsa pozisyonda olmayan sermaye politika faizi kazanır; Sharpe bu
 durumda risksiz getiriye göre hesaplanır. Rastgele stratejiler aynı kuralla kıyaslanır.
+
+## Teknik ve temel analiz (Aralık 2026)
+
+**Teknik analiz** (`mesa/teknik.py`) mevcut ücretsiz fiyat verisinden hesaplanır; ek API
+gerekmez. Yeni aday değişkenler: `macd_hist`, `stokastik_k`, `adx_yon`, `atr_oran`,
+`sma_50_200`. Hisse detayı sayfası RSI, Stokastik, MACD, ADX, SMA50/200, Bollinger ve ATR için
+güncel değer ve kısa yorum gösterir (bilgi amaçlı; sinyale yalnız 7 testten geçen girer).
+
+**Temel analiz** (`mesa/temel.py`, `mesa temel-guncelle`): İş Yatırım'ın MaliTablo servisinden
+(ücretsiz, anahtarsız; resmi API değil, nazik kullanılır) 2013'ten bu yana çeyreklik bilanço ve
+gelir tablosu. Bankalar BDDK formatında okunur. Gelir tablosu kümülatif geldiği için çeyreklik
+ve son 12 ay (TTM) değerleri hesaplanır. Yeni aday değişkenler: `kar_getirisi` (F/K'nin tersi),
+`defter_piyasa` (PD/DD'nin tersi), `roe`, `kar_buyume`, `satis_buyume`. Piyasa değeri = kapanış ×
+ödenmiş sermaye (BIST'te pay başı nominal 1 TL).
+
+**Look-ahead:** bir dönem, KAP açıklama süresinin muhafazakâr üst sınırı dolmadan kullanılmaz
+(`temel.yayin_gecikmesi_gun`: Mart/Eylül +50, Haziran +70, Aralık +75 gün).
+
+**Tuzak bayrağı:** kâr büyümesi olağan dışı kötüyse (z ≤ −1) AL sinyali "Tuzak uyarısı"na
+döner ("ucuz ama kötüleşiyor").
+
+Not: 2023'ten itibaren tablolar enflasyon muhasebesine (TMS 29) göredir; büyüme oranları bu
+geçişten etkilenir. Yandex'in hisse verisi için geliştiricilere açık bir finans API'si yoktur.

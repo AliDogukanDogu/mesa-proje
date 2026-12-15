@@ -157,6 +157,17 @@ haber_ton = Table(
 )
 
 
+# Grup 3 temel analiz: Is Yatirim MaliTablo kalemleri (gelir tablosu kalemleri yil basindan kumulatif)
+temel = Table(
+    "temel", META,
+    Column("kod", String, primary_key=True),
+    Column("donem", String, primary_key=True),       # donem sonu, or. 2026-09-30
+    Column("kalem", String, primary_key=True),       # net_kar | satis | ozkaynak | ...
+    Column("deger", Float),
+    Column("yayin_tarihi", String),                  # bu tarihten once kullanilmaz
+)
+
+
 def veritabani_yolu() -> Path:
     return Path(os.getenv("MESA_DB", "data/mesa.db"))
 

@@ -44,17 +44,22 @@ def _sentetik_veri(gun_sayisi: int = 320):
     return fiyatlar, piyasa, makro
 
 
-def test_tum_28_degisken_hesaplanir():
+def test_tum_38_degisken_hesaplanir():
     fiyatlar, piyasa, makro = _sentetik_veri(300)
     tum_kayitlar = kayit.degiskenleri_oku()
-    assert len(tum_kayitlar) == 28
+    assert len(tum_kayitlar) == 38
 
     idx = fiyatlar["AKBNK"].index
     rng = np.random.default_rng(5)
     haber = pd.DataFrame({"skor": rng.normal(0, 0.3, len(idx)), "adet": rng.integers(0, 4, len(idx)),
                           "ton": rng.normal(-1, 2, len(idx))}, index=idx)
+    ceyrekler = pd.date_range(idx[0] - pd.Timedelta(days=400), idx[-1], freq="QE")
+    temel = pd.DataFrame({"net_kar_ttm": 1e9, "ozkaynak": 5e9, "odenmis_sermaye": 1e8,
+                          "roe": 0.2, "kar_buyume": 0.1, "satis_buyume": 0.3},
+                         index=ceyrekler + pd.Timedelta(days=60))
     for d in tum_kayitlar:
-        seri = ozellik.ham_degisken(d["id"], fiyatlar["AKBNK"], piyasa, makro=makro, haber=haber)
+        seri = ozellik.ham_degisken(d["id"], fiyatlar["AKBNK"], piyasa, makro=makro, haber=haber,
+                                    temel=temel)
         assert isinstance(seri, pd.Series)
         assert len(seri) == 300
         assert seri.dropna().shape[0] > 0, f"{d['id']} tamamen NaN dondu"
@@ -89,7 +94,7 @@ def test_ozellik_tablosu_multiindex_ve_sutunlar():
     tablo = ozellik.ozellik_tablosu(fiyatlar=fiyatlar, piyasa=piyasa, makro=makro)
     assert isinstance(tablo.index, pd.MultiIndex)
     assert tablo.index.names == ["tarih", "kod"]
-    assert len(tablo.columns) == 28
+    assert len(tablo.columns) == 38
     assert len(tablo) == 240  # 120 gun x 2 hisse
 
 
