@@ -1,18 +1,50 @@
 # Haber analizi ayarlari. SORUMLU: A (entegrasyon), C (degisken tanimlari).
-# Anahtarlar burada DEGIL: ortam degiskeni / .env / GitHub Secrets (bkz. `mesa kurulum`).
+# YALNIZ UCRETSIZ KAYNAKLAR (Aralik 2026 itibariyla dogrulandi). Ucretli servis yoktur; hicbir
+# servis kredi karti istemez. Anahtarlar burada DEGIL: ortam degiskeni / .env / GitHub Secrets
+# (bkz. `mesa kurulum`). Anahtari olmayan kaynak sessizce atlanir.
+#
+# Dahil edilmeyenler (gerekce): DeepSeek ve xAI Grok ucretli; GitHub Models 30.07.2026'da
+# kapandi; Cerebras Ekim 2026'dan beri kartli 30 gunluk deneme; Mistral API faturalandirma ister.
 
 kaynaklar:
-  google_news:          # anahtarsiz RSS; yalniz son gunlerin haberleri gelir
+  # --- Anahtarsiz ---
+  google_news:          # Google News RSS arama: her hisse icin son basliklar
     acik: true
     adres: "https://news.google.com/rss/search?q={sorgu}&hl=tr&gl=TR&ceid=TR:tr"
     hisse_basina_max: 40
-  gdelt:                # anahtarsiz; DOC 2.0 API kayan ~3 aylik pencere
+  gdelt:                # GDELT DOC 2.0: gunluk ortalama haber tonu (~3 ay geriye garanti)
     acik: true
     adres: "https://api.gdeltproject.org/api/v2/doc/doc"
-    ton_zaman_araligi: "3m"   # gunluk ortalama ton (timelinetone); gecmis birikimi icin her gun calisir
-    istek_arasi_sn: 6         # GDELT hiz siniri icin bekleme
+    ton_zaman_araligi: "3m"
+    istek_arasi_sn: 6
+  rss:                  # Genel ekonomi beslemeleri; baslikta hisse adi gecen haber o hisseye yazilir
+    acik: true
+    beslemeler:
+      - {ad: "Anadolu Ajansi Ekonomi", adres: "https://www.aa.com.tr/tr/rss/default?cat=ekonomi"}
+      - {ad: "Haberturk Ekonomi", adres: "https://www.haberturk.com/rss/ekonomi.xml"}
+      - {ad: "Bloomberg HT", adres: "https://www.bloomberght.com/rss"}
+      - {ad: "Dunya", adres: "https://www.dunya.com/rss"}
+      - {ad: "NTV Ekonomi", adres: "https://www.ntv.com.tr/ekonomi.rss"}
+      - {ad: "Sabah Ekonomi", adres: "https://www.sabah.com.tr/rss/ekonomi.xml"}
+  # --- Ucretsiz anahtarli (kartsiz kayit) ---
+  newsdata:             # 200 kredi/gun, ticari kullanima izin var, 12 saat gecikme
+    acik: true
+    anahtar: NEWSDATA_API_KEY
+    adres: "https://newsdata.io/api/1/latest"
+  gnews:                # 100 istek/gun, ticari olmayan kullanim (ders projesi uygun)
+    acik: true
+    anahtar: GNEWS_API_KEY
+    adres: "https://gnews.io/api/v4/search"
+  currents:             # ucretsiz plan, ticari olmayan kullanim
+    acik: true
+    anahtar: CURRENTS_API_KEY
+    adres: "https://api.currentsapi.services/v1/search"
+  marketaux:            # 100 istek/gun, finans haberleri
+    acik: true
+    anahtar: MARKETAUX_API_KEY
+    adres: "https://api.marketaux.com/v1/news/all"
 
-# Hisse adinin haberlerde gecen bicimleri (Google News sorgusu ve GDELT icin)
+# Hisse adinin haberlerde gecen bicimleri (arama ve eslestirme icin)
 arama_adlari:
   AKBNK: ["Akbank"]
   GARAN: ["Garanti BBVA", "Garanti Bankası"]
@@ -35,45 +67,77 @@ arama_adlari:
   TTKOM: ["Türk Telekom"]
   ENKAI: ["Enka İnşaat"]
 
-# Haber basliklari bu sirayla sorulur; biri cevap vermezse (anahtar yok, hata, zaman asimi,
-# gecersiz JSON, gunluk sinir dolu) bir sonrakine gecilir. "sozluk" her zaman calisir (cevrimdisi).
-llm_sirasi: [deepseek, grok, gemini, groq, openrouter, sozluk]
-paket_boyu: 20          # bir istekte en fazla kac baslik
+# Basliklar bu sirayla sorulur; biri cevap vermezse (anahtar yok, hata, zaman asimi, gecersiz
+# JSON, gunluk sinir dolu) siradakine gecilir. Hepsi ucretsiz.
+#   finturkbert: Turkce finans metinleriyle egitilmis acik kaynak model (Apache-2.0); GitHub
+#                Actions'ta yerelde calisir, anahtarsiz ve sinirsiz (requirements-yerel.txt)
+#   sozluk:      kurala dayali son yedek, her zaman calisir
+llm_sirasi: [gemini, groq, cloudflare, openrouter, zai, nvidia, cohere, huggingface,
+             pollinations, finturkbert, sozluk]
+paket_boyu: 20
 zaman_asimi_sn: 40
 
 saglayicilar:
-  deepseek:
-    tur: openai
-    anahtar: DEEPSEEK_API_KEY
-    adres: "https://api.deepseek.com/chat/completions"
-    model: "deepseek-chat"
-    gunluk_max: 400
-  grok:
-    tur: openai
-    anahtar: XAI_API_KEY
-    adres: "https://api.x.ai/v1/chat/completions"
-    model: "grok-4"
-    gunluk_max: 200
-  gemini:
+  gemini:               # Google AI Studio ucretsiz katman
     tur: gemini
     anahtar: GEMINI_API_KEY
     adres: "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-    model: "gemini-2.5-flash"
+    model: "gemini-flash-latest"
     gunluk_max: 200
-  groq:
+  groq:                 # ucretsiz katman (gpt-oss-120b: 1.000 istek/gun)
     tur: openai
     anahtar: GROQ_API_KEY
     adres: "https://api.groq.com/openai/v1/chat/completions"
-    model: "llama-3.3-70b-versatile"
-    gunluk_max: 400
-  openrouter:
+    model: "openai/gpt-oss-120b"
+    gunluk_max: 900
+    json_modu: true
+  cloudflare:           # Workers AI: 10.000 neuron/gun ucretsiz (hesap kimligi + token)
+    tur: openai
+    anahtar: CLOUDFLARE_API_TOKEN
+    ek_anahtar: CLOUDFLARE_ACCOUNT_ID
+    adres: "https://api.cloudflare.com/client/v4/accounts/{hesap}/ai/v1/chat/completions"
+    model: "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+    gunluk_max: 150
+  openrouter:           # ':free' modeller: 20 istek/dk, 50 istek/gun
     tur: openai
     anahtar: OPENROUTER_API_KEY
     adres: "https://openrouter.ai/api/v1/chat/completions"
     model: "openrouter/free"
     gunluk_max: 45
-# Model adlari degisirse ortam degiskeniyle de verilebilir: MESA_MODEL_DEEPSEEK, MESA_MODEL_GROK ...
+  zai:                  # Z.ai GLM Flash modelleri ucretsiz
+    tur: openai
+    anahtar: ZAI_API_KEY
+    adres: "https://api.z.ai/api/paas/v4/chat/completions"
+    model: "glm-4.7-flash"
+    gunluk_max: 500
+  nvidia:               # NVIDIA NIM gelistirici erisimi (prototip/arastirma icin ucretsiz)
+    tur: openai
+    anahtar: NVIDIA_API_KEY
+    adres: "https://integrate.api.nvidia.com/v1/chat/completions"
+    model: "meta/llama-3.3-70b-instruct"
+    gunluk_max: 300
+  cohere:               # deneme anahtari: kartsiz, 1.000 cagri/ay
+    tur: openai
+    anahtar: COHERE_API_KEY
+    adres: "https://api.cohere.ai/compatibility/v1/chat/completions"
+    model: "command-a-03-2025"
+    gunluk_max: 30
+  huggingface:          # Inference Providers, ucretsiz hesabin aylik kucuk kredisi
+    tur: openai
+    anahtar: HF_TOKEN
+    adres: "https://router.huggingface.co/v1/chat/completions"
+    model: "meta-llama/Llama-3.3-70B-Instruct"
+    gunluk_max: 20
+  pollinations:         # anahtarsiz, IP basina siki hiz siniri; ulasilamazsa atlanir
+    tur: openai
+    anahtarsiz: true
+    adres: "https://text.pollinations.ai/openai"
+    model: "openai"
+    gunluk_max: 30
+  finturkbert:          # yerel model (bir kez indirilir, sonra internete istek atmaz)
+    tur: yerel
+    model: "ff112/FinTurkBERT"
+# Model adlari degisirse kod degistirmeden: MESA_MODEL_GROQ, MESA_MODEL_GEMINI ... ortam degiskeni.
 
-# Borsa 18:00'de kapanir. Bu saatten sonra yayimlanan haber ertesi islem gununun degiskenine yazilir
-# (look-ahead onlemi).
+# Borsa 18:00'de kapanir. Bu saatten sonra yayimlanan haber ertesi islem gununun degiskenine yazilir.
 kapanis_saati: "18:00"

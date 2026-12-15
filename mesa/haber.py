@@ -1,8 +1,10 @@
 """Dalga 3 - haber toplama, analiz ve haber degiskenleri. SORUMLU: A (entegrasyon), C (tanimlar).
 
-Kaynaklar (ikisi de anahtarsiz ve ucretsiz):
-  * Google News RSS: her hisse icin son haber basliklari -> LLM zinciriyle yon/siddet
-  * GDELT DOC 2.0 (timelinetone): hisse adi gecen haberlerin gunluk ortalama tonu (~3 ay geriye)
+Kaynaklar (hepsi ucretsiz; config/haber.yaml > kaynaklar):
+  * Anahtarsiz: Google News RSS (hisse aramasi), Turk ekonomi RSS beslemeleri (AA, Haberturk,
+    Bloomberg HT, Dunya, NTV, Sabah), GDELT DOC 2.0 (gunluk ortalama ton, ~3 ay geriye)
+  * Ucretsiz anahtarli: NewsData.io, GNews, Currents, Marketaux (anahtar yoksa atlanir)
+Basliklar LLM zinciriyle (bkz. llm.py) yon/siddet olarak siniflandirilir.
 
 Look-ahead onlemi: borsa kapanisindan (18:00) sonra ya da tatil gunu yayimlanan haber, bir
 sonraki islem gununun degiskenine yazilir. Bir haber bir kez analiz edilir; sonuc degismez.
@@ -11,6 +13,7 @@ sonraki islem gununun degiskenine yazilir. Bir haber bir kez analiz edilir; sonu
 from __future__ import annotations
 
 import hashlib
+import re
 import time
 import xml.etree.ElementTree as ET
 from datetime import date, datetime, timedelta
@@ -145,10 +148,124 @@ def gdelt_ton_cek(kod: str, oturum: requests.Session | None = None,
         return pd.Series(dtype=float)
 
 
+# ---------------------------------------------------------------- genel RSS beslemeleri
+
+def eslestir(ogeler: list[dict], kodlar: list[str]) -> dict[str, list[dict]]:
+    """Genel beslemedeki basliklari, adi gecen hisselere dagitir."""
+    sonuc: dict[str, list[dict]] = {}
+    for o in ogeler:
+        for kod in kodlar:
+            if _ilgili_mi(kod, o["baslik"]):
+                sonuc.setdefault(kod, []).append(o)
+    return sonuc
+
+
+def rss_beslemeleri_cek(kodlar: list[str], oturum: requests.Session | None = None,
+                        hatalar: dict | None = None) -> dict[str, list[dict]]:
+    ogeler = []
+    for b in _ayar()["kaynaklar"]["rss"].get("beslemeler", []):
+        try:
+            r = (oturum or requests).get(b["adres"], headers=UA, timeout=30)
+            r.raise_for_status()
+        except requests.RequestException as e:
+            if hatalar is not None:
+                hatalar[f"rss:{b['ad']}"] = type(e).__name__
+            continue
+        for o in rss_coz(r.text):
+            o["kaynak"] = o["kaynak"] or b["ad"]
+            ogeler.append(o)
+    return eslestir(ogeler, kodlar)
+
+
+# ---------------------------------------------------------------- ucretsiz anahtarli API'ler
+
+def _zaman(metin: str | None) -> datetime | None:
+    if not metin:
+        return None
+    try:
+        t = pd.Timestamp(str(metin).replace(" +0000", "+00:00"))
+    except (ValueError, TypeError):
+        return None
+    if t.tzinfo is None:
+        t = t.tz_localize("UTC")          # bu servisler UTC dondurur
+    return t.to_pydatetime()
+
+
+def _oge(baslik, url, zaman, kaynak) -> dict | None:
+    z = _zaman(zaman)
+    if not baslik or z is None:
+        return None
+    return {"baslik": str(baslik).strip(), "url": url or "", "yayin_zamani": z,
+            "kaynak": str(kaynak or "").strip()}
+
+
+def api_coz(kaynak: str, veri: dict) -> list[dict]:
+    """Her ucretsiz haber API'sinin yanitini ortak bicime cevirir."""
+    if kaynak == "newsdata":
+        ham = [(a.get("title"), a.get("link"), a.get("pubDate"), a.get("source_name") or a.get("source_id"))
+               for a in veri.get("results") or []]
+    elif kaynak == "gnews":
+        ham = [(a.get("title"), a.get("url"), a.get("publishedAt"), (a.get("source") or {}).get("name"))
+               for a in veri.get("articles") or []]
+    elif kaynak == "currents":
+        ham = [(a.get("title"), a.get("url"), a.get("published"), a.get("author"))
+               for a in veri.get("news") or []]
+    elif kaynak == "marketaux":
+        ham = [(a.get("title"), a.get("url"), a.get("published_at"), a.get("source"))
+               for a in veri.get("data") or []]
+    else:
+        raise ValueError(kaynak)
+    return [o for o in (_oge(*h) for h in ham) if o]
+
+
+def _api_parametreleri(kaynak: str, kod: str, anahtar: str) -> dict:
+    adlar = [a for a in arama_adlari(kod) if len(a) > 3] or arama_adlari(kod)
+    sorgu = " OR ".join(f'"{a}"' for a in adlar)
+    if kaynak == "newsdata":
+        return {"apikey": anahtar, "q": sorgu[:100], "language": "tr", "country": "tr"}
+    if kaynak == "gnews":
+        return {"apikey": anahtar, "q": sorgu, "lang": "tr", "country": "tr", "max": 10}
+    if kaynak == "currents":
+        return {"apiKey": anahtar, "keywords": adlar[0], "language": "tr"}
+    if kaynak == "marketaux":
+        return {"api_token": anahtar, "search": " | ".join(adlar), "language": "tr,en", "limit": 3}
+    raise ValueError(kaynak)
+
+
+API_KAYNAKLARI = ("newsdata", "gnews", "currents", "marketaux")
+
+
+def api_haberleri_cek(kaynak: str, kod: str, oturum: requests.Session | None = None) -> list[dict]:
+    from mesa import anahtarlar
+
+    c = _ayar()["kaynaklar"][kaynak]
+    anahtar = anahtarlar.al(c["anahtar"])
+    if not anahtar or not c.get("acik", True):
+        return []
+    r = (oturum or requests).get(c["adres"], params=_api_parametreleri(kaynak, kod, anahtar),
+                                 headers=UA, timeout=30)
+    r.raise_for_status()
+    try:
+        return api_coz(kaynak, r.json())
+    except ValueError:
+        return []
+
+
+def kaynak_test(kaynak: str) -> tuple[bool, str]:
+    """`mesa anahtar-test` icin: tek hisseyle kaynagi dener."""
+    try:
+        ogeler = api_haberleri_cek(kaynak, "THYAO")
+    except requests.RequestException as e:
+        return False, type(e).__name__ + (f" {e.response.status_code}" if getattr(e, "response", None)
+                                         is not None else "")
+    return True, f"{len(ogeler)} baslik"
+
+
 # ---------------------------------------------------------------- kayit
 
-def haber_id(kod: str, baslik: str, kaynak: str) -> str:
-    return hashlib.sha1(f"{kod}|{kaynak}|{llm._sade(baslik)}".encode()).hexdigest()[:20]
+def haber_id(kod: str, baslik: str, kaynak: str = "") -> str:
+    """Ayni baslik farkli kaynaklardan gelse de bir kez sayilir (kaynak kimlige girmez)."""
+    return hashlib.sha1(f"{kod}|{llm._sade(baslik)}".encode()).hexdigest()[:20]
 
 
 def _mevcut_idler(idler: list[str]) -> set[str]:
@@ -167,8 +284,16 @@ def _mevcut_idler(idler: list[str]) -> set[str]:
 
 
 def _ilgili_mi(kod: str, baslik: str) -> bool:
+    """Baslikta hisse adi (ya da kodu) geciyor mu? Kisa adlar (THY, BIM) tam kelime olarak aranir."""
     s = llm._sade(baslik)
-    return any(llm._sade(a) in s for a in arama_adlari(kod)) or kod.lower() in s
+    for ad in [*arama_adlari(kod), kod]:
+        a = llm._sade(ad)
+        if len(a) <= 5:
+            if re.search(rf"\b{re.escape(a)}\b", s):
+                return True
+        elif a in s:
+            return True
+    return False
 
 
 def haberleri_isle(ham: dict[str, list[dict]], zincir: llm.Zincir | None = None) -> pd.DataFrame:
@@ -260,13 +385,28 @@ def haberleri_guncelle(kodlar: list[str] | None = None) -> dict:
     kodlar = kodlar or hisse_kodlari()
     k = _ayar()["kaynaklar"]
     oturum = requests.Session()
-    ham, hatalar, ton_gun = {}, {}, 0
+    ham: dict[str, list[dict]] = {kod: [] for kod in kodlar}
+    hatalar, ton_gun = {}, 0
+    kaynak_sayisi: dict[str, int] = {}
+
+    def ekle(kaynak_adi: str, kod: str, ogeler: list[dict]) -> None:
+        ham[kod].extend(ogeler)
+        kaynak_sayisi[kaynak_adi] = kaynak_sayisi.get(kaynak_adi, 0) + len(ogeler)
+
+    if k["rss"].get("acik", True):
+        for kod, ogeler in rss_beslemeleri_cek(kodlar, oturum, hatalar).items():
+            ekle("rss", kod, ogeler)
     for kod in kodlar:
         if k["google_news"].get("acik", True):
             try:
-                ham[kod] = google_news_cek(kod, oturum)
+                ekle("google_news", kod, google_news_cek(kod, oturum))
             except requests.RequestException as e:
                 hatalar[f"google_news:{kod}"] = type(e).__name__
+        for kaynak in API_KAYNAKLARI:
+            try:
+                ekle(kaynak, kod, api_haberleri_cek(kaynak, kod, oturum))
+            except requests.RequestException as e:
+                hatalar[f"{kaynak}:{kod}"] = type(e).__name__
         if k["gdelt"].get("acik", True):
             try:
                 ton_gun += ton_yaz(kod, gdelt_ton_cek(kod, oturum))
@@ -278,6 +418,7 @@ def haberleri_guncelle(kodlar: list[str] | None = None) -> dict:
     ozet = {
         "tarih": datetime.now(tz=ISTANBUL).isoformat(timespec="seconds"),
         "toplanan": sum(len(v) for v in ham.values()),
+        "kaynak_basina": kaynak_sayisi,
         "yeni_analiz": int(len(yeni)),
         "saglayici_paket": dict(zincir.gunluk.cevap),
         "atlanan_saglayici": zincir.gunluk.hata,

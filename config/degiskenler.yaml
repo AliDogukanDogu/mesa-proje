@@ -180,8 +180,9 @@ degiskenler:
     durum: aday
 
   # --- Dalga 3: Haber ve Olay Degiskenleri (Could) ---
-  # Kaynak: Google News RSS basliklari -> LLM zinciri (DeepSeek, Grok, Gemini, Groq,
-  # OpenRouter; hicbiri cevap vermezse sozluk). Toplama basladigi gunden once deger NaN'dir.
+  # Kaynak: ucretsiz haber kaynaklari (Google News, Turk ekonomi RSS, NewsData, GNews, Currents,
+  # Marketaux) -> ucretsiz LLM zinciri (bkz. config/haber.yaml), son yedekler FinTurkBERT ve
+  # sozluk. Toplama basladigi gunden once deger NaN'dir.
   - id: haber_skoru
     grup: 4
     kaynak: haber

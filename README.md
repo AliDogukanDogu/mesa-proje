@@ -101,38 +101,50 @@ Değiştirmen gerekiyorsa gruba önce yaz.
 
 ## Haber analizi, makro veri ve API anahtarları (Aralık 2026)
 
-**Kurulum:** `mesa kurulum` gerekli anahtarları tek tek sorar (girilen değer ekrana yazılmaz) ve
-`.env` dosyasına yazar. `mesa anahtar-test` her servisi küçük bir istekle dener. GitHub Actions
-için aynı adları *Settings > Secrets and variables > Actions* altına ekleyin (`.env.ornek`).
-Hiçbir anahtar zorunlu değildir: eksik olan yalnız kendi özelliğini kapatır.
+**Tamamı ücretsizdir; hiçbir servis kredi kartı istemez.** `mesa kurulum` anahtarları tek tek
+sorar (girilen değer ekrana yazılmaz) ve `.env` dosyasına yazar; `mesa anahtar-test` her servisi
+küçük bir istekle dener. GitHub Actions için aynı adları *Settings > Secrets and variables >
+Actions* altına ekleyin (`.env.ornek`). Hiçbiri zorunlu değil. Önerilen asgari set: EVDS + Gemini
++ Groq + NewsData.
 
-| Anahtar | Ne için | Ücret |
+| Anahtar | Ne için | Ücretsiz kota |
 |---|---|---|
-| `EVDS_API_KEY` | Politika faizi, TÜFE, tüketici güveni; backtest'te nakit getirisi | Ücretsiz (evds3.tcmb.gov.tr) |
-| `DEEPSEEK_API_KEY` | Haber analizi, 1. sıra | Çok ucuz |
-| `XAI_API_KEY` | Haber analizi (Grok), 2. sıra | Ücretli |
-| `GEMINI_API_KEY` | Haber analizi, 3. sıra | Ücretsiz katman |
-| `GROQ_API_KEY` | Haber analizi, 4. sıra | Ücretsiz katman |
-| `OPENROUTER_API_KEY` | Haber analizi (`openrouter/free`), 5. sıra | Ücretsiz modeller |
+| `EVDS_API_KEY` | Politika faizi, TÜFE, tüketici güveni; nakit getirisi | Ücretsiz |
+| `GEMINI_API_KEY` | Haber analizi, 1. sıra | Ücretsiz katman |
+| `GROQ_API_KEY` | 2. sıra (gpt-oss-120b) | ~1.000 istek/gün |
+| `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` | 3. sıra (Workers AI) | 10.000 neuron/gün |
+| `OPENROUTER_API_KEY` | 4. sıra (`openrouter/free`) | ~50 istek/gün |
+| `ZAI_API_KEY` | 5. sıra (GLM Flash) | Ücretsiz modeller |
+| `NVIDIA_API_KEY` | 6. sıra (NIM) | Geliştirici erişimi |
+| `COHERE_API_KEY` | 7. sıra | Deneme anahtarı, 1.000 çağrı/ay |
+| `HF_TOKEN` | 8. sıra; FinTurkBERT indirmesi | Aylık küçük kredi |
+| `NEWSDATA_API_KEY` | Türkçe haber başlıkları | 200 kredi/gün |
+| `GNEWS_API_KEY` | Haber başlıkları | 100 istek/gün (ticari olmayan) |
+| `CURRENTS_API_KEY` | Haber başlıkları | Ücretsiz plan |
+| `MARKETAUX_API_KEY` | Finans haberleri | 100 istek/gün |
 
-**Haber hattı** (`mesa haber-guncelle`, her iş günü): Google News RSS'ten hisse başlıkları ve
-GDELT'ten günlük haber tonu (ikisi de anahtarsız). Başlıklar `config/haber.yaml > llm_sirasi`
-sırasıyla sorulur: bir sağlayıcı cevap vermezse (anahtar yok, ağ hatası, 429/5xx, geçersiz JSON,
-günlük sınır) sıradakine geçilir; son halka çevrimdışı Türkçe sözlüktür. Her haberin hangi
-sağlayıcıyla analiz edildiği kaydedilir ve *Veri kaynakları* sayfasında görünür. Kapanıştan
-(18:00) sonra yayımlanan haber ertesi işlem gününe yazılır (look-ahead önlemi).
+**Anahtarsız kaynaklar:** Google News RSS, Türk ekonomi RSS beslemeleri (AA, Habertürk,
+Bloomberg HT, Dünya, NTV, Sabah), GDELT haber tonu, Pollinations (anahtarsız LLM, sıkı hız
+sınırı), **FinTurkBERT** (Türkçe finans metinleriyle eğitilmiş açık kaynak model; Actions'ta
+yerelde çalışır, sınırsız; `requirements-yerel.txt`) ve çevrimdışı Türkçe sözlük.
 
-**Yeni değişkenler:** `haber_skoru` (yön × şiddet, 5 gün yarı ömür), `haber_hacmi` (dikkat şoku),
+**Bilerek eklenmeyenler:** DeepSeek ve xAI Grok ücretli; GitHub Models 30.07.2026'da kapandı;
+Cerebras Ekim 2026'dan beri kartlı deneme; Mistral API faturalandırma ister.
+
+**Haber hattı** (`mesa haber-guncelle`, her iş günü): başlıklar `config/haber.yaml > llm_sirasi`
+sırasıyla sorulur; bir sağlayıcı cevap vermezse (anahtar yok, ağ hatası, 429/5xx, geçersiz JSON,
+günlük sınır) sıradakine geçilir. Aynı başlık birden çok kaynaktan gelse de bir kez analiz edilir.
+Her haberin hangi sağlayıcıyla analiz edildiği kaydedilir ve *Veri kaynakları* sayfasında görünür.
+Kapanıştan (18:00) sonra yayımlanan haber ertesi işlem gününe yazılır (look-ahead önlemi).
+
+**Değişkenler:** `haber_skoru` (yön × şiddet, 5 gün yarı ömür), `haber_hacmi` (dikkat şoku),
 `haber_ton` (GDELT). Haber toplama başlamadan önceki günler 0 değil boş (NaN) sayılır.
 
 **Karar dürüstlüğü:** 504 günden kısa geçmişi olan değişken *RED* değil `VERI BEKLENIYOR`
-kararı alır; karneler sayfası kaç gün biriktiğini gösterir. Makro değişkenler EVDS anahtarı
-eklendiği gün 2014'e kadar geriye doldurulur ve ilk değerlendirmede gerçek karar alır. Haber
-değişkenleri için `mesa haber-gecmis` (veya iş akışında "haber_gecmis") GDELT tonunu geriye
-doldurmayı dener; GDELT yalnız son ~3 ayı garanti ettiği için ne kadar geriye gidebildiği
-kayıtta görünür. Haber skoru ağırlık almasa bile **fren** olarak çalışır: olağan dışı olumsuz
-haber günü (z ≤ −1) *Güçlü AL* → *Temkinli AL* olur.
+kararı alır. Makro değişkenler EVDS anahtarı eklendiği gün 2014'e kadar geriye doldurulur.
+`mesa haber-gecmis` GDELT tonunu geriye doldurmayı dener (GDELT yalnız ~3 ayı garanti eder).
+Haber skoru ağırlık almasa bile **fren** olarak çalışır: olağan dışı olumsuz haber günü (z ≤ −1)
+*Güçlü AL* → *Temkinli AL* olur.
 
 **Backtest:** EVDS verisi varsa pozisyonda olmayan sermaye politika faizi kazanır; Sharpe bu
-durumda risksiz getiriye göre (fazla getiri) hesaplanır. Rastgele stratejiler aynı kuralla
-kıyaslanır.
+durumda risksiz getiriye göre hesaplanır. Rastgele stratejiler aynı kuralla kıyaslanır.

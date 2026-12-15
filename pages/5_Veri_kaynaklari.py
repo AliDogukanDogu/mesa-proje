@@ -14,8 +14,9 @@ ozet = yayin.oku_json("haber_ozet.json", None) or {}
 hat_durumu = {d["ad"]: d["tanimli"] for d in ozet.get("anahtarlar", [])}
 
 st.subheader("API anahtarları")
-st.caption("Günlük hat GitHub Actions'ta çalışır; anahtarlar orada *Secrets* olarak durur. "
-           "Eksik anahtar yalnız ilgili özelliği kapatır. Eklemek için: `mesa kurulum`.")
+st.caption("Bütün servisler ücretsizdir ve kredi kartı istemez. Günlük hat GitHub Actions'ta "
+           "çalışır; anahtarlar orada *Secrets* olarak durur. Eksik anahtar yalnız ilgili "
+           "kaynağı kapatır. Eklemek için: `mesa kurulum`.")
 satirlar = []
 for d in anahtarlar.durum():
     hat = hat_durumu.get(d["ad"])
@@ -46,8 +47,12 @@ else:
     if atlanan:
         st.caption("Sıradakine geçilen sağlayıcılar: " +
                    "; ".join(f"{k} ({v})" for k, v in atlanan.items()))
-    st.caption("Sıra: DeepSeek → Grok → Gemini → Groq → OpenRouter → sözlük. Biri cevap vermezse "
-               "bir sonrakine sorulur; sözlük çevrimdışı çalışan son yedektir.")
+    kaynaklar = ozet.get("kaynak_basina") or {}
+    if kaynaklar:
+        st.markdown("**Kaynak başına başlık:** " + ", ".join(f"{k}: {v}" for k, v in kaynaklar.items()))
+    st.caption("Tümü ücretsiz. Sıra: Gemini → Groq → Cloudflare → OpenRouter → Z.ai → NVIDIA → "
+               "Cohere → Hugging Face → Pollinations → FinTurkBERT (yerel) → sözlük. Biri cevap "
+               "vermezse bir sonrakine sorulur; son ikisi anahtarsız çalışır.")
 
 haberler = yayin.oku_tablo("haberler.parquet")
 if haberler is not None and not haberler.empty:

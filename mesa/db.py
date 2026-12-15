@@ -143,7 +143,7 @@ haber = Table(
     Column("siddet", Integer),         # 1..5
     Column("olay", String),
     Column("ilgili", Integer),
-    Column("saglayici", String),       # deepseek | grok | gemini | groq | openrouter | sozluk
+    Column("saglayici", String),       # gemini | groq | cloudflare | ... | finturkbert | sozluk
     Column("analiz_zamani", String),
 )
 

@@ -1,0 +1,4 @@
+# Istege bagli: FinTurkBERT yerel haber modeli (anahtarsiz, ucretsiz, sinirsiz).
+# CPU surumu icin once:  pip install torch --index-url https://download.pytorch.org/whl/cpu
+torch>=2.3
+transformers>=4.44

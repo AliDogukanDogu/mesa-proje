@@ -1,9 +1,10 @@
 """Haber basliklarini yon ve siddete gore siniflandirir. SORUMLU: A.
 
-Saglayici zinciri (config/haber.yaml > llm_sirasi): DeepSeek -> Grok -> Gemini -> Groq ->
-OpenRouter -> sozluk. Biri cevap vermezse (anahtar yok, ag hatasi, 429/5xx, zaman asimi,
-gecersiz JSON, gunluk sinir dolu) siradakine sorulur. Son halka `sozluk` cevrimdisi calisan
-kurala dayali bir yedektir; sistem hicbir anahtar olmadan da haber skoru uretir.
+Saglayici zinciri (config/haber.yaml > llm_sirasi), hepsi ucretsiz: Gemini -> Groq -> Cloudflare
+Workers AI -> OpenRouter -> Z.ai -> NVIDIA NIM -> Cohere -> Hugging Face -> Pollinations
+(anahtarsiz) -> FinTurkBERT (yerel model) -> sozluk. Biri cevap vermezse (anahtar yok, ag hatasi,
+429/5xx, zaman asimi, gecersiz JSON, gunluk sinir dolu) siradakine sorulur. Son iki halka
+internete/anahtara bagli degildir; sistem hicbir anahtar olmadan da haber skoru uretir.
 
 Her sonuc, hangi saglayicinin cevap verdigini kaydeder (saydamlik: raporda ve arayuzde gorunur).
 """
@@ -138,14 +139,23 @@ def _post(adres: str, govde: dict, basliklar: dict, zaman_asimi: float) -> dict:
     raise SaglayiciHatasi("yanit alinamadi")
 
 
-def _openai_uyumlu(ad: str, c: dict, anahtar: str, basliklar: list[dict], zaman_asimi: float) -> str:
+def _openai_uyumlu(ad: str, c: dict, anahtar: str | None, basliklar: list[dict],
+                   zaman_asimi: float) -> str:
     govde = {"model": _model(ad, c), "temperature": 0,
              "messages": [{"role": "system", "content": SISTEM},
                           {"role": "user", "content": _istem(basliklar)}]}
-    if ad in ("deepseek", "groq"):
+    if c.get("json_modu"):
         govde["response_format"] = {"type": "json_object"}
-    veri = _post(c["adres"], govde, {"Authorization": f"Bearer {anahtar}",
-                                     "Content-Type": "application/json"}, zaman_asimi)
+    adres = c["adres"]
+    if "{hesap}" in adres:
+        hesap = anahtarlar.al(c.get("ek_anahtar", ""))
+        if not hesap:
+            raise SaglayiciHatasi(f"{c.get('ek_anahtar')} yok")
+        adres = adres.format(hesap=hesap)
+    basliklar_http = {"Content-Type": "application/json"}
+    if anahtar:
+        basliklar_http["Authorization"] = f"Bearer {anahtar}"
+    veri = _post(adres, govde, basliklar_http, zaman_asimi)
     try:
         return veri["choices"][0]["message"]["content"] or ""
     except (KeyError, IndexError, TypeError):
@@ -162,6 +172,47 @@ def _gemini(ad: str, c: dict, anahtar: str, basliklar: list[dict], zaman_asimi: 
         return "".join(p.get("text", "") for p in veri["candidates"][0]["content"]["parts"])
     except (KeyError, IndexError, TypeError):
         raise SaglayiciHatasi("beklenmeyen yanit bicimi") from None
+
+
+@lru_cache(maxsize=1)
+def _yerel_boru(model: str):
+    """FinTurkBERT (ya da config'teki baska model) icin transformers pipeline'i; bir kez yuklenir."""
+    try:
+        from transformers import pipeline
+    except ImportError:
+        raise SaglayiciHatasi("transformers kurulu degil (requirements-yerel.txt)") from None
+    try:
+        return pipeline("text-classification", model=model, top_k=None, truncation=True,
+                        max_length=64)
+    except Exception as e:   # indirme/yukleme hatasi
+        raise SaglayiciHatasi(f"model yuklenemedi: {type(e).__name__}") from None
+
+
+_ETIKET = {"negative": -1, "label_0": -1, "neutral": 0, "label_1": 0, "positive": 1, "label_2": 1}
+
+
+def yerel_sonuc(olasiliklar: list[dict], baslik: str, ad: str = "finturkbert") -> Sonuc:
+    """[{label, score}, ...] -> Sonuc. yon = P(olumlu) - P(olumsuz); siddet guvenle artar."""
+    p = {-1: 0.0, 0: 0.0, 1: 0.0}
+    for o in olasiliklar:
+        yon = _ETIKET.get(str(o["label"]).lower())
+        if yon is None:
+            raise SaglayiciHatasi(f"bilinmeyen etiket {o['label']}")
+        p[yon] += float(o["score"])
+    yon = p[1] - p[-1]
+    baskin = max(p, key=p.get)
+    siddet = 1 if baskin == 0 else int(round(1 + 4 * max(p[1], p[-1]) ** 2))
+    return Sonuc(round(yon, 3), max(1, min(5, siddet)), _olay(_sade(baslik)), True, ad)
+
+
+def _yerel(ad: str, c: dict, basliklar: list[dict]) -> list[Sonuc]:
+    boru = _yerel_boru(_model(ad, c))
+    metinler = [b["baslik"] for b in basliklar]
+    try:
+        cikti = boru(metinler)
+    except Exception as e:
+        raise SaglayiciHatasi(f"model calismadi: {type(e).__name__}") from None
+    return [yerel_sonuc(o if isinstance(o, list) else [o], m, ad) for o, m in zip(cikti, metinler)]
 
 
 TURLER = {"openai": _openai_uyumlu, "gemini": _gemini}
@@ -242,8 +293,10 @@ class Zincir:
         c = ayar()["saglayicilar"].get(ad)
         if c is None:
             raise SaglayiciHatasi("tanimsiz saglayici")
-        anahtar = anahtarlar.al(c["anahtar"])
-        if not anahtar:
+        if c["tur"] == "yerel":
+            return _yerel(ad, c, basliklar)
+        anahtar = None if c.get("anahtarsiz") else anahtarlar.al(c["anahtar"])
+        if not anahtar and not c.get("anahtarsiz"):
             raise SaglayiciHatasi("anahtar yok")
         if self.sayac[ad] >= int(c.get("gunluk_max", 10**9)):
             raise SaglayiciHatasi("gunluk sinir doldu")
@@ -264,6 +317,9 @@ class Zincir:
                     cevap = self._dene(ad, paket)
                 except SaglayiciHatasi as e:
                     self.gunluk.hata[ad] = str(e)
+                    continue
+                except Exception as e:   # beklenmeyen hata da hatti durdurmaz: siradakine gec
+                    self.gunluk.hata[ad] = f"beklenmeyen {type(e).__name__}"
                     continue
                 self.gunluk.cevap[ad] += 1
                 sonuc.extend(cevap)

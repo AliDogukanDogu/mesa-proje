@@ -60,8 +60,10 @@ def kurulum(sadece_eksik: bool = typer.Option(True, help="Yalniz tanimli olmayan
     """Gerekli API anahtarlarini tek tek sorar ve .env dosyasina yazar (deger ekrana yazilmaz)."""
     from mesa import anahtarlar
 
-    typer.echo("MESA kurulum sihirbazi. Bos birakip Enter'a basarsaniz o anahtar atlanir.\n"
-               "Hicbiri zorunlu degil: eksik anahtar yalniz ilgili ozelligi kapatir.\n")
+    typer.echo("MESA kurulum sihirbazi. Butun servisler UCRETSIZDIR ve kredi karti istemez.\n"
+               "Bos birakip Enter'a basarsaniz o anahtar atlanir. Hicbiri zorunlu degil: anahtarsiz\n"
+               "da Google News, RSS, GDELT, yerel FinTurkBERT modeli ve sozluk calisir.\n"
+               "Oneri: en az EVDS + Gemini + Groq + NewsData.\n")
     yeni: dict[str, str] = {}
     for a in anahtarlar.ANAHTARLAR:
         tanimli = anahtarlar.al(a.ad) is not None
@@ -83,31 +85,49 @@ def kurulum(sadece_eksik: bool = typer.Option(True, help="Yalniz tanimli olmayan
 
 @app.command("anahtar-test")
 def anahtar_test() -> None:
-    """Her anahtari kucuk bir istekle dener ve sonucu yazar (anahtar degeri yazilmaz)."""
-    from mesa import anahtarlar, llm, makro
+    """Her ucretsiz servisi kucuk bir istekle dener (anahtar degeri yazilmaz)."""
+    from mesa import anahtarlar, haber, llm, makro
 
-    for a in anahtarlar.ANAHTARLAR:
-        if anahtarlar.al(a.ad) is None:
-            typer.echo(f"–  {a.baslik:14s} tanimli degil")
+    def yaz(ok: bool | None, ad: str, mesaj: str) -> None:
+        isaret = "–" if ok is None else ("✓" if ok else "✗")
+        typer.echo(f"{isaret}  {ad:22s} {mesaj}")
+
+    typer.echo("Makro")
+    if anahtarlar.al("EVDS_API_KEY"):
+        yaz(*_ac(makro.evds_test(), "TCMB EVDS"))
+    else:
+        yaz(None, "TCMB EVDS", "anahtar tanimli degil")
+    typer.echo("Haber analizi (siradaki sirayla)")
+    for ad in llm.ayar()["llm_sirasi"]:
+        c = llm.ayar()["saglayicilar"].get(ad, {})
+        gerekli = [c[k] for k in ("anahtar", "ek_anahtar") if k in c]
+        eksik = [g for g in gerekli if not anahtarlar.al(g)]
+        if eksik and not c.get("anahtarsiz"):
+            yaz(None, ad, f"{', '.join(eksik)} tanimli degil")
             continue
-        if a.ad == "EVDS_API_KEY":
-            ok, mesaj = makro.evds_test()
+        yaz(*_ac(llm.saglayici_test(ad), ad))
+    typer.echo("Haber kaynaklari (anahtarli, ucretsiz plan)")
+    for kaynak in haber.API_KAYNAKLARI:
+        anahtar_adi = llm.ayar()["kaynaklar"][kaynak]["anahtar"]
+        if not anahtarlar.al(anahtar_adi):
+            yaz(None, kaynak, f"{anahtar_adi} tanimli degil")
         else:
-            ad = next(k for k, v in llm.ayar()["saglayicilar"].items() if v["anahtar"] == a.ad)
-            ok, mesaj = llm.saglayici_test(ad)
-        typer.echo(f"{'✓' if ok else '✗'}  {a.baslik:14s} {mesaj}")
-    ok, mesaj = llm.saglayici_test("sozluk")
-    typer.echo(f"{'✓' if ok else '✗'}  {'Sozluk':14s} {mesaj} (cevrimdisi yedek)")
+            yaz(*_ac(haber.kaynak_test(kaynak), kaynak))
+
+
+def _ac(sonuc: tuple[bool, str], ad: str) -> tuple[bool, str, str]:
+    return sonuc[0], ad, sonuc[1]
 
 
 @app.command("haber-guncelle")
 def haber_guncelle() -> None:
-    """Google News + GDELT'ten haberleri ceker, LLM zinciriyle analiz edip kaydeder."""
+    """Ucretsiz kaynaklardan (Google News, RSS, GDELT, NewsData, GNews ...) haber ceker, analiz eder."""
     from mesa import haber
 
     ozet = haber.haberleri_guncelle()
-    typer.echo(f"✓ haber: {ozet['toplanan']} baslik, {ozet['yeni_analiz']} yeni analiz, "
-               f"saglayicilar {ozet['saglayici_paket']}, GDELT {ozet['gdelt_ton_gun']} gun")
+    typer.echo(f"✓ haber: {ozet['toplanan']} baslik {ozet.get('kaynak_basina', {})}, "
+               f"{ozet['yeni_analiz']} yeni analiz, saglayicilar {ozet['saglayici_paket']}, "
+               f"GDELT {ozet['gdelt_ton_gun']} gun")
     for ad, neden in ozet["atlanan_saglayici"].items():
         typer.echo(f"  atlandi: {ad} ({neden})")
     if ozet["kaynak_hatalari"]:
