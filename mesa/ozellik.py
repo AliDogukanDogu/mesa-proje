@@ -43,7 +43,7 @@ def ham_degisken(
     fiyat: pd.DataFrame,
     piyasa: dict[str, pd.DataFrame],
     makro: dict[str, pd.Series] | None = None,
-    haber: pd.Series | None = None,
+    haber: pd.DataFrame | pd.Series | None = None,
     kod: str | None = None,
 ) -> pd.Series:
     """Bir hisse icin secilen degiskenin ham degerini hesaplar.
@@ -158,12 +158,8 @@ def ham_degisken(
         return degisim_anlari.ffill().fillna(0.0)
 
     # --- Dalga 3: Haber ve Olay Degiskenleri ---
-    if degisken_id == "haber_skoru":
-        if haber is None or haber.empty:
-            return pd.Series(0.0, index=indeks, dtype=float)
-        # 5 gunluk ustel sonumlu haber skoru toplami
-        hizali = haber.astype(float).reindex(indeks).fillna(0.0)
-        return hizali.ewm(halflife=5, adjust=False).mean()
+    if degisken_id in ("haber_skoru", "haber_hacmi", "haber_ton"):
+        return _haber_degiskeni(degisken_id, haber, indeks)
 
     # --- Dalga 4: Takvim ve Duygu Degiskenleri ---
     if degisken_id == "takvim_bayram":
@@ -237,11 +233,54 @@ def yuzdelik_sira(seri: pd.Series, pencere: int = 252) -> pd.Series:
     return seri.rolling(pencere, min_periods=min_gozlem).apply(_son_eleman_yuzdeligi, raw=True)
 
 
+def _gunlere_hizala(seri: pd.Series, indeks: pd.Index, toplama: str = "sum") -> pd.Series:
+    """Takvim gunu serisini islem gunlerine tasir: tatile denk gelen kayit sonraki islem gunune."""
+    seri = seri.dropna()
+    if seri.empty or len(indeks) == 0:
+        return pd.Series(np.nan, index=indeks, dtype=float)
+    konum = indeks.searchsorted(pd.DatetimeIndex(seri.index))
+    gecerli = konum < len(indeks)
+    hedef = pd.Series(seri.to_numpy()[gecerli], index=indeks[konum[gecerli]])
+    return hedef.groupby(level=0).agg(toplama).reindex(indeks)
+
+
+def _haber_degiskeni(degisken_id: str, haber, indeks: pd.Index) -> pd.Series:
+    """Dalga 3 degiskenleri. Haber toplama baslamadan onceki gunler NaN'dir (0 DEGIL):
+    'haber yok' bilgisi yalniz kaynagin izlendigi donemde anlamlidir."""
+    bos = pd.Series(np.nan, index=indeks, dtype=float)
+    if haber is None or len(haber) == 0:
+        return bos
+    if isinstance(haber, pd.Series):            # geriye uyum: tek skor serisi
+        haber = haber.to_frame("skor")
+    if degisken_id in ("haber_skoru", "haber_hacmi"):
+        bas = haber.attrs.get("baslangic")
+        sutun = "skor" if degisken_id == "haber_skoru" else "adet"
+        if sutun not in haber or haber[sutun].dropna().empty:
+            return bos
+        gunluk = _gunlere_hizala(haber[sutun], indeks, "sum").fillna(0.0)
+        if bas is not None:
+            gunluk[gunluk.index < pd.Timestamp(bas)] = np.nan
+        if degisken_id == "haber_skoru":
+            # yon x siddet/5 toplaminin ustel sonumlu ortalamasi (yari omur 5 islem gunu)
+            return gunluk.ewm(halflife=5, adjust=False, ignore_na=True).mean().where(gunluk.notna())
+        # dikkat soku: son 5 gunun haber sayisi, kendi 60 gunluk ortalamasina gore
+        log_adet = np.log1p(gunluk)
+        kisa = log_adet.rolling(5, min_periods=5).mean()
+        uzun = log_adet.rolling(60, min_periods=20).mean()
+        return kisa - uzun
+    # haber_ton: GDELT gunluk ortalama tonu, 3 gun yari omurlu sonum
+    if "ton" not in haber or haber["ton"].dropna().empty:
+        return bos
+    ton = _gunlere_hizala(haber["ton"], indeks, "mean").ffill(limit=5)
+    return ton.ewm(halflife=3, adjust=False, ignore_na=True).mean().where(ton.notna())
+
+
 def ozellik_tablosu(
     fiyatlar: dict[str, pd.DataFrame] | None = None,
     piyasa: dict[str, pd.DataFrame] | None = None,
     makro: dict[str, pd.Series] | None = None,
     degisken_listesi: list[dict] | None = None,
+    haber: dict[str, pd.DataFrame] | None = None,
 ) -> pd.DataFrame:
     """Tum hisseler ve aday degiskenler icin z-skorlu ozellik tablosu uretir.
 
@@ -280,7 +319,8 @@ def ozellik_tablosu(
 
         sutunlar: dict[str, pd.Series] = {}
         for deg_id in degisken_idleri:
-            ham = ham_degisken(deg_id, fiyat_df, piyasa, makro=makro, kod=kod)
+            ham = ham_degisken(deg_id, fiyat_df, piyasa, makro=makro, kod=kod,
+                               haber=(haber or {}).get(kod))
             sutunlar[deg_id] = z_skoru(ham, pencere=252)
 
         hisse_tablo = pd.DataFrame(sutunlar, index=fiyat_df.index)

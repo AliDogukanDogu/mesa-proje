@@ -1,0 +1,79 @@
+# Haber analizi ayarlari. SORUMLU: A (entegrasyon), C (degisken tanimlari).
+# Anahtarlar burada DEGIL: ortam degiskeni / .env / GitHub Secrets (bkz. `mesa kurulum`).
+
+kaynaklar:
+  google_news:          # anahtarsiz RSS; yalniz son gunlerin haberleri gelir
+    acik: true
+    adres: "https://news.google.com/rss/search?q={sorgu}&hl=tr&gl=TR&ceid=TR:tr"
+    hisse_basina_max: 40
+  gdelt:                # anahtarsiz; DOC 2.0 API kayan ~3 aylik pencere
+    acik: true
+    adres: "https://api.gdeltproject.org/api/v2/doc/doc"
+    ton_zaman_araligi: "3m"   # gunluk ortalama ton (timelinetone); gecmis birikimi icin her gun calisir
+    istek_arasi_sn: 6         # GDELT hiz siniri icin bekleme
+
+# Hisse adinin haberlerde gecen bicimleri (Google News sorgusu ve GDELT icin)
+arama_adlari:
+  AKBNK: ["Akbank"]
+  GARAN: ["Garanti BBVA", "Garanti Bankası"]
+  ISCTR: ["İş Bankası", "Isbank"]
+  YKBNK: ["Yapı Kredi"]
+  KCHOL: ["Koç Holding"]
+  SAHOL: ["Sabancı Holding"]
+  ARCLK: ["Arçelik", "Arcelik"]
+  FROTO: ["Ford Otosan"]
+  TOASO: ["Tofaş", "Tofas"]
+  ASELS: ["Aselsan"]
+  BIMAS: ["BİM Birleşik Mağazalar", "BIM Magazalar"]
+  EREGL: ["Ereğli Demir Çelik", "Erdemir"]
+  SISE: ["Şişecam", "Sisecam"]
+  PETKM: ["Petkim"]
+  TUPRS: ["Tüpraş", "Tupras"]
+  THYAO: ["Türk Hava Yolları", "Turkish Airlines", "THY"]
+  PGSUS: ["Pegasus Hava"]
+  TCELL: ["Turkcell"]
+  TTKOM: ["Türk Telekom"]
+  ENKAI: ["Enka İnşaat"]
+
+# Haber basliklari bu sirayla sorulur; biri cevap vermezse (anahtar yok, hata, zaman asimi,
+# gecersiz JSON, gunluk sinir dolu) bir sonrakine gecilir. "sozluk" her zaman calisir (cevrimdisi).
+llm_sirasi: [deepseek, grok, gemini, groq, openrouter, sozluk]
+paket_boyu: 20          # bir istekte en fazla kac baslik
+zaman_asimi_sn: 40
+
+saglayicilar:
+  deepseek:
+    tur: openai
+    anahtar: DEEPSEEK_API_KEY
+    adres: "https://api.deepseek.com/chat/completions"
+    model: "deepseek-chat"
+    gunluk_max: 400
+  grok:
+    tur: openai
+    anahtar: XAI_API_KEY
+    adres: "https://api.x.ai/v1/chat/completions"
+    model: "grok-4"
+    gunluk_max: 200
+  gemini:
+    tur: gemini
+    anahtar: GEMINI_API_KEY
+    adres: "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    model: "gemini-2.5-flash"
+    gunluk_max: 200
+  groq:
+    tur: openai
+    anahtar: GROQ_API_KEY
+    adres: "https://api.groq.com/openai/v1/chat/completions"
+    model: "llama-3.3-70b-versatile"
+    gunluk_max: 400
+  openrouter:
+    tur: openai
+    anahtar: OPENROUTER_API_KEY
+    adres: "https://openrouter.ai/api/v1/chat/completions"
+    model: "openrouter/free"
+    gunluk_max: 45
+# Model adlari degisirse ortam degiskeniyle de verilebilir: MESA_MODEL_DEEPSEEK, MESA_MODEL_GROK ...
+
+# Borsa 18:00'de kapanir. Bu saatten sonra yayimlanan haber ertesi islem gununun degiskenine yazilir
+# (look-ahead onlemi).
+kapanis_saati: "18:00"

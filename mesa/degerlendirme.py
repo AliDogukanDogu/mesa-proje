@@ -18,7 +18,7 @@ import pandas as pd
 from mesa import kayit, ozellik, veri
 from mesa.agirlik import AKTIF_KARARLAR, agirliklari_hesapla, guclu_rejimler, karar_ver
 from mesa.ayarlar import ayarlar, hisse_kodlari, hisseler
-from mesa.tipler import Karne
+from mesa.tipler import Karar, Karne
 
 MIN_GOZLEM = 100
 
@@ -89,11 +89,13 @@ def baglam_olustur(fiyatlar: dict[str, pd.DataFrame] | None = None,
                    piyasa: dict[str, pd.DataFrame] | None = None,
                    kesim: date | None = None,
                    degisken_listesi: list[dict] | None = None,
-                   makro: dict[str, pd.Series] | None = None) -> Baglam:
+                   makro: dict[str, pd.Series] | None = None,
+                   haber_tablolari: dict[str, pd.DataFrame] | None = None) -> Baglam:
     """Veritabanindan (ya da verilen tablolardan) degerlendirme baglamini kurar.
 
     kesim: bu tarih ve sonrasi hic kullanilmaz (hold-out disiplini).
     """
+    veritabanindan = fiyatlar is None
     if fiyatlar is None:
         fiyatlar = {k: veri.fiyat_oku(k) for k in hisse_kodlari()}
     if piyasa is None:
@@ -106,8 +108,12 @@ def baglam_olustur(fiyatlar: dict[str, pd.DataFrame] | None = None,
     if degisken_listesi is None:
         degisken_listesi = kayit.dogrula(kayit.degiskenleri_oku())
 
+    if haber_tablolari is None:
+        # Disaridan tablo verilen (test) calismalarda veritabanindaki haberler karistirilmaz.
+        from mesa import haber as haber_mod
+        haber_tablolari = haber_mod.gunluk_tablolar(kesim) if veritabanindan else {}
     z = ozellik.ozellik_tablosu(fiyatlar=fiyatlar, piyasa=piyasa, makro=makro,
-                                degisken_listesi=degisken_listesi)
+                                degisken_listesi=degisken_listesi, haber=haber_tablolari)
     ufuk = int(ayarlar()["degerlendirme"]["ufuk"])
     piyasa_df = pd.DataFrame({k: v["kapanis"] for k, v in piyasa.items()
                               if not v.empty and "kapanis" in v}).sort_index()
@@ -520,7 +526,16 @@ def karneleri_uret(baglam: Baglam | None = None,
     for d, tekrar in test6_tekrar(b.z, anlamli).items():
         karneler[d].tekrar_ile = tekrar
 
-    on_karar = {d: karar_ver(karneler[d], yonler.get(d)) for d in idler}
+    # Veri yeterliligi: haber/makro gibi kisa gecmisli degiskenler icin "elendi" demek yanlis olur.
+    min_gun = int(c.get("min_gozlem_gun", 504))
+    tarih_seviyesi = b.z.index.get_level_values("tarih")
+    for d in idler:
+        k = karneler[d]
+        k.gozlem_gun = int(tarih_seviyesi[b.z[d].notna().to_numpy()].nunique())
+        k.veri_durumu = ("yok" if k.gozlem_gun == 0 else
+                         "birikiyor" if k.gozlem_gun < min_gun else "yeterli")
+    on_karar = {d: (karar_ver(karneler[d], yonler.get(d)) if karneler[d].veri_durumu == "yeterli"
+                    else Karar.VERI_BEKLENIYOR) for d in idler}
     mevcut: list[str] = []
     for d in sirali:
         k = karneler[d]

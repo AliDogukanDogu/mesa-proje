@@ -98,3 +98,41 @@ GitHub Actions (veri.yml, her iş günü 19:00)          Streamlit Community Clo
 
 **Kural:** Fonksiyon adlarını ve parametrelerini değiştirme. Başkaları onlara göre kod yazıyor.
 Değiştirmen gerekiyorsa gruba önce yaz.
+
+## Haber analizi, makro veri ve API anahtarları (Aralık 2026)
+
+**Kurulum:** `mesa kurulum` gerekli anahtarları tek tek sorar (girilen değer ekrana yazılmaz) ve
+`.env` dosyasına yazar. `mesa anahtar-test` her servisi küçük bir istekle dener. GitHub Actions
+için aynı adları *Settings > Secrets and variables > Actions* altına ekleyin (`.env.ornek`).
+Hiçbir anahtar zorunlu değildir: eksik olan yalnız kendi özelliğini kapatır.
+
+| Anahtar | Ne için | Ücret |
+|---|---|---|
+| `EVDS_API_KEY` | Politika faizi, TÜFE, tüketici güveni; backtest'te nakit getirisi | Ücretsiz (evds3.tcmb.gov.tr) |
+| `DEEPSEEK_API_KEY` | Haber analizi, 1. sıra | Çok ucuz |
+| `XAI_API_KEY` | Haber analizi (Grok), 2. sıra | Ücretli |
+| `GEMINI_API_KEY` | Haber analizi, 3. sıra | Ücretsiz katman |
+| `GROQ_API_KEY` | Haber analizi, 4. sıra | Ücretsiz katman |
+| `OPENROUTER_API_KEY` | Haber analizi (`openrouter/free`), 5. sıra | Ücretsiz modeller |
+
+**Haber hattı** (`mesa haber-guncelle`, her iş günü): Google News RSS'ten hisse başlıkları ve
+GDELT'ten günlük haber tonu (ikisi de anahtarsız). Başlıklar `config/haber.yaml > llm_sirasi`
+sırasıyla sorulur: bir sağlayıcı cevap vermezse (anahtar yok, ağ hatası, 429/5xx, geçersiz JSON,
+günlük sınır) sıradakine geçilir; son halka çevrimdışı Türkçe sözlüktür. Her haberin hangi
+sağlayıcıyla analiz edildiği kaydedilir ve *Veri kaynakları* sayfasında görünür. Kapanıştan
+(18:00) sonra yayımlanan haber ertesi işlem gününe yazılır (look-ahead önlemi).
+
+**Yeni değişkenler:** `haber_skoru` (yön × şiddet, 5 gün yarı ömür), `haber_hacmi` (dikkat şoku),
+`haber_ton` (GDELT). Haber toplama başlamadan önceki günler 0 değil boş (NaN) sayılır.
+
+**Karar dürüstlüğü:** 504 günden kısa geçmişi olan değişken *RED* değil `VERI BEKLENIYOR`
+kararı alır; karneler sayfası kaç gün biriktiğini gösterir. Makro değişkenler EVDS anahtarı
+eklendiği gün 2014'e kadar geriye doldurulur ve ilk değerlendirmede gerçek karar alır. Haber
+değişkenleri için `mesa haber-gecmis` (veya iş akışında "haber_gecmis") GDELT tonunu geriye
+doldurmayı dener; GDELT yalnız son ~3 ayı garanti ettiği için ne kadar geriye gidebildiği
+kayıtta görünür. Haber skoru ağırlık almasa bile **fren** olarak çalışır: olağan dışı olumsuz
+haber günü (z ≤ −1) *Güçlü AL* → *Temkinli AL* olur.
+
+**Backtest:** EVDS verisi varsa pozisyonda olmayan sermaye politika faizi kazanır; Sharpe bu
+durumda risksiz getiriye göre (fazla getiri) hesaplanır. Rastgele stratejiler aynı kuralla
+kıyaslanır.

@@ -180,13 +180,35 @@ degiskenler:
     durum: aday
 
   # --- Dalga 3: Haber ve Olay Degiskenleri (Could) ---
+  # Kaynak: Google News RSS basliklari -> LLM zinciri (DeepSeek, Grok, Gemini, Groq,
+  # OpenRouter; hicbiri cevap vermezse sozluk). Toplama basladigi gunden once deger NaN'dir.
   - id: haber_skoru
     grup: 4
     kaynak: haber
-    hesap: "Haberlerin yon x siddet/5 toplami (5g/20g sonum)"
+    hesap: "Haberlerin yon x siddet/5 gunluk toplami, ustel sonum (yari omur 5 gun)"
     beklenen_yon: pozitif
     dalga: 3
     durum: aday
+    olcum: kesitsel
+
+  - id: haber_hacmi
+    grup: 4
+    kaynak: haber
+    hesap: "log(1+haber sayisi): 5 gunluk ortalama - 60 gunluk ortalama (dikkat soku)"
+    beklenen_yon: belirsiz
+    dalga: 3
+    durum: aday
+    olcum: kesitsel
+
+  # Kaynak: GDELT DOC 2.0 timelinetone (anahtarsiz). Her gun ~3 aylik pencere cekilip birikir.
+  - id: haber_ton
+    grup: 4
+    kaynak: haber
+    hesap: "GDELT gunluk ortalama haber tonu, ustel sonum (yari omur 3 gun)"
+    beklenen_yon: pozitif
+    dalga: 3
+    durum: aday
+    olcum: kesitsel
 
   # --- Dalga 4: Takvim ve Duygu Degiskenleri ---
   - id: takvim_bayram

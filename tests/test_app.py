@@ -34,3 +34,30 @@ def test_pano_aktif_degisken_yokken_golge_modu_aciklar(gecici_veri):
     assert not at.exception
     assert any("Neden her hisse BEKLE" in h.value for h in at.subheader)
     assert any("bozulma" in w.value for w in at.warning)
+
+
+SAYFA5 = str(Path(__file__).resolve().parents[1] / "pages" / "5_Veri_kaynaklari.py")
+
+
+def test_veri_kaynaklari_bos_ve_dolu(gecici_veri, monkeypatch):
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "gizli-anahtar-degeri")
+    at = AppTest.from_file(SAYFA5, default_timeout=60).run()
+    assert not at.exception
+    assert any("Henüz haber toplanmadı" in i.value for i in at.info)
+
+    yayin = gecici_veri / "yayin"
+    yayin.mkdir()
+    (yayin / "haber_ozet.json").write_text(json.dumps({
+        "tarih": "2026-12-15T19:05:00+03:00", "toplanan": 120, "yeni_analiz": 30,
+        "saglayici_paket": {"grok": 2}, "atlanan_saglayici": {"deepseek": "HTTP 402"},
+        "gdelt_ton_gun": 1500, "kaynak_hatalari": {},
+        "anahtarlar": [{"ad": "DEEPSEEK_API_KEY", "baslik": "DeepSeek", "grup": "llm", "tanimli": True}]}))
+    pd.DataFrame({"kod": ["THYAO"], "yayin_zamani": ["2026-12-15T10:00+03:00"],
+                  "etki_tarihi": ["2026-12-15"], "baslik": ["THY rekor"], "kaynak": ["AA"],
+                  "url": ["https://ornek"], "yon": [0.7], "siddet": [3], "olay": ["diger"],
+                  "ilgili": [1], "saglayici": ["grok"]}).to_parquet(yayin / "haberler.parquet")
+    at = AppTest.from_file(SAYFA5, default_timeout=60).run()
+    assert not at.exception
+    assert any("grok: 2" in m.value for m in at.markdown)
+    tum_metin = " ".join(str(df.value) for df in at.dataframe)
+    assert "gizli-anahtar-degeri" not in tum_metin

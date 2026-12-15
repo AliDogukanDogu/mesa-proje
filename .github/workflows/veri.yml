@@ -15,6 +15,10 @@ on:
         description: "Walk-forward backtest ve rastgele kiyas"
         type: boolean
         default: false
+      haber_gecmis:
+        description: "GDELT haber tonunu 2017'ye kadar geriye doldur (tek seferlik, ~1 saat)"
+        type: boolean
+        default: false
       holdout:
         description: "Hold-out testini calistir (YALNIZ BIR KEZ yapilir)"
         type: boolean
@@ -31,6 +35,15 @@ jobs:
   hat:
     runs-on: ubuntu-latest
     timeout-minutes: 150
+    # Anahtarlar: Settings > Secrets and variables > Actions. Tanimsiz olan bos gelir ve
+    # ilgili adim kendini atlar (haber analizi sozluk yedegiyle surer). Bkz. `mesa kurulum`.
+    env:
+      EVDS_API_KEY: ${{ secrets.EVDS_API_KEY }}
+      DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+      XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -52,6 +65,25 @@ jobs:
 
       - name: Fiyatlari guncelle
         run: mesa veri-indir
+
+      - name: Makro veri (TCMB EVDS)
+        if: env.EVDS_API_KEY != ''
+        continue-on-error: true
+        run: mesa makro-guncelle
+
+      - name: GDELT gecmis doldurma (tek seferlik)
+        if: inputs.haber_gecmis
+        continue-on-error: true
+        run: mesa haber-gecmis
+
+      - name: Haberler (Google News + GDELT, LLM zinciri)
+        continue-on-error: true
+        run: mesa haber-guncelle
+
+      - name: Anahtar durumu (yalniz elle calistirmada)
+        if: github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        run: mesa anahtar-test
 
       - name: Degerlendirme
         run: |

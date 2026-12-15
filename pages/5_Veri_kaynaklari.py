@@ -1,0 +1,71 @@
+"""Veri kaynaklari, API anahtarlari ve haber analizi. SORUMLU: A.
+
+Anahtar DEGERLERI hicbir yerde gosterilmez; yalniz tanimli olup olmadiklari.
+"""
+
+import pandas as pd
+import streamlit as st
+
+from mesa import YASAL_UYARI, anahtarlar, yayin
+
+st.title("Veri kaynakları ve haber analizi")
+
+ozet = yayin.oku_json("haber_ozet.json", None) or {}
+hat_durumu = {d["ad"]: d["tanimli"] for d in ozet.get("anahtarlar", [])}
+
+st.subheader("API anahtarları")
+st.caption("Günlük hat GitHub Actions'ta çalışır; anahtarlar orada *Secrets* olarak durur. "
+           "Eksik anahtar yalnız ilgili özelliği kapatır. Eklemek için: `mesa kurulum`.")
+satirlar = []
+for d in anahtarlar.durum():
+    hat = hat_durumu.get(d["ad"])
+    satirlar.append({
+        "Servis": d["baslik"],
+        "Ne için": d["amac"],
+        "Ücret": d["ucret"],
+        "Günlük hatta": "✅ tanımlı" if hat else ("❌ yok" if hat is not None else "— bilinmiyor"),
+        "Bu bilgisayarda": "✅" if d["tanimli"] else "—",
+        "Nereden alınır": d["nereden"],
+    })
+st.dataframe(pd.DataFrame(satirlar), hide_index=True, use_container_width=True)
+
+st.subheader("Haber hattı")
+if not ozet:
+    st.info("Henüz haber toplanmadı. Hat ilk kez çalıştığında burada özet görünecek.")
+else:
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Son çalışma", str(ozet.get("tarih", "—"))[:16].replace("T", " "))
+    c2.metric("Toplanan başlık", ozet.get("toplanan", 0))
+    c3.metric("Yeni analiz", ozet.get("yeni_analiz", 0))
+    c4.metric("GDELT ton (gün)", ozet.get("gdelt_ton_gun", 0))
+    paket = ozet.get("saglayici_paket") or {}
+    if paket:
+        st.markdown("**Cevap veren yapay zekâ sağlayıcıları** (paket sayısı): " +
+                    ", ".join(f"{k}: {v}" for k, v in paket.items()))
+    atlanan = ozet.get("atlanan_saglayici") or {}
+    if atlanan:
+        st.caption("Sıradakine geçilen sağlayıcılar: " +
+                   "; ".join(f"{k} ({v})" for k, v in atlanan.items()))
+    st.caption("Sıra: DeepSeek → Grok → Gemini → Groq → OpenRouter → sözlük. Biri cevap vermezse "
+               "bir sonrakine sorulur; sözlük çevrimdışı çalışan son yedektir.")
+
+haberler = yayin.oku_tablo("haberler.parquet")
+if haberler is not None and not haberler.empty:
+    st.subheader("Son haberler")
+    kodlar = ["Tümü"] + sorted(haberler["kod"].unique())
+    secim = st.selectbox("Hisse", kodlar)
+    tablo = haberler if secim == "Tümü" else haberler[haberler["kod"] == secim]
+    tablo = tablo.assign(Yön=tablo["yon"].map(lambda v: "🟢" if v > 0.15 else ("🔴" if v < -0.15 else "⚪")))
+    st.dataframe(
+        tablo[["yayin_zamani", "kod", "Yön", "yon", "siddet", "olay", "baslik", "kaynak",
+               "saglayici", "url"]].rename(columns={
+                   "yayin_zamani": "Zaman", "kod": "Hisse", "yon": "Skor", "siddet": "Şiddet",
+                   "olay": "Olay", "baslik": "Başlık", "kaynak": "Kaynak", "saglayici": "Analiz",
+                   "url": "Bağlantı"}),
+        hide_index=True, use_container_width=True,
+        column_config={"Bağlantı": st.column_config.LinkColumn(display_text="aç"),
+                       "Skor": st.column_config.NumberColumn(format="%+.2f")})
+    st.caption("Kapanıştan (18:00) sonra yayımlanan haber ertesi işlem gününün değişkenine yazılır.")
+
+st.divider()
+st.caption(YASAL_UYARI)

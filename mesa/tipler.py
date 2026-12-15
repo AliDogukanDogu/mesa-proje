@@ -16,6 +16,7 @@ class Karar(str, Enum):
     IZLEME = "IZLEME"
     RED = "RED"
     INCELEME = "INCELEME"
+    VERI_BEKLENIYOR = "VERI BEKLENIYOR"   # karar icin yeterli gecmis yok (haber, makro): RED degil
 
 
 class Sonuc(str, Enum):
@@ -48,6 +49,8 @@ class Karne:
     son_ic: float = 0.0             # Yasam dongusu: kesimden onceki son 252 islem gunundeki IC
     bozulma: bool = False           # son_ic uzun donem IC'nin yonunu/gucunu kaybettiyse True
     golge: bool = False             # Test 1, 2, 3, 6'yi gecti ama sinyale girmedi (golge mod)
+    gozlem_gun: int = 0             # degiskenin tanimli oldugu farkli gun sayisi
+    veri_durumu: str = "yeterli"    # yok | birikiyor | yeterli
 
 
 @dataclass

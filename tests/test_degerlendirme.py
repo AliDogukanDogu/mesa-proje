@@ -56,7 +56,7 @@ def test_karneler_ve_rastgele_kontrol_agirlik_almaz(sentetik_piyasa):
     fiyatlar, piyasa = sentetik_piyasa(1100)
     b = degerlendirme.baglam_olustur(fiyatlar, piyasa, makro={})
     karneler = degerlendirme.karneleri_uret(b)
-    assert len(karneler) == 26
+    assert len(karneler) == 28
     rastgele = next(k for k in karneler if k.degisken_id == "rastgele_kontrol")
     assert rastgele.karar not in (Karar.AKTIF, Karar.KOSULLU)
     assert rastgele.agirlik == 0.0

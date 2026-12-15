@@ -52,6 +52,7 @@ def karne_tablosu_olustur(karneler: list[Any]) -> pd.DataFrame:
         *[f"Test {i}" for i in range(1, 8)],
         "Karar",
         "Ağırlık",
+        "Veri",
     ]
     if not karneler:
         return pd.DataFrame(columns=temel_kolonlar)
@@ -67,6 +68,9 @@ def karne_tablosu_olustur(karneler: list[Any]) -> pd.DataFrame:
         satir.update(_test_sutunlarini_cikar(k))
         satir["Karar"] = karar_degeri
         satir["Ağırlık"] = round(float(k.agirlik), 4)
+        durum = getattr(k, "veri_durumu", "yeterli")
+        gun = int(getattr(k, "gozlem_gun", 0) or 0)
+        satir["Veri"] = {"yok": "veri yok", "birikiyor": f"birikiyor ({gun} gün)"}.get(durum, "yeterli")
         satirlar.append(satir)
 
     return pd.DataFrame(satirlar)

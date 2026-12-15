@@ -55,5 +55,99 @@ def gunluk() -> None:
     _calistir("gunluk calisma", servis.gunluk_calistir)
 
 
+@app.command()
+def kurulum(sadece_eksik: bool = typer.Option(True, help="Yalniz tanimli olmayan anahtarlari sor")) -> None:
+    """Gerekli API anahtarlarini tek tek sorar ve .env dosyasina yazar (deger ekrana yazilmaz)."""
+    from mesa import anahtarlar
+
+    typer.echo("MESA kurulum sihirbazi. Bos birakip Enter'a basarsaniz o anahtar atlanir.\n"
+               "Hicbiri zorunlu degil: eksik anahtar yalniz ilgili ozelligi kapatir.\n")
+    yeni: dict[str, str] = {}
+    for a in anahtarlar.ANAHTARLAR:
+        tanimli = anahtarlar.al(a.ad) is not None
+        if tanimli and sadece_eksik:
+            typer.echo(f"✓ {a.baslik:14s} tanimli ({a.ad})")
+            continue
+        typer.echo(f"\n● {a.baslik} — {a.amac}\n  Ucret: {a.ucret}\n  Nereden: {a.nereden}")
+        deger = typer.prompt(f"  {a.ad}", default="", hide_input=True, show_default=False)
+        if deger.strip():
+            yeni[a.ad] = deger.strip()
+    if yeni:
+        yol = anahtarlar.env_yaz(yeni)
+        typer.echo(f"\n{len(yeni)} anahtar {yol} dosyasina yazildi (.gitignore'da; depoya gitmez).")
+    typer.echo("\nGitHub Actions icin ayni adlarla depo ayarlarina ekleyin:\n"
+               "  Settings > Secrets and variables > Actions > New repository secret\n"
+               "  ya da: gh secret set EVDS_API_KEY  (her anahtar icin)\n"
+               "Dogrulamak icin: mesa anahtar-test")
+
+
+@app.command("anahtar-test")
+def anahtar_test() -> None:
+    """Her anahtari kucuk bir istekle dener ve sonucu yazar (anahtar degeri yazilmaz)."""
+    from mesa import anahtarlar, llm, makro
+
+    for a in anahtarlar.ANAHTARLAR:
+        if anahtarlar.al(a.ad) is None:
+            typer.echo(f"–  {a.baslik:14s} tanimli degil")
+            continue
+        if a.ad == "EVDS_API_KEY":
+            ok, mesaj = makro.evds_test()
+        else:
+            ad = next(k for k, v in llm.ayar()["saglayicilar"].items() if v["anahtar"] == a.ad)
+            ok, mesaj = llm.saglayici_test(ad)
+        typer.echo(f"{'✓' if ok else '✗'}  {a.baslik:14s} {mesaj}")
+    ok, mesaj = llm.saglayici_test("sozluk")
+    typer.echo(f"{'✓' if ok else '✗'}  {'Sozluk':14s} {mesaj} (cevrimdisi yedek)")
+
+
+@app.command("haber-guncelle")
+def haber_guncelle() -> None:
+    """Google News + GDELT'ten haberleri ceker, LLM zinciriyle analiz edip kaydeder."""
+    from mesa import haber
+
+    ozet = haber.haberleri_guncelle()
+    typer.echo(f"✓ haber: {ozet['toplanan']} baslik, {ozet['yeni_analiz']} yeni analiz, "
+               f"saglayicilar {ozet['saglayici_paket']}, GDELT {ozet['gdelt_ton_gun']} gun")
+    for ad, neden in ozet["atlanan_saglayici"].items():
+        typer.echo(f"  atlandi: {ad} ({neden})")
+    if ozet["kaynak_hatalari"]:
+        typer.echo(f"  kaynak hatalari: {len(ozet['kaynak_hatalari'])}")
+
+
+@app.command("haber-gecmis")
+def haber_gecmis(baslangic: str = "2017-06-01") -> None:
+    """GDELT haber tonunu geriye dogru doldurur (tek seferlik, uzun surer: ~1 saat)."""
+    from mesa import haber
+
+    sonuc = haber.gdelt_gecmis_doldur(date.fromisoformat(baslangic))
+    typer.echo("✓ GDELT gecmis: " + ", ".join(f"{k} {v} gun" for k, v in sonuc.items()))
+
+
+@app.command("makro-guncelle")
+def makro_guncelle() -> None:
+    """TCMB EVDS'den politika faizi, TUFE ve tuketici guvenini indirir."""
+    from mesa import makro
+
+    try:
+        sonuc = makro.makro_guncelle()
+    except makro.EvdsHatasi as e:
+        typer.echo(f"… makro: {e}")
+        raise typer.Exit(code=1)
+    typer.echo("✓ makro: " + ", ".join(f"{k} {v} satir" for k, v in sonuc.items()))
+
+
+@app.command("haber-analiz")
+def haber_analiz(baslik: str, kod: str = "THYAO") -> None:
+    """Tek bir basligi zincirle siniflandirir (hangi saglayicinin cevap verdigini gosterir)."""
+    from mesa import llm
+
+    z = llm.Zincir()
+    s = z.siniflandir([{"kod": kod, "ad": kod, "baslik": baslik}])[0]
+    typer.echo(f"yon={s.yon:+.2f} siddet={s.siddet} olay={s.olay} ilgili={s.ilgili} "
+               f"-> cevaplayan: {s.saglayici}")
+    for ad, neden in z.gunluk.hata.items():
+        typer.echo(f"  atlandi: {ad} ({neden})")
+
+
 if __name__ == "__main__":
     app()

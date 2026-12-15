@@ -31,11 +31,12 @@ def test_temizle_tekrar_bosluk_ve_aykiri():
     assert {"eksik", "sifir_hacim", "aykiri"} <= turler
 
 
-def test_on_tablo_olusur(gecici_veri):
+def test_tablolar_olusur(gecici_veri):
+    """SRS 5.4'teki 10 tablo + Dalga 3 icin haber ve haber_ton."""
     db.tablolari_olustur()
     tablolar = set(inspect(db.baglanti()).get_table_names())
     assert tablolar == {"hisse", "fiyat", "makro", "degisken", "ozellik", "karne", "sinyal",
-                        "backtest_calisma", "islem", "kalite"}
+                        "backtest_calisma", "islem", "kalite", "haber", "haber_ton"}
 
 
 def test_fiyat_yaz_ve_oku(gecici_veri):

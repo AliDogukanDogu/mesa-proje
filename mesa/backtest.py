@@ -151,21 +151,39 @@ def islemleri_simule_et(sinyaller: pd.DataFrame, fiyatlar: dict[str, pd.DataFram
 
 
 def ozsermaye_egrisi(islemler: list[Islem], baslangic_sermaye: float = 100_000,
-                     gunler: pd.DatetimeIndex | None = None) -> pd.Series:
-    """Gunluk ozsermaye serisi (kapanan islemlerin payiyla bilesik)."""
+                     gunler: pd.DatetimeIndex | None = None,
+                     nakit_faiz: pd.Series | None = None) -> pd.Series:
+    """Gunluk ozsermaye serisi (kapanan islemlerin payiyla bilesik).
+
+    nakit_faiz: yillik faiz (ondalik, gunluk seri). Verilirse pozisyonda olmayan sermaye payi her
+    islem gunu (1+r)^(1/252)-1 kazanir; verilmezse nakit 0 getirir (eski davranis).
+    """
     if gunler is None:
         if not islemler:
             return pd.Series([baslangic_sermaye], index=pd.DatetimeIndex([pd.Timestamp.today().normalize()]))
         gunler = pd.bdate_range(min(i.giris_tarihi for i in islemler),
                                 max(i.cikis_tarihi for i in islemler))
     degisim = pd.Series(1.0, index=gunler)
+    acik_pay = pd.Series(0.0, index=gunler)
     for i in islemler:
         t = pd.Timestamp(i.cikis_tarihi)
         konum = degisim.index.searchsorted(t)
+        pay = i.agirlik if i.agirlik > 0 else 0.05
         if konum < len(degisim):
-            pay = i.agirlik if i.agirlik > 0 else 0.05
             degisim.iloc[konum] *= 1.0 + pay * i.getiri
+        acik_pay[(acik_pay.index >= pd.Timestamp(i.giris_tarihi)) & (acik_pay.index < t)] += pay
+    if nakit_faiz is not None and len(nakit_faiz):
+        r = nakit_faiz.reindex(gunler).ffill().fillna(0.0).clip(lower=0.0)
+        gunluk_faiz = (1.0 + r) ** (1.0 / 252.0) - 1.0
+        degisim *= 1.0 + (1.0 - acik_pay.clip(upper=1.0)) * gunluk_faiz
     return (baslangic_sermaye * degisim.cumprod()).rename("strateji")
+
+
+def risksiz_gunluk(nakit_faiz: pd.Series | None) -> pd.Series | None:
+    """Sharpe icin gunluk risksiz getiri (nakit getirisi eklenen egride Sharpe fazla getiriden)."""
+    if nakit_faiz is None or not len(nakit_faiz):
+        return None
+    return (1.0 + nakit_faiz.clip(lower=0.0)) ** (1.0 / 252.0) - 1.0
 
 
 # ---------------------------------------------------------------- A: metrikler ve hold-out
@@ -181,7 +199,8 @@ def metrikleri_hesapla(egri: pd.Series, islemler: list[Islem], risksiz: pd.Serie
     if risksiz is not None and len(risksiz):
         gunluk = gunluk - risksiz.reindex(gunluk.index).fillna(0.0)
     std = gunluk.std(ddof=1)
-    sharpe = float(gunluk.mean() / std * math.sqrt(252)) if len(gunluk) > 1 and std > 0 else 0.0
+    # std ~0 (or. yalniz faiz kazanan egri): yuvarlama gurultusu Sharpe uretmesin
+    sharpe = float(gunluk.mean() / std * math.sqrt(252)) if len(gunluk) > 1 and std > 1e-12 else 0.0
     max_dusus = float((egri / egri.cummax() - 1.0).min()) if len(egri) else 0.0
     return Metrikler(isabet_orani=round(isabet, 4), kar_faktoru=round(kar_faktoru, 4),
                      sharpe=round(sharpe, 4), max_dusus=round(max_dusus, 4),
@@ -206,11 +225,13 @@ def rastgele_sonuclar(sinyaller: pd.DataFrame, fiyatlar: dict[str, pd.DataFrame]
     """n rastgele strateji: (Sharpe, toplam getiri %) listesi."""
     n = int(n or os.getenv("MESA_RASTGELE", ayarlar()["backtest"]["rastgele_simulasyon"]))
     rng = np.random.default_rng(int(ayarlar()["degerlendirme"]["tohum"]))
+    nakit = _nakit(gunler)            # strateji ile ayni nakit kurali: adil kiyas
+    risksiz = risksiz_gunluk(nakit)
     sonuc = []
     for _ in range(n):
         islemler = islemleri_simule_et(_karistir(sinyaller, rng), fiyatlar)
-        egri = ozsermaye_egrisi(islemler, gunler=gunler)
-        m = metrikleri_hesapla(egri, islemler)
+        egri = ozsermaye_egrisi(islemler, gunler=gunler, nakit_faiz=nakit)
+        m = metrikleri_hesapla(egri, islemler, risksiz)
         sonuc.append((m.sharpe, round((float(egri.iloc[-1]) / float(egri.iloc[0]) - 1) * 100, 4)))
     return sonuc
 
@@ -257,6 +278,11 @@ def sinyal_tablosu(baglam, agirliklar: dict[str, float], ic_isaretleri: dict[str
     rejim_tablosu = baglam.rejim
     oynaklik = {kod: sinyal.oynaklik_olcutleri(df["kapanis"]) for kod, df in baglam.fiyatlar.items()}
     kosullu_var = bool(karneler) and any(k.karar == Karar.KOSULLU for k in karneler)
+    # Dalga 3 haber filtresi: agirligi olmasa da, olagan disi olumsuz haber (z <= esik) gunu
+    # GUCLU AL'i TEMKINLI AL'a indirir. Yalniz frenler, hicbir zaman alim sinyali uretmez.
+    veto_z = float(ayarlar()["sinyal"].get("haber_veto_z", -1.0))
+    haber_z = (baglam.z["haber_skoru"] if "haber_skoru" in baglam.z.columns
+               else pd.Series(dtype=float))
     satirlar = []
     for (t, kod), satir in p.iterrows():
         s20, med = oynaklik[kod]
@@ -267,8 +293,11 @@ def sinyal_tablosu(baglam, agirliklar: dict[str, float], ic_isaretleri: dict[str
                 etiket = {v for v in rejim_tablosu.loc[t].tolist() if isinstance(v, str)}
             w = sinyal.etkin_agirliklar(agirliklar, karneler, etiket)
         rj = bool(rejim_gun.get(t, False))
+        hz = haber_z.get((t, kod), np.nan) if len(haber_z) else np.nan
+        hb = (-1.0 if hz <= veto_z else 0.0) if np.isfinite(hz) else None
         sg = sinyal.sinyal_hesapla(kod, t.date(), satir.to_dict(), ic_isaretleri, w,
-                                   float(s20.get(t, np.nan)), float(med.get(t, np.nan)), rj)
+                                   float(s20.get(t, np.nan)), float(med.get(t, np.nan)), rj,
+                                   haber=hb)
         satirlar.append({"tarih": t, "kod": kod, "skor": sg.skor, "ayarli_skor": sg.ayarli_skor,
                          "sonuc": sg.sonuc.value, "katkilar": json.dumps(sg.katkilar, ensure_ascii=False)})
     return pd.DataFrame(satirlar, columns=["tarih", "kod", "skor", "ayarli_skor", "sonuc", "katkilar"])
@@ -315,9 +344,24 @@ def walk_forward(baglam) -> dict:
         gunler = pd.bdate_range(pen[0][2], pen[-1][3])
     else:
         gunler = None
-    egri = ozsermaye_egrisi(islemler, gunler=gunler)
+    nakit = _nakit(gunler)
+    egri = ozsermaye_egrisi(islemler, gunler=gunler, nakit_faiz=nakit)
     return {"sinyaller": sinyaller, "islemler": islemler, "egri": egri,
-            "metrik": metrikleri_hesapla(egri, islemler), "pencere_sayisi": len(pen)}
+            "metrik": metrikleri_hesapla(egri, islemler, risksiz_gunluk(nakit)),
+            "pencere_sayisi": len(pen), "nakit_faizli": nakit is not None}
+
+
+def _nakit(gunler: pd.DatetimeIndex | None) -> pd.Series | None:
+    """Politika faizi varsa nakit getirisi serisi; yoksa None (nakit %0)."""
+    if gunler is None or len(gunler) == 0:
+        return None
+    from mesa import makro
+
+    try:
+        faiz = makro.nakit_faizi(gunler)
+    except Exception:   # makro tablo/CSV okunamadi: eski davranis
+        return None
+    return faiz if float(faiz.abs().sum()) > 0 else None
 
 
 def _kilit_yolu():
@@ -353,8 +397,10 @@ def holdout_calistir(baglam=None, agirliklar: dict[str, float] | None = None,
             b, (ilk.isoformat(), (hb - timedelta(days=1)).isoformat()), "holdout")
     sinyaller = sinyal_tablosu(b, agirliklar, ic_isaretleri or {}, hb, hbit)
     islemler = islemleri_simule_et(sinyaller, b.fiyatlar)
-    egri = ozsermaye_egrisi(islemler, gunler=pd.bdate_range(hb, hbit))
-    m = metrikleri_hesapla(egri, islemler)
+    gunler = pd.bdate_range(hb, hbit)
+    nakit = _nakit(gunler)
+    egri = ozsermaye_egrisi(islemler, gunler=gunler, nakit_faiz=nakit)
+    m = metrikleri_hesapla(egri, islemler, risksiz_gunluk(nakit))
     kullanilir = m.sharpe > 0.7 and m.kar_faktoru > 1.3 and m.islem_sayisi > 100
     kayit = {"tarih": simdi, "donem": [hb.isoformat(), hbit.isoformat()],
              "metrikler": m.__dict__, "karar": "kullanılır" if kullanilir else "kullanılmaz",

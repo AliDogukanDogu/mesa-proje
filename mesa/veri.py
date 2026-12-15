@@ -207,24 +207,37 @@ def kalite_raporu() -> pd.DataFrame:
 
 
 def makro_oku(seri: str, bugun: date) -> pd.Series:
-    """(Should) Makro seri; yalniz yayin_tarihi <= bugun olan degerler.
+    """(Should) Makro seri; yalniz yayin_tarihi <= bugun olan degerler, yayin tarihine gore indeksli.
 
-    Kaynak: config/makro.csv (sutunlar: seri, tarih, deger, yayin_tarihi). EVDS anahtari olmadan
-    calisabilmek icin CSV yedegi kullanilir; dosya yoksa bos seri doner ve ilgili degiskenler
-    degerlendirmede veri yetersizligi nedeniyle elenir.
+    Once veritabanindaki `makro` tablosu (EVDS'den `mesa makro-guncelle` ile dolar) okunur; bos ise
+    config/makro.csv yedegi (sutunlar: seri, tarih, deger, yayin_tarihi). Ikisi de yoksa bos seri
+    doner ve ilgili degiskenler veri yetersizligi nedeniyle elenir.
     """
-    yol = Path(CONFIG / "makro.csv")
-    if not yol.exists():
-        return pd.Series(dtype=float, name=seri)
     tarihler, degerler = [], []
-    with yol.open(encoding="utf-8") as f:
-        for satir in csv.DictReader(f):
-            if satir.get("seri") != seri:
-                continue
-            yayin = date.fromisoformat(satir.get("yayin_tarihi") or satir["tarih"])
-            if yayin <= bugun:
-                # Deger, yayinlandigi gunden itibaren kullanilabilir (look-ahead onlemi).
-                tarihler.append(pd.Timestamp(yayin))
-                degerler.append(float(satir["deger"]))
-    return pd.Series(degerler, index=pd.DatetimeIndex(tarihler, name="tarih"),
-                     name=seri, dtype=float).sort_index()
+    try:
+        with db.baglanti().connect() as b:
+            satirlar = b.execute(text("SELECT tarih, deger, yayin_tarihi FROM makro WHERE seri = :s"),
+                                 {"s": seri}).fetchall()
+    except Exception:   # tablo yok
+        satirlar = []
+    if satirlar:
+        for tarih, deger, yayin in satirlar:
+            g = date.fromisoformat(yayin or tarih)
+            if g <= bugun and deger is not None:
+                tarihler.append(pd.Timestamp(g))
+                degerler.append(float(deger))
+    else:
+        yol = Path(CONFIG / "makro.csv")
+        if not yol.exists():
+            return pd.Series(dtype=float, name=seri)
+        with yol.open(encoding="utf-8") as f:
+            for satir in csv.DictReader(f):
+                if satir.get("seri") != seri:
+                    continue
+                yayin = date.fromisoformat(satir.get("yayin_tarihi") or satir["tarih"])
+                if yayin <= bugun:
+                    # Deger, yayinlandigi gunden itibaren kullanilabilir (look-ahead onlemi).
+                    tarihler.append(pd.Timestamp(yayin))
+                    degerler.append(float(satir["deger"]))
+    s = pd.Series(degerler, index=pd.DatetimeIndex(tarihler, name="tarih"), name=seri, dtype=float)
+    return s.sort_index().groupby(level=0).last()

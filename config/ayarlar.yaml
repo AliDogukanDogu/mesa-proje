@@ -19,6 +19,7 @@ degerlendirme:
   istikrar_oran: 0.5
   isaret_tutarlilik: 0.65
   korelasyon_esik: 0.8
+  min_gozlem_gun: 504       # daha kisa gecmisli degisken: karar 'VERI BEKLENIYOR' (RED degil)
   tohum: 42
 
 agirlik:
@@ -36,6 +37,7 @@ sinyal:
   sok_sure_gun: 5
   risk_payi: 0.01
   zarar_kes_atr: 2.0
+  haber_veto_z: -1.0        # haber_skoru z <= bu deger: GUCLU AL -> TEMKINLI AL
 
 backtest:
   egitim_yil: 3
@@ -48,3 +50,23 @@ backtest:
 yayin:
   # GitHub Actions'in her is gunu guncelledigi ozet dosyalar (veri dali). Arayuz buradan okur.
   url: "https://raw.githubusercontent.com/AliDogukanDogu/mesa-proje/veri/yayin"
+
+makro:
+  # TCMB EVDS 3 serileri (anahtar: EVDS_API_KEY). gecikme_gun: ayin/gunun basindan, verinin
+  # kamuya aciklandigi gune kadar beklenen sure (look-ahead onlemi). Kodlari `mesa anahtar-test`
+  # her seriden ornek cekerek dogrular.
+  seriler:
+    politika_faizi:        # TCMB agirlikli ortalama fonlama maliyeti (%, gunluk). Repo ihalelerine
+      kod: TP.APIFON4      # ara verilen donemlerde de fiili politika duzeyini gosterir.
+      donusum: duzey
+      gecikme_gun: 1
+    tufe:                  # TUFE (2003=100) -> yillik % degisim burada hesaplanir
+      kod: TP.FG.J0
+      frekans: 5
+      donusum: yillik_yuzde
+      gecikme_gun: 34      # Ay M'nin TUFE'si M+1'in ~3'unde aciklanir
+    tuketici_guven:        # TUIK-TCMB tuketici guven endeksi
+      kod: TP.TG2.Y01
+      frekans: 5
+      donusum: duzey
+      gecikme_gun: 23      # ayin ~20-23'unde aciklanir

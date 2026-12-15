@@ -129,6 +129,34 @@ kalite = Table(
 )
 
 
+# Haber basliklari ve analiz sonucu (Dalga 3). id = kaynak+baslik ozeti (tekrar engeli).
+haber = Table(
+    "haber", META,
+    Column("id", String, primary_key=True),
+    Column("kod", String, index=True),
+    Column("yayin_zamani", String),    # ISO, Istanbul saati
+    Column("etki_tarihi", String),     # degiskene yazildigi islem gunu (kapanis sonrasi -> ertesi gun)
+    Column("baslik", Text),
+    Column("kaynak", String),
+    Column("url", Text),
+    Column("yon", Float),              # -1..+1
+    Column("siddet", Integer),         # 1..5
+    Column("olay", String),
+    Column("ilgili", Integer),
+    Column("saglayici", String),       # deepseek | grok | gemini | groq | openrouter | sozluk
+    Column("analiz_zamani", String),
+)
+
+# GDELT gunluk ortalama ton ve haber hacmi (hisse basina)
+haber_ton = Table(
+    "haber_ton", META,
+    Column("kod", String, primary_key=True),
+    Column("tarih", String, primary_key=True),
+    Column("ton", Float),
+    Column("kaynak", String),
+)
+
+
 def veritabani_yolu() -> Path:
     return Path(os.getenv("MESA_DB", "data/mesa.db"))
 

@@ -119,8 +119,8 @@ def degerlendirmeyi_calistir() -> None:
                                             "marjinal_sharpe_farki", "agirlik")},
               "karar": k.karar.value, "calisma_tarihi": gun} for k in karne_listesi])
     for k in karne_listesi:
-        print(f"  {k.degisken_id:20s} IC={k.ic:+.4f} q={k.q_degeri:.4f} {k.karar.value:9s} "
-              f"w={k.agirlik:.3f}")
+        print(f"  {k.degisken_id:20s} IC={k.ic:+.4f} q={k.q_degeri:.4f} {k.karar.value:15s} "
+              f"w={k.agirlik:.3f} veri={k.veri_durumu} ({k.gozlem_gun} gun)")
 
 
 def backtesti_calistir(holdout: bool = False) -> None:
@@ -160,6 +160,7 @@ def backtesti_calistir(holdout: bool = False) -> None:
         "pencere_sayisi": sonuc["pencere_sayisi"],
         "donem": [egri.index.min().date().isoformat(), egri.index.max().date().isoformat()],
         "maliyet": ayarlar()["backtest"]["maliyet"],
+        "nakit_faizli": bool(sonuc.get("nakit_faizli")),
         "tarih": datetime.now().isoformat(timespec="seconds"),
     })
     db.tablolari_olustur()
