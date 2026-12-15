@@ -21,13 +21,13 @@ def _test_sutunlarini_cikar(karne: Any) -> dict[str, Any]:
     if isinstance(ham_testler, dict):
         for idx, (ad, deger) in enumerate(list(ham_testler.items())[:7], start=1):
             sutun_adi = str(ad) if ad else f"Test {idx}"
-            sonuc[sutun_adi] = "✅" if deger is True else ("❌" if deger is False else deger)
+            sonuc[sutun_adi] = "✅" if deger is True else ("❌" if deger is False else ("—" if deger is None else deger))
     elif isinstance(ham_testler, (list, tuple)):
         for idx in range(1, 8):
             if idx - 1 < len(ham_testler):
                 deger = ham_testler[idx - 1]
                 sonuc[f"Test {idx}"] = (
-                    "✅" if deger is True else ("❌" if deger is False else deger)
+                    "✅" if deger is True else ("❌" if deger is False else ("—" if deger is None else deger))
                 )
             else:
                 sonuc[f"Test {idx}"] = "-"
@@ -37,7 +37,7 @@ def _test_sutunlarini_cikar(karne: Any) -> dict[str, Any]:
         for idx in range(1, 8):
             alan_degeri = getattr(karne, f"test_{idx}", getattr(karne, f"t{idx}", "-"))
             sonuc[f"Test {idx}"] = (
-                "✅" if alan_degeri is True else ("❌" if alan_degeri is False else alan_degeri)
+                "✅" if alan_degeri is True else ("❌" if alan_degeri is False else ("—" if alan_degeri is None else alan_degeri))
             )
 
     return sonuc
@@ -109,10 +109,8 @@ def ic_bozunma_grafigi(karneler: list[Any], secili_degisken: str | None = None) 
             x_degerleri = varsayilan_ufuklar[: len(bozunma)]
             y_degerleri = [float(v) for v in bozunma]
         else:
-            # Karne nesnesinde bozunma serisi yoksa temel IC degerinden ornek bozunma egrisi uret
-            baz_ic = float(getattr(k, "ic", 0.0))
-            x_degerleri = varsayilan_ufuklar
-            y_degerleri = [round(baz_ic * carpan, 4) for carpan in (1.0, 0.82, 0.65, 0.48, 0.30)]
+            # Olculmemis bozunma uydurulmaz: veri yoksa bu degisken grafikte gosterilmez.
+            continue
 
         fig.add_trace(
             go.Scatter(

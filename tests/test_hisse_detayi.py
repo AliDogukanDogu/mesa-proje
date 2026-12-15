@@ -85,3 +85,12 @@ def test_plotly_skor_grafigi_veri_olusturma():
     assert len(fig.data) == 1
     assert fig.data[0].name == "Ayarlı Skor"
     assert list(fig.data[0].y) == [0.20, 0.55, -0.15]
+
+
+def test_bos_katki_listesi_cokmez():
+    """Aktif degisken yokken gercek veride katkilar bos listedir (regresyon: ValueError)."""
+    modul = _sayfa_modulunu_yukle()
+    gecmis = pd.DataFrame({"tarih": pd.to_datetime(["2026-12-14", "2026-12-15"]),
+                           "durum": ["BEKLE", "BEKLE"], "skor": [0.0, 0.0],
+                           "ayarli_skor": [0.0, 0.0], "katkilar": [[], []]})
+    assert modul.en_buyuk_uc_katki(gecmis) == []

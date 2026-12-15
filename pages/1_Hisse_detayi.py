@@ -15,9 +15,13 @@ def en_buyuk_uc_katki(gecmis: pd.DataFrame) -> list[tuple[str, float]]:
 
     son_satir = gecmis.iloc[-1]
 
-    # 1. Durum: 'katkilar' adinda dict veya liste/tuple iceren bir kolon varsa
-    if "katkilar" in gecmis.columns and pd.notna(son_satir["katkilar"]):
-        ham = son_satir["katkilar"]
+    # 1. Durum: 'katkilar' adinda dict veya liste/tuple iceren bir kolon varsa.
+    # Not: bos liste icin pd.notna([]) bos dizi dondurur ve 'and' ile kullanilinca hata verir;
+    # bu yuzden once tipe bakilir (aktif degisken yokken katkilar her zaman bos listedir).
+    ham = son_satir["katkilar"] if "katkilar" in gecmis.columns else None
+    if isinstance(ham, (list, tuple, dict)) and len(ham) == 0:
+        return []
+    if ham is not None and (isinstance(ham, (list, tuple, dict)) or pd.notna(ham)):
         if isinstance(ham, dict):
             sirali = sorted(ham.items(), key=lambda x: abs(float(x[1])), reverse=True)
             return [(str(k), round(float(v), 4)) for k, v in sirali[:3]]

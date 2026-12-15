@@ -72,6 +72,22 @@ GitHub Actions (veri.yml, her iş günü 19:00)          Streamlit Community Clo
   `degerlendirme.test1–test6`, `karneleri_uret`, `agirlik.agirliklari_hesapla` (C).
   Sahipleri kendi sürümlerini getirirse fonksiyon imzaları aynı kaldığı sürece yerine konabilir.
 
+## Ölçüm yöntemi ve gölge mod (Aralık 2026)
+
+- **Kesitsel IC** (`config/ayarlar.yaml → degerlendirme.ic_yontemi: kesitsel`): fiyat tabanlı
+  değişkenler her gün hisseler kendi aralarında sıralanarak ölçülür; piyasanın ortak hareketi
+  sinyali boğmaz. Piyasa geneli seriler (VIX, DXY, faiz, takvim) kayıttaki `kaynak` alanına göre
+  eski **havuz** yöntemiyle ölçülür. `ic_yontemi: havuz` eski davranışa döner.
+- Test 7 kesitsel modda **aktif getiriyi** (seçilen hisseler − evren ortalaması) kıyaslar.
+- **Gölge mod** (kılavuz 4.7): Test 1, 2, 3 ve 6'yı geçip ağırlık almayan adaylar sinyale
+  girmeden izlenir (`yayin/golge.parquet`); Pano'da "sinyal değildir" etiketiyle görünür.
+- **Bozulma tespiti:** karnede `son_ic` (son 252 işlem günü) ve `bozulma` bayrağı.
+- Gerçek veriyle (hold-out öncesi) sonuç: `getiri_5g` ve `z_sapma_5` Test 1-6'yı geçti, Test 7'yi
+  geçemedi; kısa vadeli dönüş etkisi 2014-2019'da güçlü, 2021 sonrası zayıfladı. Aktif değişken
+  yok, bu yüzden resmi sinyal BEKLE; bu bir hata değil, tasarım ilkesidir.
+- Bilinen eksik: `config/makro.csv` yok ve `EVDS_API_KEY` tanımlı değil; 4 makro değişken bu
+  yüzden veri yokluğundan eleniyor (B planı). EVDS anahtarı GitHub Secrets'a eklenmeli.
+
 ## Nereden başlarım?
 
 1. Proje Planı'nda kendi harfinin altındaki ilk işi bul.

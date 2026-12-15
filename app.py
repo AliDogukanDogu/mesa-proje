@@ -79,7 +79,8 @@ if not tablo.empty:
     kolonlar = st.columns(len(GORUNUM))
     for kol, (sonuc, (ikon, _)) in zip(kolonlar, GORUNUM.items()):
         kol.metric(f"{ikon} {sonuc}", int(sayac.get(sonuc, 0)))
-    st.dataframe(tablo.style.map(karar_rengi, subset=["Sonuç"]), hide_index=True, width="stretch")
+    st.dataframe(tablo.style.map(karar_rengi, subset=["Sonuç"]).format({"Ayarlı skor": "{:+.2f}"}),
+                 hide_index=True, width="stretch")
 
 if not servis.ORNEK_MOD and durum.get("aktif_degisken_sayisi", 0) == 0:
     st.subheader("Neden her hisse BEKLE?")
