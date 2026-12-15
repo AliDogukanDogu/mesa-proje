@@ -83,3 +83,19 @@ def test_hisse_detayi_teknik_ve_temel_bolumu(gecici_veri):
     assert not at.exception
     degerler = {m.label: m.value for m in at.metric}
     assert degerler["F/K"] == "5.2" and degerler["Net kâr büyümesi (yıllık)"] == "−%12.0"
+
+
+def test_pano_seans_ici_on_sinyal(gecici_veri):
+    from mesa.ayarlar import bugun
+
+    yayin = gecici_veri / "yayin"
+    yayin.mkdir(exist_ok=True)
+    g = bugun().isoformat()
+    (yayin / "canli.json").write_text(json.dumps({
+        "gun": g, "zaman": g + "T14:30+03:00", "kaynak": "Yahoo Finance (BIST en az 15 dk gecikmeli)",
+        "eksik_hisse": ["PGSUS"]}))
+    pd.DataFrame({"kod": ["AKBNK"], "sonuc": ["BEKLE"], "fiyat": [61.2], "gun_degisim": [-0.012],
+                  "ayarli_skor": [0.1]}).to_parquet(yayin / "canli.parquet")
+    at = AppTest.from_file(APP, default_timeout=60).run()
+    assert not at.exception
+    assert any("Seans içi ön sinyal · 14:30" in h.value for h in at.subheader)

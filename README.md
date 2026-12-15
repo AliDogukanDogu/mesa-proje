@@ -171,3 +171,27 @@ döner ("ucuz ama kötüleşiyor").
 
 Not: 2023'ten itibaren tablolar enflasyon muhasebesine (TMS 29) göredir; büyüme oranları bu
 geçişten etkilenir. Yandex'in hisse verisi için geliştiricilere açık bir finans API'si yoktur.
+
+## Sektör kategorileri, seans içi ön sinyal ve değişken envanteri (Aralık 2026)
+
+**Kategoriler** (`config/sektorler.yaml`): her hisse bir kategoriye bağlıdır (finans, holding,
+ulaştırma, enerji, metal, imalat, savunma, tüketim, iletişim, inşaat) ve kendi BIST sektör
+endeksi vardır. İki genel sektör değişkeni her hissede çalışır (`sektor_goreli_20g`,
+`sektor_momentum_60g`); 15 kategori değişkeni yalnız ilgili sektörün hisselerinde tanımlıdır
+(diğerlerinde NaN). Örnekler: bankalarda politika faizi değişimi, net faiz marjı ve USD/TRY;
+havacılıkta Brent ve USD/TRY; rafineride 3-2-1 crack spread; demir-çelikte HRC; ihracatçı
+sanayide EUR/TRY ve Avrupa gazı; savunmada küresel savunma ETF'i. Az hisseli kategorilerde
+kesitsel sıralama yapılamayacağı için bunlar havuz (zaman serisi) yöntemiyle ölçülür. Yeni
+kategori/değişken eklemek için yalnız YAML düzenlemek yeter (kod değişmez).
+
+**Seans içi ön sinyal** (`mesa canli`, `.github/workflows/canli.yml`): iş günleri 10:00–17:30
+arası her 30 dakikada 15 dk gecikmeli fiyatlar (Yahoo; gerçek zamanlı BIST verisi lisanslı ve
+ücretlidir) ve anahtarsız haber kaynaklarıyla ön sinyal üretilir. Geçici gün içi çubuk
+veritabanına yazılmaz; ağırlıklar değişmez; resmi sinyal kapanıştan sonra üretilir. Pano
+yalnız bugüne ait ön sinyali gösterir.
+
+**Envanter:** `mesa degisken-raporu` → `DEGISKENLER.md` (her değişkenin kaynağı, güncellenme
+sıklığı, seans içi güncellenip güncellenmediği, ölçüm yöntemi).
+
+**Düzeltme:** `takvim_bayram` artık Ramazan ve Kurban bayramlarını da içerir (`holidays`
+paketi); önceki sürüm yalnız sabit tarihli resmi tatilleri görüyordu.

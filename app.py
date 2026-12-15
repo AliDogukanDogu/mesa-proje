@@ -82,6 +82,22 @@ if not tablo.empty:
     st.dataframe(tablo.style.map(karar_rengi, subset=["Sonuç"]).format({"Ayarlı skor": "{:+.2f}"}),
                  hide_index=True, width="stretch")
 
+canli_meta, canli_tablo = servis.canli_durum()
+if canli_meta and not canli_tablo.empty:
+    zaman = str(canli_meta.get("zaman", ""))[11:16]
+    st.subheader(f"Seans içi ön sinyal · {zaman}")
+    st.caption(f"{canli_meta.get('kaynak')}. Kesinleşmemiştir: resmi sinyal kapanıştan sonra "
+               "üretilir ve farklı olabilir. Ağırlıklar değişmez; yalnız fiyat ve haber yenilenir.")
+    ct = canli_tablo.assign(Sonuç=canli_tablo["sonuc"].map(karar_metni))
+    ct = ct.rename(columns={"kod": "Hisse", "fiyat": "Fiyat", "gun_degisim": "Gün içi",
+                            "ayarli_skor": "Ayarlı skor"})
+    st.dataframe(ct[["Hisse", "Fiyat", "Gün içi", "Sonuç", "Ayarlı skor"]].style
+                 .map(karar_rengi, subset=["Sonuç"])
+                 .format({"Fiyat": "{:.2f}", "Gün içi": "{:+.2%}", "Ayarlı skor": "{:+.2f}"}),
+                 hide_index=True, width="stretch")
+    if canli_meta.get("eksik_hisse"):
+        st.caption("Gün içi fiyatı gelmeyen (dünkü kapanışla): " + ", ".join(canli_meta["eksik_hisse"]))
+
 if not servis.ORNEK_MOD and durum.get("aktif_degisken_sayisi", 0) == 0:
     st.subheader("Neden her hisse BEKLE?")
     st.markdown(

@@ -17,7 +17,7 @@ import pandas as pd
 
 from mesa import kayit, ozellik, veri
 from mesa.agirlik import AKTIF_KARARLAR, agirliklari_hesapla, guclu_rejimler, karar_ver
-from mesa.ayarlar import ayarlar, hisse_kodlari, hisseler
+from mesa.ayarlar import ayarlar, hisse_kodlari, tum_piyasa_serileri
 from mesa.tipler import Karar, Karne
 
 MIN_GOZLEM = 100
@@ -100,7 +100,7 @@ def baglam_olustur(fiyatlar: dict[str, pd.DataFrame] | None = None,
     if fiyatlar is None:
         fiyatlar = {k: veri.fiyat_oku(k) for k in hisse_kodlari()}
     if piyasa is None:
-        piyasa = {k: veri.fiyat_oku(k) for k in hisseler()["piyasa_serileri"]}
+        piyasa = {k: veri.fiyat_oku(k) for k in tum_piyasa_serileri()}
     fiyatlar = {k: _kes(v, kesim) for k, v in fiyatlar.items() if v is not None and not v.empty}
     piyasa = {k: _kes(v, kesim) for k, v in piyasa.items() if v is not None}
     if makro is None:

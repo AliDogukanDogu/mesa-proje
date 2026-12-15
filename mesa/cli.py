@@ -143,6 +143,29 @@ def haber_gecmis(baslangic: str = "2017-06-01") -> None:
     typer.echo("✓ GDELT gecmis: " + ", ".join(f"{k} {v} gun" for k, v in sonuc.items()))
 
 
+@app.command("degisken-raporu")
+def degisken_raporu(cikti: str = "DEGISKENLER.md") -> None:
+    """Butun degiskenlerin kaynak/siklik/canlilik envanterini Markdown olarak yazar."""
+    from pathlib import Path
+
+    from mesa import degisken_raporu as dr
+
+    Path(cikti).write_text(dr.markdown(), encoding="utf-8")
+    typer.echo(f"✓ {cikti} yazildi ({len(dr.satirlar())} degisken)")
+
+
+@app.command()
+def canli(haber: bool = True) -> None:
+    """Seans ici on sinyal: 15 dk gecikmeli fiyatlarla (kesinlesmemis; kapanista degisebilir)."""
+    from mesa import canli as canli_mod
+
+    ozet = canli_mod.canli_calistir(haber_yenile=haber)
+    typer.echo(f"✓ canli: {ozet['zaman']} · {ozet['guncel_hisse']} hisse guncel · "
+               f"seans {'acik' if ozet['seans_acik'] else 'kapali'} · {ozet['kaynak']}")
+    if ozet["eksik_hisse"]:
+        typer.echo(f"  gun ici fiyati gelmeyen: {', '.join(ozet['eksik_hisse'])}")
+
+
 @app.command("temel-guncelle")
 def temel_guncelle() -> None:
     """Is Yatirim MaliTablo'dan bilanco/gelir tablosu kalemlerini indirir (eksik donemler)."""

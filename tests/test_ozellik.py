@@ -44,10 +44,10 @@ def _sentetik_veri(gun_sayisi: int = 320):
     return fiyatlar, piyasa, makro
 
 
-def test_tum_38_degisken_hesaplanir():
+def test_tum_55_degisken_hesaplanir():
     fiyatlar, piyasa, makro = _sentetik_veri(300)
     tum_kayitlar = kayit.degiskenleri_oku()
-    assert len(tum_kayitlar) == 38
+    assert len(tum_kayitlar) == 55
 
     idx = fiyatlar["AKBNK"].index
     rng = np.random.default_rng(5)
@@ -55,11 +55,16 @@ def test_tum_38_degisken_hesaplanir():
                           "ton": rng.normal(-1, 2, len(idx))}, index=idx)
     ceyrekler = pd.date_range(idx[0] - pd.Timedelta(days=400), idx[-1], freq="QE")
     temel = pd.DataFrame({"net_kar_ttm": 1e9, "ozkaynak": 5e9, "odenmis_sermaye": 1e8,
-                          "roe": 0.2, "kar_buyume": 0.1, "satis_buyume": 0.3},
+                          "roe": 0.2, "kar_buyume": 0.1, "satis_buyume": 0.3,
+                          "faaliyet_kari_ttm": 4e9, "toplam_varlik": 9e10},
                          index=ceyrekler + pd.Timedelta(days=60))
+    piyasa = {**piyasa, "XBANK": piyasa["XU100"] * 1.1}
     for d in tum_kayitlar:
         seri = ozellik.ham_degisken(d["id"], fiyatlar["AKBNK"], piyasa, makro=makro, haber=haber,
-                                    temel=temel)
+                                    temel=temel, kod="AKBNK")
+        if d.get("kaynak") == "sektor" and d.get("kategori") not in ("hepsi", "finans"):
+            assert seri.isna().all(), f"{d['id']} baska sektorun hissesine sizdi"
+            continue
         assert isinstance(seri, pd.Series)
         assert len(seri) == 300
         assert seri.dropna().shape[0] > 0, f"{d['id']} tamamen NaN dondu"
@@ -94,7 +99,7 @@ def test_ozellik_tablosu_multiindex_ve_sutunlar():
     tablo = ozellik.ozellik_tablosu(fiyatlar=fiyatlar, piyasa=piyasa, makro=makro)
     assert isinstance(tablo.index, pd.MultiIndex)
     assert tablo.index.names == ["tarih", "kod"]
-    assert len(tablo.columns) == 38
+    assert len(tablo.columns) == 55
     assert len(tablo) == 240  # 120 gun x 2 hisse
 
 

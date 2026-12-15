@@ -376,7 +376,8 @@ def gdelt_gecmis_doldur(baslangic: date, kodlar: list[str] | None = None,
     return sonuc
 
 
-def haberleri_guncelle(kodlar: list[str] | None = None) -> dict:
+def haberleri_guncelle(kodlar: list[str] | None = None, anahtarli: bool = True,
+                       gdelt: bool = True) -> dict:
     """Gunluk hat: RSS + GDELT cek, yeni basliklari analiz et, kaydet. Hata bir hisseyi atlatir,
     hatti durdurmaz. Ozet sozluk doner (yayin/haber_ozet.json'a da yazilir)."""
     from mesa import anahtarlar, yayin
@@ -402,12 +403,12 @@ def haberleri_guncelle(kodlar: list[str] | None = None) -> dict:
                 ekle("google_news", kod, google_news_cek(kod, oturum))
             except requests.RequestException as e:
                 hatalar[f"google_news:{kod}"] = type(e).__name__
-        for kaynak in API_KAYNAKLARI:
+        for kaynak in (API_KAYNAKLARI if anahtarli else ()):
             try:
                 ekle(kaynak, kod, api_haberleri_cek(kaynak, kod, oturum))
             except requests.RequestException as e:
                 hatalar[f"{kaynak}:{kod}"] = type(e).__name__
-        if k["gdelt"].get("acik", True):
+        if gdelt and k["gdelt"].get("acik", True):
             try:
                 ton_gun += ton_yaz(kod, gdelt_ton_cek(kod, oturum))
             except requests.RequestException as e:

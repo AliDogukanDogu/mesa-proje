@@ -20,14 +20,14 @@ import pandas as pd
 from sqlalchemy import select, text
 
 from mesa import db
-from mesa.ayarlar import CONFIG, ayarlar, bugun, hisse_kodlari, hisseler
+from mesa.ayarlar import CONFIG, ayarlar, bugun, hisse_kodlari, hisseler, tum_piyasa_serileri
 
 SUTUNLAR = ["acilis", "yuksek", "dusuk", "kapanis", "hacim"]
 
 
 def yahoo_kodu(kod: str) -> str:
     """Hisse icin KOD.IS, piyasa serisi icin config'deki Yahoo kodu."""
-    return hisseler()["piyasa_serileri"].get(kod, f"{kod}.IS")
+    return tum_piyasa_serileri().get(kod, f"{kod}.IS")
 
 
 def _bos_fiyat() -> pd.DataFrame:
@@ -105,7 +105,7 @@ def hepsini_guncelle(baslangic: date) -> None:
     """20 hisse + 8 seriyi indirir; veritabaninda olan son gunden sonrasini ekler (artimli)."""
     db.tablolari_olustur()
     _hisseleri_yaz()
-    kodlar = hisse_kodlari() + list(hisseler()["piyasa_serileri"])
+    kodlar = hisse_kodlari() + list(tum_piyasa_serileri())
     for kod in kodlar:
         son = _son_tarih(kod)
         # Son gunu de yeniden indir: gun ici yazilmis eksik bir mum varsa duzelir.
@@ -187,7 +187,7 @@ def kalite_raporu() -> pd.DataFrame:
                                   "WHERE sorun_turu = 'aykiri' GROUP BY seri"), baglan)
     aykiri_say = dict(zip(aykiri["seri"], aykiri["n"]))
     satirlar = []
-    for kod in hisse_kodlari() + list(hisseler()["piyasa_serileri"]):
+    for kod in hisse_kodlari() + list(tum_piyasa_serileri()):
         df = fiyat_oku(kod)
         if df.empty:
             satirlar.append({"seri": kod, "eksik_oran": 1.0, "aykiri": 0, "son_tarih": None,

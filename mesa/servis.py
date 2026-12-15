@@ -270,6 +270,15 @@ def _analiz_yaz(fiyatlar: dict[str, pd.DataFrame]) -> None:
     yayin.yaz_json("analiz.json", cikti)
 
 
+def canli_durum() -> tuple[dict, pd.DataFrame]:
+    """Pano: (canli.json, canli.parquet). Bugune ait degilse bos doner (bayat on sinyal gosterilmez)."""
+    meta = yayin.oku_json("canli.json", {}) or {}
+    if not meta or meta.get("gun") != bugun().isoformat():
+        return {}, pd.DataFrame()
+    tablo = yayin.oku_tablo("canli.parquet")
+    return meta, (tablo if tablo is not None else pd.DataFrame())
+
+
 def hisse_analizi(kod: str) -> dict:
     """Hisse detayi sayfasi: {'teknik': [...], 'temel': {...}}; veri yoksa bos sozluk."""
     return (yayin.oku_json("analiz.json", {}) or {}).get(kod, {})

@@ -1,0 +1,65 @@
+# Sektor kategorileri ve kategoriye ozgu veri serileri. SORUMLU: C (degiskenler), B (veri).
+# Butun seriler ucretsiz Yahoo Finance'ten gunluk iner (BIST verisi en az 15 dk gecikmelidir;
+# gercek zamanli BIST verisi lisanslidir). Bir sembol Yahoo'da bulunamazsa ilgili degisken
+# "VERI BEKLENIYOR" kalir; hat durmaz.
+
+# Her hisse bir kategoriye baglanir (config/hisseler.yaml'daki sektor alanindan).
+kategoriler:
+  finans:
+    ad: "Finans (bankalar)"
+    hisseler: [AKBNK, GARAN, ISCTR, YKBNK]
+    endeks: XBANK
+  holding:
+    ad: "Holding"
+    hisseler: [KCHOL, SAHOL]
+    endeks: XHOLD
+  ulastirma:
+    ad: "Ulastirma (havacilik)"
+    hisseler: [THYAO, PGSUS]
+    endeks: XULAS
+  enerji:
+    ad: "Enerji ve kimya (rafineri, petrokimya)"
+    hisseler: [TUPRS, PETKM]
+    endeks: XKMYA
+  metal:
+    ad: "Metal ana sanayi"
+    hisseler: [EREGL]
+    endeks: XMANA
+  imalat:
+    ad: "Imalat ve ihracatci sanayi (otomotiv, beyaz esya, cam)"
+    hisseler: [FROTO, TOASO, ARCLK, SISE]
+    endeks: XUSIN
+  savunma:
+    ad: "Savunma"
+    hisseler: [ASELS]
+    endeks: XUSIN
+  tuketim:
+    ad: "Perakende ve tuketim"
+    hisseler: [BIMAS]
+    endeks: XTCRT
+  iletisim:
+    ad: "Iletisim"
+    hisseler: [TCELL, TTKOM]
+    endeks: XILTM
+  insaat:
+    ad: "Insaat ve muteahhitlik"
+    hisseler: [ENKAI]
+    endeks: XINSA
+
+# Kategori degiskenlerinin kullandigi ek gunluk seriler: ad -> Yahoo kodu
+sektor_serileri:
+  XBANK: XBANK.IS        # BIST Banka
+  XHOLD: XHOLD.IS        # BIST Holding ve Yatirim
+  XULAS: XULAS.IS        # BIST Ulastirma
+  XKMYA: XKMYA.IS        # BIST Kimya Petrol Plastik
+  XMANA: XMANA.IS        # BIST Metal Ana
+  XUSIN: XUSIN.IS        # BIST Sinai
+  XTCRT: XTCRT.IS        # BIST Ticaret
+  XILTM: XILTM.IS        # BIST Iletisim
+  XINSA: XINSA.IS        # BIST Insaat
+  EURTRY: EURTRY=X       # ihracatcilar (Avrupa satislari)
+  GAZ_TTF: TTF=F         # Avrupa dogal gaz (cam, kimya enerji maliyeti)
+  HRC: HRC=F             # sicak haddelenmis celik vadeli (demir-celik fiyati)
+  BENZIN: RB=F           # RBOB benzin (rafineri marji)
+  DIZEL: HO=F            # ULSD/heating oil (rafineri marji)
+  SAVUNMA_ETF: ITA       # ABD havacilik-savunma ETF (kuresel savunma talebi)

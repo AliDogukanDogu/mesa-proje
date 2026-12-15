@@ -8,6 +8,8 @@ KURAL: t gunundeki deger yalniz t ve onceki gunlerin verisiyle hesaplanir.
 
 from __future__ import annotations
 
+from functools import lru_cache
+
 import numpy as np
 import pandas as pd
 
@@ -15,6 +17,27 @@ from mesa import ayarlar, kayit, veri
 
 # Resmi dini/milli tatil ve bayram donemleri icin yaklasik takvim yardimcisi
 _SABIT_TATILLER = {(1, 1), (4, 23), (5, 1), (5, 19), (7, 15), (8, 30), (10, 29)}
+
+
+def _bayram_kuklasi(indeks: pd.Index, pencere: int = 5) -> pd.Series:
+    """Resmi tatil/bayram (Ramazan ve Kurban bayramlari dahil; ay takvimine gore her yil kayar)
+    oncesi/sonrasi `pencere` takvim gunu icinde 1, degilse 0. Kaynak: `holidays` paketi (Turkiye)."""
+    if len(indeks) == 0:
+        return pd.Series(dtype=float)
+    tarihler = pd.to_datetime(indeks)
+    try:
+        import holidays
+
+        yillar = range(tarihler.min().year - 1, tarihler.max().year + 2)
+        tatiller = pd.DatetimeIndex(sorted(holidays.Turkey(years=yillar)))
+    except ImportError:   # paket yoksa sabit tarihli resmi tatiller (bayramlar eksik kalir)
+        tatiller = pd.DatetimeIndex([pd.Timestamp(y, a, g) for y in range(tarihler.min().year - 1,
+                                     tarihler.max().year + 2) for a, g in _SABIT_TATILLER])
+    konum = tatiller.searchsorted(tarihler)
+    sonraki = tatiller[np.minimum(konum, len(tatiller) - 1)]
+    onceki = tatiller[np.maximum(konum - 1, 0)]
+    yakin = (np.abs((sonraki - tarihler).days) <= pencere) | (np.abs((tarihler - onceki).days) <= pencere)
+    return pd.Series(yakin.astype(float), index=indeks)
 
 
 def _piyasa_kapanis(piyasa: dict[str, pd.DataFrame], anahtar: str, indeks: pd.Index) -> pd.Series:
@@ -92,6 +115,11 @@ def ham_degisken(
     # --- Grup 3: Temel analiz (mesa/temel.py) ---
     if degisken_id in ("kar_getirisi", "defter_piyasa", "roe", "kar_buyume", "satis_buyume"):
         return _temel_degisken(degisken_id, temel, kapanis)
+
+    # --- Sektor ve kategori degiskenleri (config/sektorler.yaml) ---
+    sektor_kaydi = _sektor_kayitlari().get(degisken_id)
+    if sektor_kaydi is not None:
+        return _sektor_degiskeni(sektor_kaydi, fiyat, piyasa, makro, temel, kod)
 
     if degisken_id == "hacim_oran":
         ort_hacim = hacim.rolling(20, min_periods=20).mean().replace(0.0, np.nan)
@@ -172,17 +200,7 @@ def ham_degisken(
 
     # --- Dalga 4: Takvim ve Duygu Degiskenleri ---
     if degisken_id == "takvim_bayram":
-        tarihler = pd.to_datetime(indeks)
-        kuklalar = []
-        for t in tarihler:
-            aktif = 0.0
-            for ofset in range(-5, 6):
-                gun = t + pd.Timedelta(days=ofset)
-                if (gun.month, gun.day) in _SABIT_TATILLER:
-                    aktif = 1.0
-                    break
-            kuklalar.append(aktif)
-        return pd.Series(kuklalar, index=indeks, dtype=float)
+        return _bayram_kuklasi(indeks)
 
     if degisken_id == "takvim_tatil":
         tarihler = pd.to_datetime(indeks)
@@ -240,6 +258,67 @@ def yuzdelik_sira(seri: pd.Series, pencere: int = 252) -> pd.Series:
         return float(np.mean(gecerli <= arr[-1]))
 
     return seri.rolling(pencere, min_periods=min_gozlem).apply(_son_eleman_yuzdeligi, raw=True)
+
+
+@lru_cache(maxsize=1)
+def _sektor_kayitlari() -> dict[str, dict]:
+    """kaynak: sektor olan degisken kayitlari (id -> kayit)."""
+    return {k["id"]: k for k in kayit.degiskenleri_oku() if k.get("kaynak") == "sektor"}
+
+
+def _surucu_serisi(tanim: str, kod: str | None, piyasa, makro, temel,
+                   indeks: pd.Index) -> pd.Series:
+    """Surucu tanimi -> islem gunlerine hizali seri.
+    endeks | crack | makro:<seri> | temel:<sutun>[/<sutun>] | <piyasa/sektor serisi adi>"""
+    bos = pd.Series(np.nan, index=indeks, dtype=float)
+    if tanim == "endeks":
+        kat = ayarlar.kategori(kod)
+        endeks = ((ayarlar.sektorler().get("kategoriler") or {}).get(kat) or {}).get("endeks")
+        return _piyasa_kapanis(piyasa, endeks, indeks) if endeks else bos
+    if tanim == "crack":
+        # 3-2-1 rafineri marji (USD/varil): (2 x benzin + 1 x dizel) / 3 x 42 galon - Brent
+        benzin = _piyasa_kapanis(piyasa, "BENZIN", indeks)
+        dizel = _piyasa_kapanis(piyasa, "DIZEL", indeks)
+        brent = _piyasa_kapanis(piyasa, "BRENT", indeks)
+        return (2.0 * benzin + dizel) / 3.0 * 42.0 - brent
+    if tanim.startswith("makro:"):
+        s = (makro or {}).get(tanim.split(":", 1)[1])
+        if s is None or s.empty:
+            return bos
+        s = s[~s.index.duplicated(keep="last")].astype(float)
+        return s.reindex(s.index.union(indeks)).ffill().reindex(indeks)
+    if tanim.startswith("temel:"):
+        if temel is None or len(temel) == 0:
+            return bos
+        t = temel[~temel.index.duplicated(keep="last")].sort_index()
+        parca = tanim.split(":", 1)[1].split("/")
+        if any(p not in t for p in parca):
+            return bos
+        s = t[parca[0]].astype(float)
+        if len(parca) == 2:
+            s = s / t[parca[1]].astype(float).replace(0.0, np.nan)
+        return s.reindex(s.index.union(indeks)).ffill(limit=400).reindex(indeks)
+    return _piyasa_kapanis(piyasa, tanim, indeks)
+
+
+def _sektor_degiskeni(k: dict, fiyat: pd.DataFrame, piyasa, makro, temel, kod) -> pd.Series:
+    """Kategoriye ozgu degisken: hisse o kategoride degilse NaN (degerlendirmeye girmez)."""
+    indeks = fiyat.index
+    hedef = k.get("kategori", "hepsi")
+    if hedef != "hepsi" and ayarlar.kategori(kod) != hedef:
+        return pd.Series(np.nan, index=indeks, dtype=float)
+    surucu = k.get("surucu") or {}
+    s = _surucu_serisi(str(surucu.get("seri", "")), kod, piyasa, makro, temel, indeks)
+    donusum = str(surucu.get("donusum", "duzey"))
+    ad, _, n = donusum.partition("_")
+    n = int(n) if n.isdigit() else 0
+    if ad == "pct":
+        return s.pct_change(n, fill_method=None)
+    if ad == "fark":
+        return s - s.shift(n)
+    if ad == "goreli":
+        return fiyat["kapanis"].astype(float).pct_change(n, fill_method=None) - s.pct_change(n, fill_method=None)
+    return s
 
 
 def _teknik_degisken(degisken_id: str, fiyat: pd.DataFrame) -> pd.Series:
@@ -343,7 +422,7 @@ def ozellik_tablosu(
         fiyatlar = {kod: veri.fiyat_oku(kod) for kod in ayarlar.hisse_kodlari()}
 
     if piyasa is None:
-        piyasa_anahtarlari = ayarlar.hisseler().get("piyasa_serileri", {}).keys()
+        piyasa_anahtarlari = ayarlar.tum_piyasa_serileri().keys()
         piyasa = {}
         for anahtar in piyasa_anahtarlari:
             try:

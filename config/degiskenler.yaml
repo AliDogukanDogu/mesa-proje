@@ -234,6 +234,197 @@ degiskenler:
     durum: aday
     olcum: kesitsel
 
+  # --- Grup 8: Sektor ve kategori degiskenleri (config/sektorler.yaml) ---
+  # kategori: hepsi -> her hisse kendi sektor endeksiyle; diger kategoriler yalniz o sektorun
+  # hisselerinde tanimlidir (digerlerinde NaN). Az hisseli kategorilerde kesitsel siralama
+  # yapilamayacagi icin olcum havuz (zaman serisi) yontemiyledir.
+  - id: sektor_goreli_20g
+    grup: 8
+    kaynak: sektor
+    kategori: hepsi
+    surucu: {seri: "endeks", donusum: goreli_20}
+    hesap: "Hissenin 20g getirisi - kendi BIST sektor endeksinin 20g getirisi"
+    beklenen_yon: belirsiz
+    dalga: 2
+    durum: aday
+    olcum: kesitsel
+
+  - id: sektor_momentum_60g
+    grup: 8
+    kaynak: sektor
+    kategori: hepsi
+    surucu: {seri: "endeks", donusum: pct_60}
+    hesap: "Hissenin sektor endeksinin 60g getirisi (sektor rotasyonu)"
+    beklenen_yon: pozitif
+    dalga: 2
+    durum: aday
+    olcum: kesitsel
+
+  - id: fin_faiz_deg
+    grup: 8
+    kaynak: sektor
+    kategori: finans
+    surucu: {seri: "makro:politika_faizi", donusum: fark_60}
+    hesap: "Bankalar: politika faizinin 60 islem gunluk degisimi (puan)"
+    beklenen_yon: negatif
+    dalga: 2
+    durum: aday
+    olcum: havuz
+
+  - id: fin_net_faiz_marji
+    grup: 8
+    kaynak: sektor
+    kategori: finans
+    surucu: {seri: "temel:faaliyet_kari_ttm/toplam_varlik", donusum: duzey}
+    hesap: "Bankalar: son 12 ay net faiz geliri / aktif toplami"
+    beklenen_yon: pozitif
+    dalga: 2
+    durum: aday
+    olcum: havuz
+
+  - id: fin_usdtry_20g
+    grup: 8
+    kaynak: sektor
+    kategori: finans
+    surucu: {seri: "USDTRY", donusum: pct_20}
+    hesap: "Bankalar: USD/TRY 20g degisim"
+    beklenen_yon: negatif
+    dalga: 2
+    durum: aday
+    olcum: havuz
+
+  - id: hold_banka_20g
+    grup: 8
+    kaynak: sektor
+    kategori: holding
+    surucu: {seri: "XBANK", donusum: pct_20}
+    hesap: "Holdingler: BIST Banka endeksi 20g getirisi (istirak bankalar)"
+    beklenen_yon: pozitif
+    dalga: 2
+    durum: aday
+    olcum: havuz
+
+  - id: ulas_brent_20g
+    grup: 8
+    kaynak: sektor
+    kategori: ulastirma
+    surucu: {seri: "BRENT", donusum: pct_20}
+    hesap: "Havacilik: Brent 20g degisim (yakit maliyeti)"
+    beklenen_yon: negatif
+    dalga: 2
+    durum: aday
+    olcum: havuz
+
+  - id: ulas_usdtry_20g
+    grup: 8
+    kaynak: sektor
+    kategori: ulastirma
+    surucu: {seri: "USDTRY", donusum: pct_20}
+    hesap: "Havacilik: USD/TRY 20g degisim (doviz gelirli)"
+    beklenen_yon: pozitif
+    dalga: 2
+    durum: aday
+    olcum: havuz
+
+  - id: enerji_crack_20g
+    grup: 8
+    kaynak: sektor
+    kategori: enerji
+    surucu: {seri: "crack", donusum: fark_20}
+    hesap: "Rafineri/petrokimya: 3-2-1 crack spread 20g degisim (USD/varil)"
+    beklenen_yon: pozitif
+    dalga: 2
+    durum: aday
+    olcum: havuz
+
+  - id: enerji_brent_20g
+    grup: 8
+    kaynak: sektor
+    kategori: enerji
+    surucu: {seri: "BRENT", donusum: pct_20}
+    hesap: "Rafineri/petrokimya: Brent 20g degisim"
+    beklenen_yon: belirsiz
+    dalga: 2
+    durum: aday
+    olcum: havuz
+
+  - id: metal_hrc_20g
+    grup: 8
+    kaynak: sektor
+    kategori: metal
+    surucu: {seri: "HRC", donusum: pct_20}
+    hesap: "Demir-celik: sicak haddelenmis celik vadeli 20g degisim"
+    beklenen_yon: pozitif
+    dalga: 2
+    durum: aday
+    olcum: havuz
+
+  - id: imalat_eurtry_20g
+    grup: 8
+    kaynak: sektor
+    kategori: imalat
+    surucu: {seri: "EURTRY", donusum: pct_20}
+    hesap: "Ihracatci sanayi: EUR/TRY 20g degisim"
+    beklenen_yon: pozitif
+    dalga: 2
+    durum: aday
+    olcum: havuz
+
+  - id: imalat_gaz_20g
+    grup: 8
+    kaynak: sektor
+    kategori: imalat
+    surucu: {seri: "GAZ_TTF", donusum: pct_20}
+    hesap: "Ihracatci sanayi: Avrupa TTF dogal gaz 20g degisim (enerji maliyeti)"
+    beklenen_yon: negatif
+    dalga: 2
+    durum: aday
+    olcum: havuz
+
+  - id: savunma_kuresel_20g
+    grup: 8
+    kaynak: sektor
+    kategori: savunma
+    surucu: {seri: "SAVUNMA_ETF", donusum: pct_20}
+    hesap: "Savunma: kuresel savunma ETF (ITA) 20g getirisi"
+    beklenen_yon: pozitif
+    dalga: 2
+    durum: aday
+    olcum: havuz
+
+  - id: tuketim_guven_deg
+    grup: 8
+    kaynak: sektor
+    kategori: tuketim
+    surucu: {seri: "makro:tuketici_guven", donusum: fark_60}
+    hesap: "Perakende: tuketici guven endeksi 60g degisim"
+    beklenen_yon: pozitif
+    dalga: 2
+    durum: aday
+    olcum: havuz
+
+  - id: iletisim_tufe_deg
+    grup: 8
+    kaynak: sektor
+    kategori: iletisim
+    surucu: {seri: "makro:tufe", donusum: fark_60}
+    hesap: "Iletisim: yillik TUFE 60g degisim (tarife fiyatlama gucu)"
+    beklenen_yon: belirsiz
+    dalga: 2
+    durum: aday
+    olcum: havuz
+
+  - id: insaat_brent_20g
+    grup: 8
+    kaynak: sektor
+    kategori: insaat
+    surucu: {seri: "BRENT", donusum: pct_20}
+    hesap: "Insaat/muteahhitlik: Brent 20g degisim (petrol ulkesi projeleri)"
+    beklenen_yon: pozitif
+    dalga: 2
+    durum: aday
+    olcum: havuz
+
   # --- Dalga 2: Makroekonomi Degiskenleri (Should) ---
   - id: politika_faizi_deg
     grup: 2
@@ -303,7 +494,7 @@ degiskenler:
   - id: takvim_bayram
     grup: 7
     kaynak: takvim
-    hesap: "Bayram oncesi/sonrasi 5 gun kuklasi"
+    hesap: "Resmi tatil ve dini bayram (Ramazan, Kurban) oncesi/sonrasi 5 gun kuklasi"
     beklenen_yon: belirsiz
     dalga: 4
     durum: aday

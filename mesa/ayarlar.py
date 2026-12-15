@@ -32,3 +32,25 @@ def hisseler() -> dict:
 def hisse_kodlari() -> list[str]:
     """20 hissenin kodu, ornek: ['AKBNK', 'GARAN', ...]."""
     return [h["kod"] for h in hisseler()["hisseler"]]
+
+
+@lru_cache
+def sektorler() -> dict:
+    """config/sektorler.yaml: kategoriler ve sektor serileri (dosya yoksa bos)."""
+    yol = CONFIG / "sektorler.yaml"
+    if not yol.exists():
+        return {"kategoriler": {}, "sektor_serileri": {}}
+    return yaml.safe_load(yol.read_text(encoding="utf-8"))
+
+
+def kategori(kod: str | None) -> str | None:
+    """Hissenin sektor kategorisi (or. 'finans'); tanimsizsa None."""
+    for ad, k in (sektorler().get("kategoriler") or {}).items():
+        if kod in (k.get("hisseler") or []):
+            return ad
+    return None
+
+
+def tum_piyasa_serileri() -> dict:
+    """Cekirdek 8 piyasa serisi + kategori degiskenlerinin kullandigi sektor serileri."""
+    return {**hisseler()["piyasa_serileri"], **(sektorler().get("sektor_serileri") or {})}
