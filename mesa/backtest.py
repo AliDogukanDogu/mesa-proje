@@ -286,11 +286,13 @@ def pencere_agirliklari(baglam, egitim: tuple[str, str], anahtar) -> tuple[dict[
     tarihler = baglam.z.index.get_level_values("tarih")
     maske = (tarihler >= pd.Timestamp(egitim[0])) & (tarihler <= pd.Timestamp(egitim[1]))
     karneler, isaretler = [], {}
+    yontem = degerlendirme._yontem_haritasi(baglam)
     for d in baglam.z.columns:
-        ic = degerlendirme._egitim_ic(baglam, anahtar, egitim, d)
-        if abs(ic) < float(c["ic_esik"]):
-            continue
-        oran, tut = degerlendirme.test3_istikrar(baglam.z.loc[maske, d], baglam.getiri)
+        with degerlendirme.olcum_yontemi(yontem.get(d, degerlendirme.ic_yontemi())):
+            ic = degerlendirme._egitim_ic(baglam, anahtar, egitim, d)
+            if abs(ic) < float(c["ic_esik"]):
+                continue
+            oran, tut = degerlendirme.test3_istikrar(baglam.z.loc[maske, d], baglam.getiri)
         if oran >= float(c["istikrar_oran"]) and tut >= float(c["isaret_tutarlilik"]):
             karneler.append(Karne(d, ic=ic, istikrar=oran, isaret_tutarlilik=tut, karar=Karar.AKTIF))
             isaretler[d] = 1 if ic > 0 else -1

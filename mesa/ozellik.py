@@ -44,6 +44,7 @@ def ham_degisken(
     piyasa: dict[str, pd.DataFrame],
     makro: dict[str, pd.Series] | None = None,
     haber: pd.Series | None = None,
+    kod: str | None = None,
 ) -> pd.Series:
     """Bir hisse icin secilen degiskenin ham degerini hesaplar.
 
@@ -63,6 +64,14 @@ def ham_degisken(
         ort = kapanis.rolling(pencere, min_periods=pencere).mean()
         std = kapanis.rolling(pencere, min_periods=pencere).std(ddof=1).replace(0.0, np.nan)
         return (kapanis - ort) / std
+
+    if degisken_id == "getiri_5g":
+        # Kisa vadeli donus (short-term reversal): son 5 gunun getirisi
+        return kapanis.pct_change(5)
+
+    if degisken_id == "momentum_12_1":
+        # 12-1 ay momentum: son bir ay haric 11 aylik getiri (Jegadeesh vd., 2025)
+        return kapanis.shift(21) / kapanis.shift(252) - 1.0
 
     if degisken_id == "rsi_14":
         return _rsi_hesapla(kapanis, periyot=14)
@@ -199,7 +208,9 @@ def ham_degisken(
     # --- Kontrol Degiskeni (Oz-Sinav) ---
     if degisken_id == "rastgele_kontrol":
         tohum = int(ayarlar.ayarlar().get("degerlendirme", {}).get("tohum", 42))
-        rng = np.random.default_rng(tohum)
+        # Her hisseye ayri (ama tekrarlanabilir) rastgele seri: kesitsel testte de anlamli kontrol
+        ek = sum(ord(ch) * (i + 1) for i, ch in enumerate(kod)) if kod else 0
+        rng = np.random.default_rng(tohum + ek)
         return pd.Series(rng.standard_normal(len(indeks)), index=indeks, dtype=float)
 
     raise ValueError(f"Tanimsiz degisken_id: '{degisken_id}'")
@@ -269,7 +280,7 @@ def ozellik_tablosu(
 
         sutunlar: dict[str, pd.Series] = {}
         for deg_id in degisken_idleri:
-            ham = ham_degisken(deg_id, fiyat_df, piyasa, makro=makro)
+            ham = ham_degisken(deg_id, fiyat_df, piyasa, makro=makro, kod=kod)
             sutunlar[deg_id] = z_skoru(ham, pencere=252)
 
         hisse_tablo = pd.DataFrame(sutunlar, index=fiyat_df.index)

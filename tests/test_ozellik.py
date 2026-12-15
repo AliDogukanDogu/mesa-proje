@@ -44,10 +44,10 @@ def _sentetik_veri(gun_sayisi: int = 320):
     return fiyatlar, piyasa, makro
 
 
-def test_tum_24_degisken_hesaplanir():
+def test_tum_26_degisken_hesaplanir():
     fiyatlar, piyasa, makro = _sentetik_veri(300)
     tum_kayitlar = kayit.degiskenleri_oku()
-    assert len(tum_kayitlar) == 24
+    assert len(tum_kayitlar) == 26
 
     for d in tum_kayitlar:
         seri = ozellik.ham_degisken(d["id"], fiyatlar["AKBNK"], piyasa, makro=makro)
@@ -85,7 +85,7 @@ def test_ozellik_tablosu_multiindex_ve_sutunlar():
     tablo = ozellik.ozellik_tablosu(fiyatlar=fiyatlar, piyasa=piyasa, makro=makro)
     assert isinstance(tablo.index, pd.MultiIndex)
     assert tablo.index.names == ["tarih", "kod"]
-    assert len(tablo.columns) == 24
+    assert len(tablo.columns) == 26
     assert len(tablo) == 240  # 120 gun x 2 hisse
 
 

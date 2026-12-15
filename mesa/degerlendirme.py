@@ -41,14 +41,26 @@ class Baglam:
     _onbellek: dict = field(default_factory=dict, repr=False)
 
 
-def yuzdelik_tablosu(z: pd.DataFrame, pencere: int = 252) -> pd.DataFrame:
-    """Her hisse ve degisken icin son `pencere` gundeki yuzdelik sira (yalniz gecmisle).
+def yuzdelik_tablosu(z: pd.DataFrame, pencere: int = 252,
+                     yontemler: dict[str, str] | None = None) -> pd.DataFrame:
+    """Sinyalde kullanilan yuzdelik sira (0..1). Kesitsel yontemde ayni gundeki hisseler
+    arasindaki sira; havuz yonteminde her hisse icin son `pencere` gundeki sira (yalniz gecmisle).
 
     ozellik.yuzdelik_sira ile ayni tanim (deger <= bugunku degerlerin orani); hiz icin
     pandas'in kayan sira fonksiyonu kullanilir.
     """
     if z.empty:
         return z.copy()
+    if ic_yontemi() == "kesitsel":
+        # Sinyal, IC ile ayni olcekte: hisse o gun diger hisselere gore nerede? (yalniz o gun)
+        yontemler = yontemler or {}
+        kes = [c for c in z.columns if yontemler.get(c, "kesitsel") == "kesitsel"]
+        hav = [c for c in z.columns if c not in kes]
+        with olcum_yontemi("havuz"):
+            parcalar = [z[kes].groupby(level="tarih").rank(method="max", pct=True)]
+            if hav:
+                parcalar.append(yuzdelik_tablosu(z[hav], pencere))
+        return pd.concat(parcalar, axis=1)[list(z.columns)]
     parcalar = []
     for _, g in z.groupby(level="kod", sort=False):
         parcalar.append(g.rolling(pencere, min_periods=20).rank(method="max", pct=True))
@@ -103,7 +115,8 @@ def baglam_olustur(fiyatlar: dict[str, pd.DataFrame] | None = None,
         fiyatlar=fiyatlar,
         piyasa=piyasa_df,
         z=z,
-        yuzdelik=yuzdelik_tablosu(z),
+        yuzdelik=yuzdelik_tablosu(z, yontemler={k["id"]: degisken_yontemi(k)
+                                                for k in degisken_listesi}),
         getiri=ozellik.ileri_getiri(fiyatlar, ufuk),
         getiri1=ozellik.ileri_getiri(fiyatlar, 1),
         rejim=rejim_tablosu(piyasa_df),
@@ -112,12 +125,68 @@ def baglam_olustur(fiyatlar: dict[str, pd.DataFrame] | None = None,
     )
 
 
+MIN_KESIT = 5   # kesitsel IC icin bir gunde en az bu kadar hisse
+
+
+_ZORLA: list[str] = []   # olcum_yontemi() baglaminda gecici yontem
+
+
+def ic_yontemi() -> str:
+    """'kesitsel' (varsayilan): her gun hisseler kendi aralarinda siralanir, piyasanin ortak
+    hareketi ayiklanir. 'havuz': tum tarih x hisse gozlemleri tek seferde siralanir (eski yontem).
+    Degisken bazinda yontem olcum_yontemi() ile gecici olarak degistirilir.
+    """
+    if _ZORLA:
+        return _ZORLA[-1]
+    return str(ayarlar()["degerlendirme"].get("ic_yontemi", "kesitsel"))
+
+
+def degisken_yontemi(kayit_: dict) -> str:
+    """Kayittaki 'olcum' alani; yoksa kaynak 'fiyat'/'yok' ise kesitsel, degilse havuz.
+    Genel ayar 'havuz' ise herkes havuz yontemiyle olculur."""
+    if str(ayarlar()["degerlendirme"].get("ic_yontemi", "kesitsel")) != "kesitsel":
+        return "havuz"
+    if kayit_.get("olcum") in ("kesitsel", "havuz"):
+        return kayit_["olcum"]
+    return "kesitsel" if kayit_.get("kaynak") in ("fiyat", "yok") else "havuz"
+
+
+class olcum_yontemi:
+    """with olcum_yontemi('havuz'): ... blogu icinde IC hesaplari bu yontemi kullanir."""
+
+    def __init__(self, yontem: str):
+        self.yontem = yontem
+
+    def __enter__(self):
+        _ZORLA.append(self.yontem)
+
+    def __exit__(self, *_):
+        _ZORLA.pop()
+
+
+def _sira(df: pd.DataFrame) -> pd.DataFrame:
+    """IC icin sira tablosu: kesitsel yontemde tarih ici sira (ortalamasi sifirlanmis),
+    havuz yonteminde tum gozlemlerin sirasi. Sutunlar korunur."""
+    if ic_yontemi() != "kesitsel" or "tarih" not in (df.index.names or []):
+        return df.rank()
+    gun = df.groupby(level="tarih")
+    sayi = gun["x"].transform("size") if "x" in df else gun[df.columns[0]].transform("size")
+    df = df[sayi >= MIN_KESIT]
+    if df.empty:
+        return df
+    r = df.groupby(level="tarih").rank(pct=True)
+    return r - r.groupby(level="tarih").transform("mean")
+
+
 def _spearman(x: pd.Series, y: pd.Series, min_n: int = MIN_GOZLEM) -> float:
-    """Havuzlanmis (tum tarih x hisse) Spearman korelasyonu."""
+    """Spearman IC. Kesitsel yontemde tarih ici siralarin korelasyonu (gunluk kesitsel IC'lerin
+    gozlem sayisiyla agirlikli ortalamasina denk); havuz yonteminde tum gozlemler birlikte."""
     df = pd.concat([x.rename("x"), y.rename("y")], axis=1, join="inner").dropna()
     if len(df) < min_n:
         return 0.0
-    r = df.rank()
+    r = _sira(df)
+    if len(r) < min_n or r["x"].std() == 0 or r["y"].std() == 0:
+        return 0.0
     v = r["x"].corr(r["y"])
     return 0.0 if pd.isna(v) else float(v)
 
@@ -146,8 +215,12 @@ def _bh(p: dict[str, float]) -> dict[str, float]:
     return {a: float(min(q[i], 1.0)) for i, a in enumerate(adlar)}
 
 
-def test2_anlamlilik(ozellikler: pd.DataFrame, getiri: pd.Series, n: int | None = None) -> dict[str, float]:
+def test2_anlamlilik(ozellikler: pd.DataFrame, getiri: pd.Series, n: int | None = None,
+                     yontemler: dict[str, str] | None = None) -> dict[str, float]:
     """20 gunluk blok permutasyon + Benjamini-Hochberg. Donus: {degisken: q}.
+
+    Kesitsel yontemde siralar her gun icinde alinir; istatistik gunluk kesitsel kovaryanslarin
+    toplamidir. Tarih bloklari karistirilinca bu iliski bozulur (bos hipotez).
 
     Tarih bloklari tum hisseler icin birlikte karistirilir (kesitsel yapi korunur).
     Permutasyon sayisi config'den; MESA_PERMUTASYON ortam degiskeniyle azaltilabilir.
@@ -162,8 +235,12 @@ def test2_anlamlilik(ozellikler: pd.DataFrame, getiri: pd.Series, n: int | None 
         if len(df) < MIN_GOZLEM:
             p[ad] = 1.0
             continue
-        r = df.rank()
+        with olcum_yontemi((yontemler or {}).get(ad, ic_yontemi())):
+            r = _sira(df)
         r = r - r.mean()
+        if len(r) < MIN_GOZLEM:
+            p[ad] = 1.0
+            continue
         x = r["x"].unstack("kod").fillna(0.0)
         y = r["y"].unstack("kod").reindex(index=x.index, columns=x.columns).fillna(0.0)
         x_m, y_m = x.to_numpy(np.float64), y.to_numpy(np.float64)
@@ -200,10 +277,7 @@ def test3_istikrar(ozellik: pd.Series, getiri: pd.Series) -> tuple[float, float]
     ic_listesi = []
     for _, parca in df.groupby(pencere):
         if len(parca) >= 200:
-            r = parca.rank()
-            v = r["x"].corr(r["y"])
-            if pd.notna(v):
-                ic_listesi.append(float(v))
+            ic_listesi.append(_spearman(parca["x"], parca["y"], min_n=200))
     if len(ic_listesi) < 2:
         return 0.0, 0.0
     ic = np.array(ic_listesi)
@@ -240,9 +314,7 @@ def test5_rejim(ozellik_serisi: pd.Series, getiri: pd.Series, rejim) -> dict[str
                 continue
             parca = df[etiket == deger]
             if len(parca) >= MIN_GOZLEM:
-                r = parca.rank()
-                v = r["x"].corr(r["y"])
-                sonuc[str(deger)] = 0.0 if pd.isna(v) else float(v)
+                sonuc[str(deger)] = _spearman(parca["x"], parca["y"])
     return sonuc
 
 
@@ -264,6 +336,39 @@ def test6_tekrar(ozellikler: pd.DataFrame, aktifler: list[str]) -> dict[str, str
         if tekrar is None:
             tutulan.append(a)
     return sonuc
+
+
+def bozulma_tespiti(ozellik_serisi: pd.Series, getiri: pd.Series,
+                    uzun_ic: float, gun: int = 252) -> tuple[float, bool]:
+    """Yasam dongusu (kilavuz 4.7): son `gun` islem gunundeki IC uzun donem IC ile kiyaslanir.
+
+    Bozulma: son IC uzun donemle ters isaretli ya da gucunun yarisindan azini koruyor.
+    Donus: (son_ic, bozulma_var_mi). Uzun donem IC esigin altindaysa bozulma aranmaz.
+    """
+    df = pd.concat([ozellik_serisi.rename("x"), getiri.rename("y")], axis=1, join="inner").dropna()
+    if df.empty:
+        return 0.0, False
+    gunler = np.sort(pd.unique(df.index.get_level_values("tarih")))
+    son = df[df.index.get_level_values("tarih") >= gunler[max(0, len(gunler) - gun)]]
+    son_ic = _spearman(son["x"], son["y"])
+    if abs(uzun_ic) < float(ayarlar()["degerlendirme"]["ic_esik"]):
+        return son_ic, False
+    return son_ic, bool(np.sign(son_ic) != np.sign(uzun_ic) or abs(son_ic) < 0.5 * abs(uzun_ic))
+
+
+def golge_agirliklari(karneler: list[Karne]) -> tuple[dict[str, float], dict[str, int]]:
+    """Golge mod (kilavuz 4.7): Test 1, 2, 3 ve 6'yi gecen ama agirlik almayan adaylar.
+
+    Bu adaylar sinyale KATILMAZ; yalniz kanit birikimini izlemek icin ayri bir 'golge skor'
+    hesaplanir. Agirlik |IC| x istikrar ile oranlanir.
+    """
+    secilen = [k for k in karneler if k.golge]
+    ham = {k.degisken_id: abs(k.ic) * max(k.istikrar, 0.0) for k in secilen}
+    toplam = sum(ham.values())
+    if toplam <= 0:
+        return {}, {}
+    return ({d: round(v / toplam, 6) for d, v in ham.items()},
+            {k.degisken_id: (1 if k.ic > 0 else -1) for k in secilen})
 
 
 # ---------------------------------------------------------------- Test 7 (A)
@@ -294,12 +399,17 @@ def _egitim_ic(b: Baglam, pencere_no: int, egitim: tuple, degisken: str) -> floa
     return b._onbellek[anahtar]
 
 
+def _yontem_haritasi(b: Baglam) -> dict[str, str]:
+    return {k["id"]: degisken_yontemi(k) for k in b.kayitlar}
+
+
 def strateji_getirisi(b: Baglam, degiskenler: list[str]) -> pd.Series:
     """Test 7 icin walk-forward strateji getirisi (gunluk).
 
     Her pencerede agirlik ve isaretler yalniz egitim doneminden (|IC| ile) ogrenilir; test
-    doneminde bilesik skoru pozitif olan hisseler esit agirlikla tutulur. Degisken yoksa
-    karsilastirma tabani tum hisselerin esit agirlikli getirisidir.
+    doneminde bilesik skoru pozitif olan hisseler esit agirlikla tutulur. Kesitsel yontemde
+    getiri, evrenin esit agirlikli getirisine gore aktif getiridir (Sharpe -> bilgi orani);
+    degisken yoksa 0. Havuz yonteminde taban tum hisselerin esit agirlikli getirisidir.
     """
     from mesa.backtest import pencereler
 
@@ -308,23 +418,31 @@ def strateji_getirisi(b: Baglam, degiskenler: list[str]) -> pd.Series:
         return b._onbellek[anahtar]
     tarihler = b.z.index.get_level_values("tarih")
     pen = pencereler(tarihler.min().date().isoformat(), tarihler.max().date().isoformat())
+    aktif = ic_yontemi() == "kesitsel"
     parcalar = []
     for no, (eb, ebit, tb, tbit) in enumerate(pen):
         maske = (tarihler >= pd.Timestamp(tb)) & (tarihler <= pd.Timestamp(tbit))
         r1 = b.getiri1.reindex(b.z.index[maske])
         gunler = pd.Index(np.sort(pd.unique(tarihler[maske])), name="tarih")
+        evren = r1.groupby(level="tarih").mean().reindex(gunler).fillna(0.0)
+        # Kesitsel yontemde olculen sey aktif getiridir (secilen - evren ortalamasi): sinyal
+        # hisseleri birbirine gore siralar, piyasanin yonunu degil. Degisken yoksa aktif getiri 0.
+        taban = pd.Series(0.0, index=gunler) if aktif else evren
         if not degiskenler:
-            parcalar.append(r1.groupby(level="tarih").mean().reindex(gunler).fillna(0.0))
+            parcalar.append(taban)
             continue
-        ic = {d: _egitim_ic(b, no, (eb, ebit), d) for d in degiskenler}
+        ic = {}
+        for d in degiskenler:
+            with olcum_yontemi(_yontem_haritasi(b).get(d, ic_yontemi())):
+                ic[d] = _egitim_ic(b, no, (eb, ebit), d)
         toplam = sum(abs(v) for v in ic.values())
         if toplam == 0:
-            parcalar.append(pd.Series(0.0, index=gunler))
+            parcalar.append(taban if aktif else pd.Series(0.0, index=gunler))
             continue
         p = b.yuzdelik.loc[maske, list(ic)].fillna(0.5)
         s = sum(abs(ic[d]) / toplam * np.sign(ic[d]) * (2.0 * p[d] - 1.0) for d in ic)
-        secili = r1[s > 0]
-        parcalar.append(secili.groupby(level="tarih").mean().reindex(gunler).fillna(0.0))
+        secili = r1[s > 0].groupby(level="tarih").mean().reindex(gunler)
+        parcalar.append((secili - evren).fillna(0.0) if aktif else secili.fillna(0.0))
     sonuc = pd.concat(parcalar) if parcalar else pd.Series(dtype=float)
     sonuc = sonuc[~sonuc.index.duplicated(keep="first")].fillna(0.0)
     b._onbellek[anahtar] = sonuc
@@ -360,6 +478,20 @@ def test7_marjinal_katki(aday: str, mevcut: list[str], baglam: Baglam | None = N
 
 # ---------------------------------------------------------------- Karne
 
+def _testler_1_5(b: Baglam, d: str, c: dict) -> Karne:
+    """Tek degisken icin Test 1, 3, 4, 5 ve bozulma tespiti (Test 2, 6, 7 topluca yapilir)."""
+    k = Karne(d)
+    k.ic = round(test1_ic(b.z[d], b.getiri), 6)
+    k.istikrar, k.isaret_tutarlilik = (round(v, 6) for v in test3_istikrar(b.z[d], b.getiri))
+    bozunma = test4_bozunma(b.z[d], b.fiyatlar)
+    k.ic_bozunma = {f"{h}G": round(v, 6) for h, v in bozunma.items()}
+    k.en_iyi_ufuk = max(bozunma, key=lambda h: abs(bozunma[h])) if bozunma else int(c["ufuk"])
+    k.rejim_ic = {r: round(v, 6) for r, v in test5_rejim(b.z[d], b.getiri, b.rejim).items()}
+    son_ic, k.bozulma = bozulma_tespiti(b.z[d], b.getiri, k.ic)
+    k.son_ic = round(son_ic, 6)
+    return k
+
+
 def karneleri_uret(baglam: Baglam | None = None,
                    onceki_agirlik: dict[str, float] | None = None) -> list[Karne]:
     """Her aday icin 7 testi calistirip Karne listesi dondurur (karar = A'nin karar matrisi).
@@ -374,18 +506,13 @@ def karneleri_uret(baglam: Baglam | None = None,
     yonler = {k["id"]: k.get("beklenen_yon") for k in b.kayitlar}
     idler = [k["id"] for k in b.kayitlar if k["id"] in b.z.columns]
 
+    yontem = {k["id"]: degisken_yontemi(k) for k in b.kayitlar}
     karneler: dict[str, Karne] = {}
     for d in idler:
-        k = Karne(d)
-        k.ic = round(test1_ic(b.z[d], b.getiri), 6)
-        k.istikrar, k.isaret_tutarlilik = (round(v, 6) for v in test3_istikrar(b.z[d], b.getiri))
-        bozunma = test4_bozunma(b.z[d], b.fiyatlar)
-        k.ic_bozunma = {f"{h}G": round(v, 6) for h, v in bozunma.items()}
-        k.en_iyi_ufuk = max(bozunma, key=lambda h: abs(bozunma[h])) if bozunma else int(c["ufuk"])
-        k.rejim_ic = {r: round(v, 6) for r, v in test5_rejim(b.z[d], b.getiri, b.rejim).items()}
-        karneler[d] = k
+        with olcum_yontemi(yontem.get(d, ic_yontemi())):
+            karneler[d] = _testler_1_5(b, d, c)
 
-    for d, q in test2_anlamlilik(b.z[idler], b.getiri).items():
+    for d, q in test2_anlamlilik(b.z[idler], b.getiri, yontemler=yontem).items():
         karneler[d].q_degeri = round(q, 6)
 
     sirali = sorted(idler, key=lambda d: abs(karneler[d].ic), reverse=True)
@@ -424,4 +551,6 @@ def karneleri_uret(baglam: Baglam | None = None,
     agirliklar = agirliklari_hesapla(list(karneler.values()), onceki_agirlik)
     for d, k in karneler.items():
         k.agirlik = float(agirliklar.get(d, 0.0))
+        t = k.testler
+        k.golge = bool(k.agirlik == 0 and t["Test 1"] and t["Test 2"] and t["Test 3"] and t["Test 6"])
     return [karneler[d] for d in idler]

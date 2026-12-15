@@ -45,6 +45,9 @@ class Karne:
     agirlik: float = 0.0
     testler: dict[str, bool | None] = field(default_factory=dict)  # "Test 1".."Test 7" -> gecti mi
     ic_bozunma: dict[str, float] = field(default_factory=dict)     # {"1G": ic, "5G": ic, ...}
+    son_ic: float = 0.0             # Yasam dongusu: kesimden onceki son 252 islem gunundeki IC
+    bozulma: bool = False           # son_ic uzun donem IC'nin yonunu/gucunu kaybettiyse True
+    golge: bool = False             # Test 1, 2, 3, 6'yi gecti ama sinyale girmedi (golge mod)
 
 
 @dataclass

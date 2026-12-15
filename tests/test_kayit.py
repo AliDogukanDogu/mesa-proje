@@ -5,11 +5,11 @@ import pytest
 from mesa import kayit
 
 
-def test_24_degisken_okunur_ve_dogrulanir():
+def test_26_degisken_okunur_ve_dogrulanir():
     kayitlar = kayit.degiskenleri_oku()
-    assert len(kayitlar) == 24
+    assert len(kayitlar) == 26
     dogrulanmis = kayit.dogrula(kayitlar)
-    assert len(dogrulanmis) == 24
+    assert len(dogrulanmis) == 26
     assert any(k["id"] == "rastgele_kontrol" for k in dogrulanmis)
 
 

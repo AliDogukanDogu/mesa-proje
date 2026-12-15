@@ -8,6 +8,7 @@ veri:
   aykiri_z: 6.0
 
 degerlendirme:
+  ic_yontemi: kesitsel      # kesitsel: her gun hisseler kendi aralarinda siralanir | havuz: eski yontem
   ufuk: 5                   # ileri getiri, islem gunu
   ufuklar: [1, 5, 10, 20, 60]
   ic_esik: 0.03

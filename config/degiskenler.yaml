@@ -1,6 +1,9 @@
 # Degisken kayit defteri. SORUMLU: C (Plan gorev C-2).
 # Kapsam belgesindeki "Degisken seti" tablosundaki 24 adayi icerir.
 # Zorunlu alanlar: id, grup, kaynak, hesap, beklenen_yon, dalga, durum
+# Istege bagli: olcum (kesitsel | havuz). Yoksa kaynak 'fiyat' veya 'yok' ise kesitsel, digerleri
+#   havuz. Piyasa geneli seriler (VIX, faiz, takvim...) her hissede ayni degeri alir; hisseleri
+#   birbiriyle kiyaslayan kesitsel IC onlar icin anlamsizdir.
 #   beklenen_yon: negatif | pozitif | belirsiz
 #   durum: aday | aktif | izleme | emekli
 
@@ -27,6 +30,22 @@ degiskenler:
     kaynak: fiyat
     hesap: "(kapanis - 60g ort) / 60g std"
     beklenen_yon: negatif
+    dalga: 1
+    durum: aday
+
+  - id: getiri_5g
+    grup: 1
+    kaynak: fiyat
+    hesap: "kapanis / 5g onceki kapanis - 1 (kisa vadeli donus)"
+    beklenen_yon: negatif
+    dalga: 1
+    durum: aday
+
+  - id: momentum_12_1
+    grup: 1
+    kaynak: fiyat
+    hesap: "21g onceki kapanis / 252g onceki kapanis - 1 (12-1 ay momentum)"
+    beklenen_yon: pozitif
     dalga: 1
     durum: aday
 
@@ -125,6 +144,7 @@ degiskenler:
     beklenen_yon: belirsiz
     dalga: 1
     durum: aday
+    olcum: kesitsel
 
   # --- Dalga 2: Makroekonomi Degiskenleri (Should) ---
   - id: politika_faizi_deg

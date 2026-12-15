@@ -4,23 +4,103 @@ Calistir: streamlit run app.py
 Veri YALNIZ mesa.servis fonksiyonlarindan alinir.
 """
 
+from datetime import date
+
 import pandas as pd
 import streamlit as st
 
 from mesa import YASAL_UYARI, servis
+from mesa.tipler import Sonuc
 
 st.set_page_config(page_title="MESA", page_icon="📈", layout="wide")
+
+# Karar -> (ikon, renk). Renk tek basina bilgi tasimaz; ikon ve metin her zaman birlikte gosterilir.
+GORUNUM = {
+    Sonuc.GUCLU_AL.value: ("▲▲", "#1a7f37"),
+    Sonuc.TEMKINLI_AL.value: ("▲", "#4d9f62"),
+    Sonuc.BEKLE.value: ("■", "#6b7280"),
+    Sonuc.TUZAK.value: ("⚠", "#b45309"),
+    Sonuc.SAT.value: ("▼", "#c62828"),
+    Sonuc.DEVRE_DISI.value: ("⏸", "#7c2d12"),
+}
+
+
+def karar_metni(sonuc: str) -> str:
+    ikon, _ = GORUNUM.get(sonuc, ("•", "#374151"))
+    return f"{ikon} {sonuc}"
+
+
+def karar_rengi(deger: str) -> str:
+    for sonuc, (ikon, renk) in GORUNUM.items():
+        if isinstance(deger, str) and deger.endswith(sonuc):
+            return f"color: {renk}; font-weight: 700"
+    return ""
+
+
+def tazelik(durum: dict) -> tuple[str, str]:
+    """Son veri gununun kac is gunu once oldugu ve uyari duzeyi."""
+    son = durum.get("son_veri_gunu")
+    if not son:
+        return "bilinmiyor", "warning"
+    gun = len(pd.bdate_range(date.fromisoformat(son), date.today())) - 1
+    if gun <= 1:
+        return f"{son} (güncel)", "success"
+    return f"{son} ({gun} iş günü önce)", "warning" if gun <= 5 else "error"
+
+
 st.title("MESA — Günün sinyalleri")
+durum = servis.durum()
 
 if servis.ORNEK_MOD:
-    st.info("Örnek veri gösteriliyor (gerçek motor henüz bağlı değil).")
+    st.info("Örnek veri gösteriliyor: yayınlanmış veri bulunamadı. Gösterilen kararlar gerçek değildir.")
+else:
+    metin, duzey = tazelik(durum)
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Son veri günü", metin.split(" ")[0], help=metin)
+    c2.metric("Aktif değişken", durum.get("aktif_degisken_sayisi", 0))
+    c3.metric("Rejim bayrağı", "AÇIK" if durum.get("rejim_nedeni") else "kapalı",
+              help=durum.get("rejim_nedeni") or "VIX, XU100 ve USD/TRY şok koşulları sağlanmıyor")
+    c4.metric("Ağırlık kesimi", durum.get("agirlik_kesimi") or "-",
+              help="Ağırlıklar bu tarihten önceki veriyle öğrenildi (hold-out disiplini)")
+    getattr(st, duzey)(f"Veri tazeliği: {metin}")
+    if durum.get("rejim_nedeni"):
+        st.error(f"Sistem devre dışı: {durum['rejim_nedeni']}. Uç olaylarda geçmiş ilişkiler bozulur.")
+    if durum.get("askidaki_seriler"):
+        st.warning("Kalite eşiğini geçemeyen seriler askıda: " + ", ".join(durum["askidaki_seriler"]))
 
 sinyaller = servis.gunun_sinyalleri()
 tablo = pd.DataFrame([
-    {"Hisse": s.kod, "Sonuç": s.sonuc.value, "Ayarlı skor": round(s.ayarli_skor, 2)}
+    {"Hisse": s.kod, "Sonuç": karar_metni(s.sonuc.value), "Ayarlı skor": round(s.ayarli_skor, 2),
+     "En büyük katkı": ", ".join(f"{a} ({v:+.2f})" for a, v in s.katkilar[:2]) or "-"}
     for s in sinyaller
 ])
-# TODO(D): AL/SAT/BEKLE renk + ikon + metinle gosterilsin; rejim durumu ve veri tazeligi eklensin.
-st.dataframe(tablo, hide_index=True, use_container_width=True)
+if not tablo.empty:
+    sayac = pd.Series([s.sonuc.value for s in sinyaller]).value_counts()
+    kolonlar = st.columns(len(GORUNUM))
+    for kol, (sonuc, (ikon, _)) in zip(kolonlar, GORUNUM.items()):
+        kol.metric(f"{ikon} {sonuc}", int(sayac.get(sonuc, 0)))
+    st.dataframe(tablo.style.map(karar_rengi, subset=["Sonuç"]), hide_index=True, width="stretch")
+
+if not servis.ORNEK_MOD and durum.get("aktif_degisken_sayisi", 0) == 0:
+    st.subheader("Neden her hisse BEKLE?")
+    st.markdown(
+        "Değerlendirme motoru hiçbir değişkeni 7 testin tamamından geçiremedi. MESA kanıtlanmamış "
+        "bir değişkenle sinyal üretmez: **emin olmadığında susar.** Bu bir hata değil, tasarım "
+        "ilkesidir (bkz. Değişken Karneleri sayfası)."
+    )
+    golge = servis.golge_skorlari()
+    if not golge.empty:
+        st.markdown(
+            "**Gölge mod (sinyal DEĞİLDİR):** Test 1, 2, 3 ve 6'yı geçen ama sinyale alınmayan "
+            "adaylar 6 ay boyunca ayrı izlenir. Pozitif gölge skor, adayların o hisseyi diğerlerine "
+            "göre olumlu gördüğü anlamına gelir. Karar için kullanılmaz."
+        )
+        g = golge.sort_values("golge_skor", ascending=False)[["kod", "golge_skor"]]
+        st.bar_chart(g.set_index("kod")["golge_skor"], horizontal=True, height=420)
+        karneler = [k for k in servis.karneler() if getattr(k, "golge", False)]
+        bozuk = [k.degisken_id for k in karneler if getattr(k, "bozulma", False)]
+        if bozuk:
+            st.warning("Gölge adaylardan " + ", ".join(bozuk) + " son 1 yılda bozulma gösteriyor "
+                       "(son IC, uzun dönem IC'nin yönünü veya gücünü kaybetti).")
 
 st.caption(YASAL_UYARI)

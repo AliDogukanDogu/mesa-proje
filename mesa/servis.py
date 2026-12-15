@@ -97,9 +97,12 @@ def degerlendirmeyi_calistir() -> None:
     b = degerlendirme.baglam_olustur(kesim=kesim)
     karne_listesi = degerlendirme.karneleri_uret(b, onceki)
     yayin.yaz_json("karneler.json", [_karne_sozluk(k) for k in karne_listesi])
+    golge, golge_isaret = degerlendirme.golge_agirliklari(karne_listesi)
     yayin.yaz_json("agirliklar.json", {
         "agirliklar": {k.degisken_id: k.agirlik for k in karne_listesi if k.agirlik > 0},
         "isaretler": {k.degisken_id: (1 if k.ic > 0 else -1) for k in karne_listesi if k.agirlik > 0},
+        "golge": golge,
+        "golge_isaretler": golge_isaret,
         "kesim": kesim.isoformat() if kesim else None,
         "tarih": datetime.now().isoformat(timespec="seconds"),
     })
@@ -227,8 +230,38 @@ def gunluk_calistir() -> None:
                 "INSERT OR IGNORE INTO sinyal (kod, tarih, S, S_ayarli, sonuc, katki_1, katki_2, "
                 "katki_3) VALUES (:kod, :tarih, :S, :Sa, :sonuc, :k1, :k2, :k3)"), satirlar)
 
+    _golge_yaz(b, ag, son_gun)
     _yayini_tamamla(b, son_gun)
     print(f"  Gunluk: {len(yeni)} yeni sinyal satiri, son veri gunu {son_gun.date()}")
+
+
+def _golge_yaz(b, ag: dict, son_gun: pd.Timestamp, gun: int = 60) -> None:
+    """Golge skor (sinyal DEGIL): golge adaylarla son `gun` takvim gunu icin ayni formul.
+
+    Sinyal gunlugunden ayridir ve her calismada bastan yazilir; resmi sinyali etkilemez.
+    """
+    from mesa import backtest
+
+    golge = ag.get("golge") or {}
+    if not golge:
+        yayin.yaz_tablo("golge.parquet", pd.DataFrame(columns=["tarih", "kod", "golge_skor"]))
+        return
+    tablo = backtest.sinyal_tablosu(b, golge, ag.get("golge_isaretler", {}),
+                                    son_gun - pd.Timedelta(days=gun), son_gun)
+    tablo = tablo.rename(columns={"ayarli_skor": "golge_skor"})[["tarih", "kod", "golge_skor",
+                                                                 "katkilar"]]
+    yayin.yaz_tablo("golge.parquet", tablo)
+
+
+def golge_skorlari() -> pd.DataFrame:
+    """Pano: son gunun golge skorlari (kod, tarih, golge_skor). Ornek modda bos tablo."""
+    if _ornek_mi():
+        return pd.DataFrame(columns=["kod", "tarih", "golge_skor"])
+    tablo = yayin.oku_tablo("golge.parquet")
+    if tablo is None or tablo.empty:
+        return pd.DataFrame(columns=["kod", "tarih", "golge_skor"])
+    tablo["tarih"] = pd.to_datetime(tablo["tarih"])
+    return tablo[tablo["tarih"] == tablo["tarih"].max()].reset_index(drop=True)
 
 
 def _katki_metinleri(katkilar_json: str) -> list[str | None]:
