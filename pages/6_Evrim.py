@@ -35,12 +35,17 @@ y = e.get("yaris")
 st.subheader("İleri tarihli yarış (son hakem)")
 if y:
     durum = {"suruyor": "sürüyor", "kazandi": "yeni sürüm kazandı", "geri_alindi": "geri alındı",
-             "yarida_kaldi": "yeni şampiyon gelince kapandı"}.get(y.get("durum"), y.get("durum"))
+             "yarida_kaldi": "yeni şampiyon gelince kapandı",
+             "kanit_yok": "20 günde yeterli sinyal çıkmadı; geçmiş sınavın kararı geçerli"}.get(y.get("durum"), y.get("durum"))
     st.markdown(f"**{y.get('yeni', '')[-6:]}** (yeni) ile **{y.get('eski', '')[-6:]}** (eski): "
-                f"{durum} · {y.get('gun', 0)}/5 gün · skor {y.get('yeni_skor', '—')} / "
+                f"{durum} · {y.get('gun', 0)} gün (en az 5) · sinyalli gün "
+                f"{y.get('kanitli_gun', 0)}/3 · skor {y.get('yeni_skor', '—')} / "
                 f"{y.get('eski_skor', '—')}")
+    if y.get("not"):
+        st.info(y["not"])
     st.caption("Skor: AL denen hisselerin ertesi gün getirisi eksi evren ortalaması, gün gün toplam. "
-               "Bu tanım sabittir; evrim döngüsü değiştiremez.")
+               "Bu tanım sabittir; evrim döngüsü değiştiremez. Hiçbir sürümün AL demediği günler "
+               "kanıt sayılmaz: en az 3 sinyalli gün yoksa yarış en fazla 20 güne uzar.")
 else:
     st.caption("Şu an süren yarış yok.")
 

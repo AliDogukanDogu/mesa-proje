@@ -305,3 +305,25 @@ def test_canli_agirlik_kapi_yoksa_son_pencereye_duser(monkeypatch):
     assert cagri["egitim"] == ("2022-10-31", "2025-10-31")              # hold-out'a dokunmaz
     kapi = [Karne("y", ic=-0.1, karar=Karar.AKTIF, agirlik=0.5)]
     assert backtest.canli_agirliklar(B(), kapi, "2025-11-01") == ({"y": 0.5}, {"y": -1}, "kapi")
+
+
+def test_yaris_sinyalsiz_piyasada_karar_vermez_uzar(evrim_dizini):
+    _yaris_kur(yeni_iyi=False)
+    k = golge._kayit_oku()
+    k["sonuc"] = "BEKLE"                       # hic AL yok: 0-0 kanit degildir
+    golge._kayit_yaz(k)
+    y = golge.yaris_kontrol()
+    assert y["durum"] == "suruyor" and y["kanitli_gun"] == 0 and "uzatildi" in y["not"]
+    assert yaml.safe_load(ayarlar.sampiyon_yolu().read_text())["id"] == "yeni"
+
+
+def test_yaris_max_gunde_kanitsiz_biter(evrim_dizini, monkeypatch):
+    _yaris_kur(yeni_iyi=False)
+    k = golge._kayit_oku()
+    k["sonuc"] = "BEKLE"
+    golge._kayit_yaz(k)
+    monkeypatch.setattr(golge, "HAKEM_MAX_GUN", 5)
+    y = golge.yaris_kontrol()
+    assert y["durum"] == "kanit_yok"
+    assert yaml.safe_load(ayarlar.sampiyon_yolu().read_text())["id"] == "yeni"
+    assert depo.oku("gecmis.json")[-1]["olay"] == "yaris_kanitsiz_bitti"

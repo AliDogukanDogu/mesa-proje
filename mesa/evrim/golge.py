@@ -23,6 +23,12 @@ from mesa.ayarlar import (ayarlar, bugun, hisse_kodlari, sampiyon_yolu, tum_piya
 from mesa.evrim import depo
 
 HAKEM_GUN = 5            # yaris suresi (islem gunu) - kullanici karari: 1 hafta
+# SWOT tur 4: sinyal vermeyen piyasada 0-0 beraberlik kanit degildir. Yarisin karara
+# baglanmasi icin en az HAKEM_KANIT gun, yarisan surumlerden en az birinin AL secimi olmali;
+# yoksa yaris HAKEM_MAX_GUN'e kadar uzar. O da dolarsa gecmis veri sinavinin karari gecerli
+# kalir (yeni surum kalir) ve bu ayrica kaydedilir.
+HAKEM_KANIT = 3
+HAKEM_MAX_GUN = 20
 GOLGE_MAX = 8            # her gun golge sinyali uretilen en fazla genom
 GECMIS_GUN = 900
 AL = ("Güçlü AL", "Temkinli AL")
@@ -126,6 +132,15 @@ def ileri_skorlar(kayit: pd.DataFrame | None = None) -> pd.DataFrame:
     return pd.DataFrame(satirlar).pivot(index="tarih", columns="genom", values="skor").sort_index()
 
 
+def al_sayilari(kayit: pd.DataFrame | None = None) -> pd.DataFrame:
+    """tarih x genom: o gun AL denen hisse sayisi."""
+    kayit = _kayit_oku() if kayit is None else kayit
+    if kayit.empty:
+        return pd.DataFrame()
+    al = kayit.assign(al=kayit["sonuc"].isin(AL).astype(int))
+    return al.pivot_table(index="tarih", columns="genom", values="al", aggfunc="sum").sort_index()
+
+
 def yaris_kontrol() -> dict | None:
     """Suren yarisi degerlendirir; HAKEM_GUN dolduysa karar verir (gerekirse geri alir)."""
     yaris = depo.oku("yaris.json")
@@ -139,11 +154,27 @@ def yaris_kontrol() -> dict | None:
     yaris["gun"] = int(len(pencere))
     yaris["yeni_skor"] = round(float(pencere[yeni].sum()), 6)
     yaris["eski_skor"] = round(float(pencere[eski].sum()), 6)
-    if len(pencere) < HAKEM_GUN:
+    sayi = al_sayilari()
+    if not sayi.empty and yeni in sayi and eski in sayi:
+        s2 = sayi.reindex(pencere.index)[[yeni, eski]].fillna(0)
+        yaris["kanitli_gun"] = int(((s2[yeni] + s2[eski]) > 0).sum())
+    else:
+        yaris["kanitli_gun"] = 0
+    yeterli = yaris["kanitli_gun"] >= HAKEM_KANIT
+    if len(pencere) < HAKEM_GUN or (not yeterli and len(pencere) < HAKEM_MAX_GUN):
+        if len(pencere) >= HAKEM_GUN:
+            yaris["not"] = (f"Kanit yetersiz ({yaris['kanitli_gun']}/{HAKEM_KANIT} sinyalli gun); "
+                            f"yaris en fazla {HAKEM_MAX_GUN} gune uzatildi")
         depo.yaz("yaris.json", yaris)
         return yaris
     pop = depo.populasyon()
-    if yaris["yeni_skor"] < yaris["eski_skor"]:
+    if not yeterli:
+        if eski in pop and pop[eski].get("durum") == "onceki_sampiyon":
+            pop[eski]["durum"] = "golge"
+        depo.populasyon_yaz(pop)
+        yaris["durum"] = "kanit_yok"
+        olay = "yaris_kanitsiz_bitti"
+    elif yaris["yeni_skor"] < yaris["eski_skor"]:
         _sampiyon_yap(pop, eski, onceki=yeni)
         yaris["durum"] = "geri_alindi"
         olay = "geri_alma"
