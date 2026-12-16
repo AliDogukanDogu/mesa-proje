@@ -88,3 +88,14 @@ def test_pay_adetleri_dosyasi(gecici_veri, monkeypatch):
     monkeypatch.setattr(yfinance, "Ticker", lambda k: Sahte())
     assert veri.pay_adetlerini_guncelle(["AKBNK"]) == {"AKBNK": 5.2e9}
     assert veri.pay_adetleri() == {"AKBNK": 5.2e9}
+
+
+def test_deger_bankalar_icinde_ayri_siralanir(monkeypatch):
+    from mesa import temel
+
+    monkeypatch.setattr(temel, "banka_mi", lambda k: k.startswith("B"))
+    idx = pd.MultiIndex.from_product([[pd.Timestamp("2026-01-02")], ["B1", "B2", "S1", "S2", "S3", "S4"]],
+                                     names=["tarih", "kod"])
+    p = pd.DataFrame({"deger_defter": [5.0, 4.0, 0.4, 0.3, 0.2, 0.1]}, index=idx)
+    q = faktor._deger_sektor_icinde(p)["deger_defter"]
+    assert q.loc[(pd.Timestamp("2026-01-02"), "B1")] == 1.0 and q.loc[(pd.Timestamp("2026-01-02"), "S1")] == 1.0

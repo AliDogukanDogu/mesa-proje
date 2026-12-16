@@ -235,11 +235,13 @@ def faktor_bolumu() -> bool:
         f"ama aynı 20 hisseyi eşit alıp tutmaya göre fark {o['evrene_gore_yillik_fazla'] * 100:+.1f} puan ve "
         f"istatistiksel olarak anlamlı değil (t = {o['fazla_getiri_t']}). AL sepeti ayların "
         f"%{o['evreni_gecen_ay_orani'] * 100:.0f}'inde eşit ağırlığı geçti. Endeksi geçmenin bir kısmı, "
-        "bugün büyük olan 20 şirketi seçmiş olmamızdan gelir (hayatta kalan yanlılığı).")
+        "bugün büyük olan 20 şirketi seçmiş olmamızdan gelir (hayatta kalan yanlılığı). Değer ölçüleri "
+        "bankalar ve diğer şirketler arasında ayrı sıralanır; bankaların defter/piyasa oranı yapısal olarak yüksektir.")
     k = rapor.get("karsilastirma", {})
     satir = []
     for ad, anahtar in (("Kullanılan model (momentum + değer)", "kullanilan"),
-                        ("8 faktörün hepsi", "tum_8_faktor"), ("İlk yarı", "ilk_yari"),
+                        ("8 faktörün hepsi", "tum_8_faktor"), ("Yalnız momentum (bilgi için)", "yalniz_momentum"),
+                        ("İlk yarı", "ilk_yari"),
                         ("İkinci yarı", "ikinci_yari")):
         z = k.get(anahtar) or {}
         if z:

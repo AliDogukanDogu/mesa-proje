@@ -152,6 +152,7 @@ def skorla(p: pd.DataFrame, en_az: int | None = None) -> tuple[pd.Series, pd.Dat
     en_az = MIN_FAKTOR if en_az is None else en_az
     if p.empty:
         return pd.Series(dtype=float), pd.DataFrame()
+    p = _deger_sektor_icinde(p)
     sira = p.groupby(level="tarih").rank(pct=True)
     adet = p.groupby(level="tarih").transform("count")
     sira = sira.where(adet >= 5)                          # 5'ten az hissede siralama anlamsiz
@@ -159,6 +160,23 @@ def skorla(p: pd.DataFrame, en_az: int | None = None) -> tuple[pd.Series, pd.Dat
     dolu = katki.notna().sum(axis=1)
     skor = katki.mean(axis=1).where(dolu >= en_az)
     return skor.dropna(), katki
+
+
+def _deger_sektor_icinde(p: pd.DataFrame) -> pd.DataFrame:
+    """Deger olculeri bankalar ve diger sirketler icinde AYRI siralanir (Fama-French'te finansal
+    sirketlerin ayri tutulmasi gibi): bankanin defter/piyasa orani kaldiraci yuzunden yapisal
+    olarak yuksektir; tum kesitte siralansa bankalar surekli "ucuz" gorunurdu."""
+    from mesa import temel
+
+    deger = [c for c in ("deger_kar", "deger_defter") if c in p]
+    if not deger:
+        return p
+    kod = p.index.get_level_values("kod")
+    grup = np.where([temel.banka_mi(k) for k in kod], "banka", "diger")
+    q = p.copy()
+    for c in deger:
+        q[c] = p[c].groupby([p.index.get_level_values("tarih"), grup]).rank(pct=True)
+    return q
 
 
 def kararlar(skor: pd.Series) -> pd.Series:
@@ -233,6 +251,7 @@ def faktor_raporu(p: pd.DataFrame, kapanis: pd.DataFrame, bas: str, bit: str) ->
     arasindaki Spearman korelasyonu (ilan edilen isaretle). Ortalama, t degeri, isabet."""
     tarihler = kapanis.loc[bas:bit].index
     ay_bas = _ay_basi_gunleri(tarihler)
+    p = _deger_sektor_icinde(p)
     sonuc = []
     for ad, aciklama, isaret in FAKTORLER:
         ic = []
@@ -345,6 +364,8 @@ def calistir() -> dict:
     karsilastirma = {
         "kullanilan": ozet(aylik),
         "tum_8_faktor": ozet(aylik_sinav(tum, kapanis, piyasa, bas, bit, maliyet)),
+        "yalniz_momentum": ozet(aylik_sinav(skorla(p[["momentum"]], 1)[0], kapanis, piyasa, bas, bit,
+                                            maliyet)),
         "ilk_yari": ozet(aylik[aylik["ay"] < yari]) if yari else {},
         "ikinci_yari": ozet(aylik[aylik["ay"] >= yari]) if yari else {},
     }
