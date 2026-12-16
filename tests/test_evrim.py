@@ -270,3 +270,15 @@ def test_evrim_sayfasi(gecici_veri):
     at = AppTest.from_file(sayfa, default_timeout=60).run()
     assert not at.exception
     assert {m.label: m.value for m in at.metric}["Kâr faktörü"] == "1.35"
+
+
+def test_saglamlik_kapisi_tutarsiz_ve_maliyete_hassasi_reddeder():
+    iyi = {"islem_sayisi": 100, "toplam_getiri": 0.3, "kar_faktoru": 1.5,
+           "yari1_getiri": 0.1, "yari2_getiri": 0.15, "yuksek_maliyet_getiri": 0.2,
+           "yuksek_maliyet_kf": 1.3}
+    assert olcut.karli_mi(iyi) == (True, "karli ve saglam")
+    assert not olcut.karli_mi({**iyi, "yari1_getiri": -0.02})[0]
+    assert not olcut.karli_mi({**iyi, "yuksek_maliyet_getiri": -0.01})[0]
+    assert not olcut.karli_mi({**iyi, "yuksek_maliyet_kf": 0.98})[0]
+    eski = {k: v for k, v in iyi.items() if not k.startswith(("yari", "yuksek"))}
+    assert olcut.karli_mi(eski)[0]                                    # geriye uyum

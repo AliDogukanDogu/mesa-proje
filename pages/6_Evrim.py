@@ -53,9 +53,12 @@ for t in hafta.get("adaylar", []):
                      "Aday": t["id"][-6:], "Tür": t.get("kaynak"), "Bileşik": t.get("bilesik"),
                      "Sharpe": tm.get("sharpe"), "Kâr faktörü": tm.get("kar_faktoru"),
                      "İsabet": tm.get("isabet"), "İşlem": tm.get("islem_sayisi"),
-                     "Değişiklik": t.get("aciklama")})
+                     "Yüksek maliyette getiri": tm.get("yuksek_maliyet_getiri"),
+                     "Kapı": t.get("neden"), "Değişiklik": t.get("aciklama")})
 if satirlar:
     st.dataframe(pd.DataFrame(satirlar), hide_index=True, use_container_width=True)
+    st.caption("Kapı: aday hem kârlı olmalı hem de kârı dönemin iki yarısında ve yüksek işlem "
+               "maliyetinde (%0,3) sürmeli. 10 adayın en iyisi şans eseri iyi görünebileceği için.")
 else:
     st.caption("Bu hafta aday yok.")
 

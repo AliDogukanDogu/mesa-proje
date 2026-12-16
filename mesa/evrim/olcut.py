@@ -57,7 +57,19 @@ def karli_mi(m: dict) -> tuple[bool, str]:
         return False, "toplam getiri <= 0"
     if (m.get("kar_faktoru") or 0) <= 1:
         return False, "kar faktoru <= 1"
-    return True, "karli"
+    return saglam_mi(m)
+
+
+def saglam_mi(m: dict) -> tuple[bool, str]:
+    """Secim yanliligina karsi kapi (SWOT tur 1): 10 adayin en iyisi sansla iyi gorunebilir.
+    Kar; donemin IKI yarisinda da ve maliyet duyarliliginin ust sinirinda da surmeli.
+    Bu metrikleri tasimayan eski sonuclar (geriye uyum) kapidan muaf tutulur."""
+    if "yari1_getiri" in m and min(m["yari1_getiri"], m["yari2_getiri"]) <= 0:
+        return False, "donemin bir yarisinda zarar (tutarsiz)"
+    if "yuksek_maliyet_getiri" in m and (m["yuksek_maliyet_getiri"] <= 0
+                                          or m.get("yuksek_maliyet_kf", 0) <= 1):
+        return False, "yuksek islem maliyetinde zarar"
+    return True, "karli ve saglam"
 
 
 def meta_guncelle(fark_kayitlari: list[dict]) -> dict:
