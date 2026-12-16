@@ -84,6 +84,14 @@ if not tablo.empty:
         kol.metric(f"{ikon} {sonuc}", int(sayac.get(sonuc, 0)))
     st.dataframe(tablo.style.map(karar_rengi, subset=["Sonuç"]).format({"Ayarlı skor": "{:+.2f}"}),
                  hide_index=True, width="stretch")
+    yakin = servis.yakin_adaylar(sinyaller, float(durum.get("sinyal_esik") or 0.5))
+    if yakin is not None:
+        st.subheader("AL'e en yakın hisseler")
+        st.caption("Bugün hiçbir hisse AL eşiğini geçmedi. Sistem emin olmadığında susar; "
+                   "aşağıdakiler eşiğe en çok yaklaşanlar. Bu bir öneri değildir.")
+        st.dataframe(yakin, hide_index=True, width="stretch",
+                     column_config={"Eşiğe yakınlık": st.column_config.ProgressColumn(
+                         "Eşiğe yakınlık", min_value=0.0, max_value=1.0, format="%.0f%%")})
 
 canli_meta, canli_tablo = servis.canli_durum()
 if canli_meta and not canli_tablo.empty:

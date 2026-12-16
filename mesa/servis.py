@@ -325,6 +325,7 @@ def _yayini_tamamla(b, son_gun: pd.Timestamp) -> None:
         "askidaki_seriler": kalite.loc[kalite["askida"], "seri"].tolist() if not kalite.empty else [],
         "aktif_degisken_sayisi": len(ag.get("agirliklar") or {}),
         "agirlik_kaynagi": ag.get("agirlik_kaynagi"),
+        "sinyal_esik": ayarlar()["sinyal"]["esik"],
         "agirlik_kesimi": ag.get("kesim"),
         "agirlik_tarihi": ag.get("tarih"),
         "holdout_karari": holdout.get("karar") if holdout else None,
@@ -467,3 +468,16 @@ def _ornek_backtest():
     egri = pd.Series(100_000 * np.exp(np.cumsum(_rng.normal(0.0003, 0.01, len(gunler)))), index=gunler)
     return egri, Metrikler(isabet_orani=0.54, kar_faktoru=1.35, sharpe=0.8, max_dusus=-0.12,
                            islem_sayisi=240)
+
+
+def yakin_adaylar(sinyaller, esik: float, adet: int = 5):
+    """Hic AL yoksa ayarli skoru pozitif olan en yuksek hisseler ve esige yakinlik (0-1)."""
+    if not sinyaller or any(s.sonuc.value in ("Güçlü AL", "Temkinli AL") for s in sinyaller):
+        return None
+    adaylar = sorted((s for s in sinyaller if s.ayarli_skor > 0), key=lambda s: -s.ayarli_skor)[:adet]
+    if not adaylar or esik <= 0:
+        return None
+    return pd.DataFrame([{"Hisse": s.kod, "Ayarlı skor": round(s.ayarli_skor, 2),
+                          "Eşiğe yakınlık": min(1.0, s.ayarli_skor / esik),
+                          "En büyük katkı": ", ".join(f"{a} ({v:+.2f})" for a, v in s.katkilar[:2]) or "-"}
+                         for s in adaylar])

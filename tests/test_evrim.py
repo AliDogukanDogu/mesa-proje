@@ -327,3 +327,18 @@ def test_yaris_max_gunde_kanitsiz_biter(evrim_dizini, monkeypatch):
     assert y["durum"] == "kanit_yok"
     assert yaml.safe_load(ayarlar.sampiyon_yolu().read_text())["id"] == "yeni"
     assert depo.oku("gecmis.json")[-1]["olay"] == "yaris_kanitsiz_bitti"
+
+
+def test_al_e_en_yakin_hisseler():
+    from mesa import servis
+    from mesa.tipler import Sinyal, Sonuc as SinyalSonucu
+
+    def s(kod, skor, sonuc=SinyalSonucu.BEKLE):
+        return Sinyal(kod=kod, tarih=pd.Timestamp("2026-12-16").date(), skor=skor, ayarli_skor=skor,
+                      sonuc=sonuc, katkilar=[("x", skor)])
+
+    liste = [s("A", 0.1), s("B", 0.4), s("C", -0.2), s("D", 0.6)]
+    t = servis.yakin_adaylar(liste, 0.5)
+    assert list(t["Hisse"]) == ["D", "B", "A"] and t["Eşiğe yakınlık"].tolist() == [1.0, 0.8, 0.2]
+    assert servis.yakin_adaylar([s("A", 0.7, SinyalSonucu.GUCLU_AL)], 0.5) is None   # AL varsa gerek yok
+    assert servis.yakin_adaylar([s("A", -0.1)], 0.5) is None

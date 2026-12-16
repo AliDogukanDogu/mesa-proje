@@ -35,6 +35,11 @@ PARAMETRELER: dict[str, tuple] = {
     "sinyal.haber_veto_z": (-2.0, -0.5, float),
     "sinyal.tuzak_z": (-2.0, -0.5, float),
     "sinyal.zarar_kes_atr": (1.0, 4.0, float),
+    # SWOT tur 6: rejim (sistem devre disi) esikleri de arama alanina girdi
+    "sinyal.vix_rejim": (22.0, 45.0, float),
+    "sinyal.xu100_sok": (-0.10, -0.03, float),
+    "sinyal.usdtry_sok": (0.015, 0.06, float),
+    "sinyal.sok_sure_gun": (2, 10, int),
     "backtest.max_tutma_gun": (5, 40, int),
 }
 # Evrimin acip kapatabildigi ek testler (degerlendirme.py > EK_TESTLER)
