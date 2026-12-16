@@ -5,6 +5,13 @@ name: Veri ve sinyal
 on:
   schedule:
     - cron: "0 16 * * 1-5"
+  # Degisken tanimlari ya da hat degistiginde ana dala gelen kod hemen islenir.
+  push:
+    branches: [main]
+    paths:
+      - "config/degiskenler.yaml"
+      - "config/sektorler.yaml"
+      - ".github/workflows/veri.yml"
   workflow_dispatch:
     inputs:
       degerlendir:
@@ -113,8 +120,12 @@ jobs:
       - name: Degerlendirme
         run: |
           gun=$(date -u +%d); hafta_gunu=$(date -u +%u)
-          if [ "${{ inputs.degerlendir }}" = "true" ] || [ "$ILK_CALISMA" = "1" ] || { [ "$hafta_gunu" = "1" ] && [ "$gun" -le 7 ]; }; then
+          # Degisken listesi degistiyse (yeni/silinen degisken) karneler eskidir: yeniden degerlendir
+          imza=$(cat config/degiskenler.yaml config/sektorler.yaml | sha256sum | cut -c1-16)
+          onceki=$(cat data/yayin/degisken_imza.txt 2>/dev/null || echo yok)
+          if [ "${{ inputs.degerlendir }}" = "true" ] || [ "$ILK_CALISMA" = "1" ] || [ "$imza" != "$onceki" ] || { [ "$hafta_gunu" = "1" ] && [ "$gun" -le 7 ]; }; then
             mesa degerlendir
+            mkdir -p data/yayin && echo "$imza" > data/yayin/degisken_imza.txt
             echo "BACKTEST_GEREK=1" >> "$GITHUB_ENV"
           fi
 
