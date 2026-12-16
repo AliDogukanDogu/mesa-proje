@@ -57,7 +57,10 @@ else:
     metin, duzey = tazelik(durum)
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("Son veri günü", metin.split(" ")[0], help=metin)
-    c2.metric("Aktif değişken", durum.get("aktif_degisken_sayisi", 0))
+    c2.metric("Aktif değişken", durum.get("aktif_degisken_sayisi", 0),
+              help="Kaynak: " + {"kapi": "7 testin tamamını geçenler",
+                                 "pencere": "son eğitim penceresinde seçilenler (backtest'le aynı yöntem)"
+                                 }.get(durum.get("agirlik_kaynagi"), "yok"))
     c3.metric("Rejim bayrağı", "AÇIK" if durum.get("rejim_nedeni") else "kapalı",
               help=durum.get("rejim_nedeni") or "VIX, XU100 ve USD/TRY şok koşulları sağlanmıyor")
     c4.metric("Ağırlık kesimi", durum.get("agirlik_kesimi") or "-",
@@ -97,6 +100,11 @@ if canli_meta and not canli_tablo.empty:
                  hide_index=True, width="stretch")
     if canli_meta.get("eksik_hisse"):
         st.caption("Gün içi fiyatı gelmeyen (dünkü kapanışla): " + ", ".join(canli_meta["eksik_hisse"]))
+
+if durum.get("agirlik_kaynagi") == "pencere":
+    st.info("Hiçbir değişken 7 testin tamamını geçemedi. Sinyaller bu yüzden backtest'in her "
+            "pencerede kullandığı yöntemle, hold-out öncesi son 3 yıllık eğitim penceresinde "
+            "seçilen değişkenlerle üretiliyor. Geçmiş performans tablosu bu yöntemin sonucudur.")
 
 if not servis.ORNEK_MOD and durum.get("aktif_degisken_sayisi", 0) == 0:
     st.subheader("Neden her hisse BEKLE?")

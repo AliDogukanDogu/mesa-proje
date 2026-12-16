@@ -122,7 +122,7 @@ jobs:
         run: |
           gun=$(date -u +%d); hafta_gunu=$(date -u +%u)
           # Degisken listesi degistiyse (yeni/silinen degisken) karneler eskidir: yeniden degerlendir
-          imza=$( (cat config/degiskenler.yaml config/sektorler.yaml; cat data/evrim/sampiyon.yaml 2>/dev/null) | sha256sum | cut -c1-16)
+          imza=$( (cat config/degiskenler.yaml config/sektorler.yaml mesa/degerlendirme.py mesa/backtest.py mesa/servis.py; cat data/evrim/sampiyon.yaml 2>/dev/null) | sha256sum | cut -c1-16)
           onceki=$(cat data/yayin/degisken_imza.txt 2>/dev/null || echo yok)
           if [ "${{ inputs.degerlendir }}" = "true" ] || [ "$ILK_CALISMA" = "1" ] || [ "$imza" != "$onceki" ] || { [ "$hafta_gunu" = "1" ] && [ "$gun" -le 7 ]; }; then
             mesa degerlendir

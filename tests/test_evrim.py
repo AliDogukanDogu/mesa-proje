@@ -282,3 +282,26 @@ def test_saglamlik_kapisi_tutarsiz_ve_maliyete_hassasi_reddeder():
     assert not olcut.karli_mi({**iyi, "yuksek_maliyet_kf": 0.98})[0]
     eski = {k: v for k, v in iyi.items() if not k.startswith(("yari", "yuksek"))}
     assert olcut.karli_mi(eski)[0]                                    # geriye uyum
+
+
+def test_canli_agirlik_kapi_yoksa_son_pencereye_duser(monkeypatch):
+    from mesa import backtest
+    from mesa.tipler import Karar, Karne
+
+    class B:
+        z = pd.DataFrame({"x": [1.0, 2.0]}, index=pd.MultiIndex.from_tuples(
+            [(pd.Timestamp("2020-01-02"), "A"), (pd.Timestamp("2026-01-02"), "A")],
+            names=["tarih", "kod"]))
+
+    cagri = {}
+
+    def sahte(b, egitim, anahtar):
+        cagri["egitim"] = egitim
+        return {"x": 1.0}, {"x": -1}
+
+    monkeypatch.setattr(backtest, "pencere_agirliklari", sahte)
+    w, i, k = backtest.canli_agirliklar(B(), [], "2025-11-01")
+    assert (w, i, k) == ({"x": 1.0}, {"x": -1}, "pencere")
+    assert cagri["egitim"] == ("2022-10-31", "2025-10-31")              # hold-out'a dokunmaz
+    kapi = [Karne("y", ic=-0.1, karar=Karar.AKTIF, agirlik=0.5)]
+    assert backtest.canli_agirliklar(B(), kapi, "2025-11-01") == ({"y": 0.5}, {"y": -1}, "kapi")

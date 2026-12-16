@@ -209,6 +209,7 @@ def sec_ve_uygula() -> dict:
                         "durum": onceki.get("durum") or ("sampiyon" if g["id"] == sam["id"] else "golge"),
                         "eklenme": onceki.get("eklenme") or simdi,
                         **({"agirliklar": s["agirliklar"], "isaretler": s["isaretler"],
+                            "agirlik_kaynagi": s["metrikler"].get("agirlik_kaynagi", "kapi"),
                             "metrikler": s["metrikler"], "karne_ozet": s["karne_ozet"]} if s else {})}
     if sam["id"] not in pop or pop[sam["id"]].get("durum") not in ("sampiyon",):
         pop[sam["id"]]["durum"] = "sampiyon"

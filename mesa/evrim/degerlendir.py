@@ -69,11 +69,14 @@ def genom_degerlendir(genom: dict, rastgele_n: int = 200) -> dict:
             "hisse_sayisi": len(b.fiyatlar),
             "degisken_sayisi": len(karneler),
         }
+        w, isaret, kaynak = backtest.canli_agirliklar(b, karneler, kesim)
+        metrikler["agirlik_kaynagi"] = kaynak
+        metrikler["aktif_degisken"] = len(w)
         return {
             "id": genom["id"],
             "metrikler": metrikler,
-            "agirliklar": {k.degisken_id: k.agirlik for k in karneler if k.agirlik > 0},
-            "isaretler": {k.degisken_id: (1 if k.ic > 0 else -1) for k in karneler if k.agirlik > 0},
+            "agirliklar": w,
+            "isaretler": isaret,
             "karne_ozet": [{"id": k.degisken_id, "karar": k.karar.value, "ic": round(k.ic, 4),
                             "q": round(k.q_degeri, 4)} for k in karneler],
         }

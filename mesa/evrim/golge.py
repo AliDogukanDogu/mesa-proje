@@ -18,7 +18,7 @@ from datetime import date
 import numpy as np
 import pandas as pd
 
-from mesa.ayarlar import (bugun, hisse_kodlari, sampiyon_yolu, tum_piyasa_serileri,
+from mesa.ayarlar import (ayarlar, bugun, hisse_kodlari, sampiyon_yolu, tum_piyasa_serileri,
                           ust_katman_ile)
 from mesa.evrim import depo
 
@@ -67,8 +67,18 @@ def golge_sinyalleri(gun: date | None = None, fiyat_onbellek: dict | None = None
 
     haber_t, temel_t = haber.gunluk_tablolar(), temel.tablolar()
     satirlar = []
+    degisti = False
     for gid in izlenenler(pop):
         kayit = pop[gid]
+        if not kayit.get("agirliklar") and "agirlik_kaynagi" not in kayit:
+            # Eski yontemle (yalniz 7-test kapisi) bos kalmis agirliklar: backtest'le ayni
+            # pencere secimiyle bir kez tamamlanir (hold-out oncesi veriyle).
+            with ust_katman_ile(kayit["genom"]):
+                kesim = date.fromisoformat(ayarlar()["veri"]["holdout_baslangic"])
+                w, i, kaynak = backtest.canli_agirliklar(
+                    degerlendirme.baglam_olustur(kesim=kesim), [], kesim)
+            kayit.update(agirliklar=w, isaretler=i, agirlik_kaynagi=kaynak)
+            degisti = True
         with ust_katman_ile(kayit["genom"]):
             fiyatlar = {k: fiyat(k) for k in hisse_kodlari()}
             piyasa = {k: fiyat(k) for k in tum_piyasa_serileri()}
@@ -81,6 +91,8 @@ def golge_sinyalleri(gun: date | None = None, fiyat_onbellek: dict | None = None
                                         kayit.get("isaretler") or {}, son, son)
         if not t.empty:
             satirlar.append(t.assign(genom=gid)[["tarih", "genom", "kod", "sonuc", "ayarli_skor"]])
+    if degisti:
+        depo.populasyon_yaz(pop)
     yeni = pd.concat(satirlar, ignore_index=True) if satirlar else pd.DataFrame()
     if not yeni.empty:
         kayit = pd.concat([_kayit_oku(), yeni], ignore_index=True)

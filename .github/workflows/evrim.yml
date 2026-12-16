@@ -101,7 +101,7 @@ jobs:
             MESA_PERMUTASYON=5000 mesa degerlendir
             mesa backtest
             mesa gunluk
-            imza=$( (cat config/degiskenler.yaml config/sektorler.yaml; cat data/evrim/sampiyon.yaml 2>/dev/null) | sha256sum | cut -c1-16)
+            imza=$( (cat config/degiskenler.yaml config/sektorler.yaml mesa/degerlendirme.py mesa/backtest.py mesa/servis.py; cat data/evrim/sampiyon.yaml 2>/dev/null) | sha256sum | cut -c1-16)
             echo "$imza" > data/yayin/degisken_imza.txt
           fi
           mesa evrim-gunluk

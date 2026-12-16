@@ -333,6 +333,27 @@ def pencere_agirliklari(baglam, egitim: tuple[str, str], anahtar) -> tuple[dict[
     return agirlik.agirliklari_hesapla(karneler), isaretler
 
 
+def canli_agirliklar(baglam, karneler: list[Karne], kesim=None) -> tuple[dict, dict, str]:
+    """Canli sinyalin agirliklari (SWOT tur 3: backtest-canli tutarliligi).
+
+    Resmi 7-test kapisindan gecen degisken varsa onlar kullanilir ('kapi'). Yoksa backtest'in
+    her pencerede yaptigi secimin AYNISI, hold-out oncesi son egitim penceresinde yapilir
+    ('pencere'). Boylece canli sinyal, gecmiste dogrulanan yontemle uretilir; hold-out'a
+    yine dokunulmaz.
+    """
+    w = {k.degisken_id: k.agirlik for k in karneler if k.agirlik > 0}
+    if w:
+        return w, {k.degisken_id: (1 if k.ic > 0 else -1) for k in karneler if k.agirlik > 0}, "kapi"
+    tarihler = baglam.z.index.get_level_values("tarih")
+    if not len(tarihler):
+        return {}, {}, "yok"
+    son = pd.Timestamp(kesim) - pd.Timedelta(days=1) if kesim else tarihler.max()
+    son = min(son, tarihler.max())
+    bas = son - pd.DateOffset(years=int(ayarlar()["backtest"]["egitim_yil"]))
+    w, isaret = pencere_agirliklari(baglam, (bas.date().isoformat(), son.date().isoformat()), "canli")
+    return w, isaret, ("pencere" if w else "yok")
+
+
 def walk_forward(baglam) -> dict:
     """Tum pencerelerde sinyal + simulasyon. Donus: sinyaller, islemler, egri, metrik, pencere sayisi."""
     tarihler = baglam.z.index.get_level_values("tarih")

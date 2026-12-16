@@ -98,9 +98,13 @@ def degerlendirmeyi_calistir() -> None:
     karne_listesi = degerlendirme.karneleri_uret(b, onceki)
     yayin.yaz_json("karneler.json", [_karne_sozluk(k) for k in karne_listesi])
     golge, golge_isaret = degerlendirme.golge_agirliklari(karne_listesi)
+    from mesa import backtest
+
+    w, isaret, kaynak = backtest.canli_agirliklar(b, karne_listesi, kesim)
     yayin.yaz_json("agirliklar.json", {
-        "agirliklar": {k.degisken_id: k.agirlik for k in karne_listesi if k.agirlik > 0},
-        "isaretler": {k.degisken_id: (1 if k.ic > 0 else -1) for k in karne_listesi if k.agirlik > 0},
+        "agirliklar": w,
+        "isaretler": isaret,
+        "agirlik_kaynagi": kaynak,
         "golge": golge,
         "golge_isaretler": golge_isaret,
         "kesim": kesim.isoformat() if kesim else None,
@@ -320,6 +324,7 @@ def _yayini_tamamla(b, son_gun: pd.Timestamp) -> None:
         "rejim_nedeni": sinyal.rejim_nedeni(b.piyasa, son_gun.date()),
         "askidaki_seriler": kalite.loc[kalite["askida"], "seri"].tolist() if not kalite.empty else [],
         "aktif_degisken_sayisi": len(ag.get("agirliklar") or {}),
+        "agirlik_kaynagi": ag.get("agirlik_kaynagi"),
         "agirlik_kesimi": ag.get("kesim"),
         "agirlik_tarihi": ag.get("tarih"),
         "holdout_karari": holdout.get("karar") if holdout else None,
