@@ -9,6 +9,7 @@ import os
 os.environ.setdefault("MESA_UZAK", "0")
 os.environ.setdefault("MESA_PERMUTASYON", "100")
 os.environ.setdefault("MESA_RASTGELE", "5")
+os.environ.setdefault("MESA_SAMPIYON", "0")   # testler temel ayarlarla calisir
 
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402

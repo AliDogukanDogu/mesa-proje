@@ -204,5 +204,72 @@ def haber_analiz(baslik: str, kod: str = "THYAO") -> None:
         typer.echo(f"  atlandi: {ad} ({neden})")
 
 
+# ---------------------------------------------------------------- evrim (kendini gelistirme)
+
+@app.command("evrim-hazirla")
+def evrim_hazirla(indir: bool = True) -> None:
+    """Haftalik adaylari uretir (mutasyon, yapay zeka formulu, evren, caprazlama, temizlik)."""
+    from mesa.evrim import dongu
+
+    adaylar = dongu.adaylari_uret(indir=indir)
+    for a in adaylar:
+        typer.echo(f"  {a['id']} [{a['kaynak']}] {a.get('aciklama', '')[:110]}")
+    typer.echo(f"✓ {len(adaylar)} aday hazir")
+
+
+@app.command("evrim-matris")
+def evrim_matris() -> None:
+    """GitHub Actions matrisi icin degerlendirilecek id listesi (JSON)."""
+    import json
+
+    from mesa.evrim import dongu
+
+    typer.echo(json.dumps(dongu.matris()))
+
+
+@app.command("evrim-degerlendir")
+def evrim_degerlendir(id: str, rastgele: int = 200) -> None:
+    """Tek bir genomu hold-out oncesi gecmiste degerlendirir."""
+    from mesa.evrim import dongu
+
+    s = dongu.degerlendir_ve_yaz(id, rastgele_n=rastgele)
+    m = s["metrikler"]
+    typer.echo(f"✓ {id}: Sharpe {m['sharpe']} KF {m['kar_faktoru']} isabet {m['isabet']} "
+               f"islem {m['islem_sayisi']} yuzdelik {m['rastgele_yuzdelik']} aktif {m['aktif_degisken']}")
+
+
+@app.command("evrim-sec")
+def evrim_sec() -> None:
+    """Sonuclari karsilastirir; daha iyi ve karli aday varsa hemen sampiyon yapar."""
+    from mesa.evrim import dongu
+
+    ozet = dongu.sec_ve_uygula()
+    typer.echo(f"✓ secilen: {ozet.get('secilen') or 'yok (sampiyon korundu)'}")
+    for t in ozet.get("adaylar", []):
+        typer.echo(f"  {t['id']} {t['karar']:9s} bilesik={t.get('bilesik')} {t.get('neden', '')}")
+
+
+@app.command("evrim-gunluk")
+def evrim_gunluk() -> None:
+    """Golge sinyalleri, ileri tarihli yaris kontrolu (gerekirse geri alma) ve Evrim sayfasi."""
+    from mesa.evrim import dongu, golge
+
+    yeni = golge.golge_sinyalleri()
+    yaris = golge.yaris_kontrol()
+    dongu.yayinla()
+    typer.echo(f"✓ evrim: {len(yeni)} golge sinyal satiri; yaris: "
+               f"{(yaris or {}).get('durum', 'yok')}")
+
+
+@app.command("evrim-kod-onerisi")
+def evrim_kod_onerisi() -> None:
+    """Yapay zekadan Python degisken onerisi alir (yalniz dosya yazar; PR is akisinda acilir)."""
+    import json
+
+    from mesa.evrim import kod_onerisi
+
+    typer.echo(json.dumps(kod_onerisi.oneri_uret() or {"durum": "oneri yok"}, ensure_ascii=False))
+
+
 if __name__ == "__main__":
     app()

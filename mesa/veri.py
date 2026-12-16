@@ -102,10 +102,16 @@ def _kalite_yaz(seri: str, sorunlar: list[dict]) -> None:
 
 
 def hepsini_guncelle(baslangic: date) -> None:
-    """20 hisse + 8 seriyi indirir; veritabaninda olan son gunden sonrasini ekler (artimli)."""
+    """Evrendeki hisseler + piyasa/sektor serilerini indirir; son gunden sonrasini ekler (artimli)."""
     db.tablolari_olustur()
     _hisseleri_yaz()
-    kodlar = hisse_kodlari() + list(tum_piyasa_serileri())
+    kodlari_guncelle(hisse_kodlari() + list(tum_piyasa_serileri()), baslangic)
+
+
+def kodlari_guncelle(kodlar: list[str], baslangic: date) -> dict[str, int]:
+    """Verilen kodlari artimli indirir. Donus: kod -> yazilan gun sayisi."""
+    db.tablolari_olustur()
+    sonuc = {}
     for kod in kodlar:
         son = _son_tarih(kod)
         # Son gunu de yeniden indir: gun ici yazilmis eksik bir mum varsa duzelir.
@@ -122,12 +128,15 @@ def hepsini_guncelle(baslangic: date) -> None:
                 time.sleep(3 * (deneme + 1))
         if ham.empty:
             print(f"  {kod}: yeni veri yok")
+            sonuc[kod] = 0
             continue
         temiz, sorunlar = temizle(ham)
         _fiyat_yaz(kod, temiz)
         _kalite_yaz(kod, sorunlar)
+        sonuc[kod] = len(temiz)
         print(f"  {kod}: {len(temiz)} gun yazildi")
         time.sleep(0.5)
+    return sonuc
 
 
 def temizle(df: pd.DataFrame) -> tuple[pd.DataFrame, list[dict]]:

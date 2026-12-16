@@ -1,0 +1,140 @@
+# Haftalik evrim dongusu (kendini gelistiren MESA). SORUMLU: A.
+# Cumartesi sabahi: sampiyondan 10 aday uretilir, adaylar PARALEL degerlendirilir, karli ve
+# bilesik olcutte daha iyi olan hemen sampiyon olur ve resmi karneler/sinyaller onunla yenilenir.
+# Yeni sampiyonun eskisiyle 1 haftalik ileri tarihli yarisi ve gerekirse geri alma, gunluk
+# veri.yml'deki `mesa evrim-gunluk` adiminda yapilir. Sonuclar Streamlit'te "Evrim" sayfasinda.
+name: Evrim (haftalik)
+on:
+  schedule:
+    - cron: "17 6 * * 6"      # Cumartesi 09:17 Istanbul
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: evrim
+  cancel-in-progress: false
+
+env:
+  MESA_PERMUTASYON: "1000"
+  GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+  GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+  CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+  OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+  ZAI_API_KEY: ${{ secrets.ZAI_API_KEY }}
+  NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+  COHERE_API_KEY: ${{ secrets.COHERE_API_KEY }}
+  HF_TOKEN: ${{ secrets.HF_TOKEN }}
+
+jobs:
+  hazirla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      matris: ${{ steps.m.outputs.matris }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt && pip install -e .
+      - name: Veri dalini al
+        run: |
+          mkdir -p data
+          git fetch --depth=1 origin veri
+          git archive FETCH_HEAD | tar -x -C data
+      - name: Adaylari uret (havuz hisseleri indirilir)
+        run: mesa evrim-hazirla
+      - id: m
+        run: echo "matris=$(mesa evrim-matris)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with: {name: veri, path: data, retention-days: 3}
+
+  degerlendir:
+    needs: hazirla
+    if: needs.hazirla.outputs.matris != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 11
+      matrix:
+        id: ${{ fromJson(needs.hazirla.outputs.matris) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt && pip install -e .
+      - uses: actions/download-artifact@v4
+        with: {name: veri, path: data}
+      - run: mesa evrim-degerlendir "${{ matrix.id }}" --rastgele 200
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sonuc-${{ matrix.id }}
+          path: data/evrim/sonuclar/${{ matrix.id }}.json
+          retention-days: 3
+
+  sec:
+    needs: [hazirla, degerlendir]
+    if: always() && needs.hazirla.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    concurrency:
+      group: veri                 # veri dalina yazan diger islerle ayni anda calismaz
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt && pip install -e .
+      - uses: actions/download-artifact@v4
+        with: {name: veri, path: data}
+      - uses: actions/download-artifact@v4
+        with: {pattern: "sonuc-*", path: data/evrim/sonuclar, merge-multiple: true}
+      - name: Sec ve devreye al
+        run: mesa evrim-sec | tee secim.txt
+      - name: Yeni sampiyonla resmi karneler, backtest ve sinyaller
+        run: |
+          if grep -q "secilen: g-" secim.txt; then
+            MESA_PERMUTASYON=5000 mesa degerlendir
+            mesa backtest
+            mesa gunluk
+            imza=$( (cat config/degiskenler.yaml config/sektorler.yaml; cat data/evrim/sampiyon.yaml 2>/dev/null) | sha256sum | cut -c1-16)
+            echo "$imza" > data/yayin/degisken_imza.txt
+          fi
+          mesa evrim-gunluk
+      - name: veri dalina yaz
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd data
+          git init -q -b veri
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Evrim: $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" veri
+      # Yapay zekanin yazdigi Python onerisi: CALISTIRILMAZ, yalniz PR olarak onaya gelir.
+      # Calismasi icin: Settings > Actions > General > "Allow GitHub Actions to create and
+      # approve pull requests" acik olmali.
+      - name: Kod onerisi (pull request)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          sonuc=$(mesa evrim-kod-onerisi)
+          echo "$sonuc"
+          if echo "$sonuc" | grep -q '"durum": "yazildi"'; then
+            dal="evrim/kod-$(date -u +%Y%m%d)"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git checkout -b "$dal"
+            git add oneriler/kod
+            git commit -qm "Evrim: yapay zeka kod onerisi ($(date -u +%Y-%m-%d))"
+            git push -u origin "$dal"
+            gh pr create --base main --head "$dal" \
+              --title "Evrim: yapay zeka kod önerisi $(date -u +%Y-%m-%d)" \
+              --body "Yapay zekânın önerdiği yeni değişken (oneriler/kod). Otomatik çalıştırılmaz; inceleyip birleştirirseniz config/degiskenler.yaml'a kaydedip deneyebilirsiniz."
+          fi

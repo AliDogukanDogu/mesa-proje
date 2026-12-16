@@ -3,18 +3,35 @@
 Okuma ve dogrulama fonksiyonlari.
 """
 
+import copy
+from functools import lru_cache
+
 import yaml
-from mesa.ayarlar import CONFIG
+from mesa.ayarlar import CONFIG, etkin_genom
 
 ZORUNLU_ALANLAR = ("id", "grup", "kaynak", "hesap", "beklenen_yon", "dalga", "durum")
 GECERLI_YONLER = ("negatif", "pozitif", "belirsiz")
 GECERLI_DURUMLAR = ("aday", "aktif", "izleme", "emekli")
 
 
-def degiskenleri_oku() -> list[dict]:
-    """config/degiskenler.yaml icindeki kayitlar. Hazir."""
+@lru_cache
+def _taban_degiskenler() -> tuple:
     veri = yaml.safe_load((CONFIG / "degiskenler.yaml").read_text(encoding="utf-8"))
-    return veri["degiskenler"]
+    return tuple(veri["degiskenler"])
+
+
+def degiskenleri_oku() -> list[dict]:
+    """config/degiskenler.yaml kayitlari + etkin genomun ek_degiskenler'i (evrimin onerdigi formul
+    degiskenleri), eksi cikarilan_degiskenler. Her cagri bagimsiz kopya doner."""
+    genom = etkin_genom()
+    cikar = set(genom.get("cikarilan_degiskenler") or [])
+    kayitlar = [copy.deepcopy(k) for k in _taban_degiskenler() if k["id"] not in cikar]
+    mevcut = {k["id"] for k in kayitlar}
+    for ek in genom.get("ek_degiskenler") or []:
+        if ek.get("id") and ek["id"] not in mevcut and ek["id"] not in cikar:
+            kayitlar.append(copy.deepcopy(ek))
+            mevcut.add(ek["id"])
+    return kayitlar
 
 
 def dogrula(kayitlar: list[dict]) -> list[dict]:

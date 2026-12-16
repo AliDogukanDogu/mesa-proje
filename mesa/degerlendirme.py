@@ -541,6 +541,14 @@ def karneleri_uret(baglam: Baglam | None = None,
                          "birikiyor" if k.gozlem_gun < min_gun else "yeterli")
     on_karar = {d: (karar_ver(karneler[d], yonler.get(d)) if karneler[d].veri_durumu == "yeterli"
                     else Karar.VERI_BEKLENIYOR) for d in idler}
+    # Evrimin acabildigi ek testler (config: degerlendirme.ek_testler). Yalniz sikilastirir.
+    ek_testler = set(c.get("ek_testler") or [])
+    for d in idler:
+        if on_karar[d] in AKTIF_KARARLAR:
+            if "son_yil_uyumu" in ek_testler and karneler[d].bozulma:
+                on_karar[d] = Karar.IZLEME
+            elif "uzun_gecmis" in ek_testler and karneler[d].gozlem_gun < 756:
+                on_karar[d] = Karar.IZLEME
     mevcut: list[str] = []
     for d in sirali:
         k = karneler[d]

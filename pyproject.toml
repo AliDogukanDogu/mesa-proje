@@ -20,7 +20,7 @@ testpaths = ["tests"]
 [tool.ruff]
 line-length = 100
 # B'nin ilk betikleri (arsiv); paket kodu mesa/ altinda.
-extend-exclude = ["mesa_rolB_Kerem"]
+extend-exclude = ["mesa_rolB_Kerem", "oneriler"]
 
 [tool.ruff.lint]
 # Proje basindaki kural seti; yeni ruff surumlerinin genis varsayilanlari CI'yi kirmasin.

@@ -139,11 +139,19 @@ def _post(adres: str, govde: dict, basliklar: dict, zaman_asimi: float) -> dict:
     raise SaglayiciHatasi("yanit alinamadi")
 
 
-def _openai_uyumlu(ad: str, c: dict, anahtar: str | None, basliklar: list[dict],
+def _mesaj(basliklar) -> tuple[str, str]:
+    """Haber basliklari listesi ya da serbest {'sistem', 'istem'} istegi."""
+    if isinstance(basliklar, dict):
+        return basliklar["sistem"], basliklar["istem"]
+    return SISTEM, _istem(basliklar)
+
+
+def _openai_uyumlu(ad: str, c: dict, anahtar: str | None, basliklar,
                    zaman_asimi: float) -> str:
+    sistem, istem = _mesaj(basliklar)
     govde = {"model": _model(ad, c), "temperature": 0,
-             "messages": [{"role": "system", "content": SISTEM},
-                          {"role": "user", "content": _istem(basliklar)}]}
+             "messages": [{"role": "system", "content": sistem},
+                          {"role": "user", "content": istem}]}
     if c.get("json_modu"):
         govde["response_format"] = {"type": "json_object"}
     adres = c["adres"]
@@ -162,9 +170,10 @@ def _openai_uyumlu(ad: str, c: dict, anahtar: str | None, basliklar: list[dict],
         raise SaglayiciHatasi("beklenmeyen yanit bicimi") from None
 
 
-def _gemini(ad: str, c: dict, anahtar: str, basliklar: list[dict], zaman_asimi: float) -> str:
-    govde = {"systemInstruction": {"parts": [{"text": SISTEM}]},
-             "contents": [{"role": "user", "parts": [{"text": _istem(basliklar)}]}],
+def _gemini(ad: str, c: dict, anahtar: str, basliklar, zaman_asimi: float) -> str:
+    sistem, istem = _mesaj(basliklar)
+    govde = {"systemInstruction": {"parts": [{"text": sistem}]},
+             "contents": [{"role": "user", "parts": [{"text": istem}]}],
              "generationConfig": {"temperature": 0, "responseMimeType": "application/json"}}
     veri = _post(c["adres"].format(model=_model(ad, c)), govde,
                  {"x-goog-api-key": anahtar, "Content-Type": "application/json"}, zaman_asimi)
@@ -328,6 +337,31 @@ class Zincir:
                 sonuc.extend(sozluk_siniflandir(b["baslik"]) for b in paket)
                 self.gunluk.cevap["sozluk"] += 1
         return sonuc
+
+
+def serbest_json(sistem: str, istem: str, sira: list[str] | None = None) -> tuple[dict | None, str]:
+    """Serbest istek: saglayicilari sirayla dener, ilk gecerli JSON nesnesini dondurur.
+    Yerel model ve sozluk bu is icin kullanilamaz. Donus: (veri ya da None, cevaplayan/neden)."""
+    c = ayar()
+    sira = sira or [s for s in c["llm_sirasi"] if c["saglayicilar"].get(s, {}).get("tur") in
+                    ("openai", "gemini")]
+    z = Zincir(sira=sira)
+    nedenler = []
+    for ad in sira:
+        sc = c["saglayicilar"][ad]
+        anahtar = None if sc.get("anahtarsiz") else anahtarlar.al(sc.get("anahtar", ""))
+        if not anahtar and not sc.get("anahtarsiz"):
+            nedenler.append(f"{ad}: anahtar yok")
+            continue
+        try:
+            metin = TURLER[sc["tur"]](ad, sc, anahtar, {"sistem": sistem, "istem": istem},
+                                      z.zaman_asimi)
+            return _json_ayikla(metin), ad
+        except SaglayiciHatasi as e:
+            nedenler.append(f"{ad}: {e}")
+        except Exception as e:   # beklenmeyen hata da zinciri durdurmaz
+            nedenler.append(f"{ad}: {type(e).__name__}")
+    return None, "; ".join(nedenler)
 
 
 def saglayici_test(ad: str) -> tuple[bool, str]:

@@ -1,0 +1,28 @@
+# Evrene otomatik eklenebilecek hisse havuzu (BIST 30 civari buyuk ve likit hisseler).
+# Evrim dongusu her hafta bu havuzdan, en az 3 yillik verisi olan ve son 60 gunun ortalama TL
+# islem hacmine gore en likit olanlari aday olarak dener (evren en fazla 30 hisse).
+# Liste elle guncellenebilir; kategori config/sektorler.yaml'daki adlardan biri olmali.
+en_fazla_hisse: 30
+en_az_gun: 756
+hafta_basina_ekleme: 2
+havuz:
+  - {kod: VAKBN, ad: Vakifbank, sektor: Bankacilik, kategori: finans}
+  - {kod: HALKB, ad: Halkbank, sektor: Bankacilik, kategori: finans}
+  - {kod: TSKBN, ad: TSKB, sektor: Bankacilik, kategori: finans}
+  - {kod: EKGYO, ad: Emlak Konut GYO, sektor: Gayrimenkul, kategori: insaat}
+  - {kod: TAVHL, ad: TAV Havalimanlari, sektor: Ulastirma, kategori: ulastirma}
+  - {kod: MGROS, ad: Migros, sektor: Perakende, kategori: tuketim}
+  - {kod: ULKER, ad: Ulker, sektor: Gida, kategori: tuketim}
+  - {kod: AEFES, ad: Anadolu Efes, sektor: Icecek, kategori: tuketim}
+  - {kod: CCOLA, ad: Coca-Cola Icecek, sektor: Icecek, kategori: tuketim}
+  - {kod: KRDMD, ad: Kardemir (D), sektor: Demir-celik, kategori: metal}
+  - {kod: SASA, ad: Sasa Polyester, sektor: Kimya, kategori: enerji}
+  - {kod: GUBRF, ad: Gubre Fabrikalari, sektor: Kimya, kategori: enerji}
+  - {kod: DOAS, ad: Dogus Otomotiv, sektor: Otomotiv, kategori: imalat}
+  - {kod: TTRAK, ad: Turk Traktor, sektor: Otomotiv, kategori: imalat}
+  - {kod: OTKAR, ad: Otokar, sektor: Savunma, kategori: savunma}
+  - {kod: KOZAL, ad: Koza Altin, sektor: Madencilik, kategori: metal}
+  - {kod: AKSEN, ad: Aksa Enerji, sektor: Enerji, kategori: enerji}
+  - {kod: ENJSA, ad: Enerjisa, sektor: Enerji, kategori: enerji}
+  - {kod: DOHOL, ad: Dogan Holding, sektor: Holding, kategori: holding}
+  - {kod: ALARK, ad: Alarko Holding, sektor: Holding, kategori: holding}

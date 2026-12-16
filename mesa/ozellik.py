@@ -8,8 +8,6 @@ KURAL: t gunundeki deger yalniz t ve onceki gunlerin verisiyle hesaplanir.
 
 from __future__ import annotations
 
-from functools import lru_cache
-
 import numpy as np
 import pandas as pd
 
@@ -117,9 +115,11 @@ def ham_degisken(
         return _temel_degisken(degisken_id, temel, kapanis)
 
     # --- Sektor ve kategori degiskenleri (config/sektorler.yaml) ---
-    sektor_kaydi = _sektor_kayitlari().get(degisken_id)
-    if sektor_kaydi is not None:
-        return _sektor_degiskeni(sektor_kaydi, fiyat, piyasa, makro, temel, kod)
+    ozel = _ozel_kayitlar().get(degisken_id)
+    if ozel is not None and ozel.get("kaynak") == "sektor":
+        return _sektor_degiskeni(ozel, fiyat, piyasa, makro, temel, kod)
+    if ozel is not None and ozel.get("kaynak") == "formul":
+        return _formul_degiskeni(ozel, fiyat, piyasa, kod)
 
     if degisken_id == "hacim_oran":
         ort_hacim = hacim.rolling(20, min_periods=20).mean().replace(0.0, np.nan)
@@ -260,10 +260,27 @@ def yuzdelik_sira(seri: pd.Series, pencere: int = 252) -> pd.Series:
     return seri.rolling(pencere, min_periods=min_gozlem).apply(_son_eleman_yuzdeligi, raw=True)
 
 
-@lru_cache(maxsize=1)
+def _ozel_kayitlar() -> dict[str, dict]:
+    """kaynak: sektor | formul olan degisken kayitlari (id -> kayit); etkin genome gore."""
+    return ayarlar._onbellekli("ozel_kayitlar", lambda: {
+        k["id"]: k for k in kayit.degiskenleri_oku() if k.get("kaynak") in ("sektor", "formul")})
+
+
 def _sektor_kayitlari() -> dict[str, dict]:
-    """kaynak: sektor olan degisken kayitlari (id -> kayit)."""
-    return {k["id"]: k for k in kayit.degiskenleri_oku() if k.get("kaynak") == "sektor"}
+    return {k: v for k, v in _ozel_kayitlar().items() if v.get("kaynak") == "sektor"}
+
+
+def _formul_degiskeni(k: dict, fiyat: pd.DataFrame, piyasa, kod) -> pd.Series:
+    """Guvenli formul dilinde tanimli degisken (evrim dongusunun onerileri). Gecersiz formul NaN."""
+    from mesa import formul
+
+    indeks = fiyat.index
+    seriler = {ad.lower(): _piyasa_kapanis(piyasa, ad, indeks) for ad in (piyasa or {})}
+    seriler["endeks"] = _surucu_serisi("endeks", kod, piyasa, {}, None, indeks)
+    try:
+        return formul.hesapla(str(k.get("formul", "")), fiyat, seriler)
+    except (formul.FormulHatasi, KeyError, TypeError, ValueError):
+        return pd.Series(np.nan, index=indeks, dtype=float)
 
 
 def _surucu_serisi(tanim: str, kod: str | None, piyasa, makro, temel,
