@@ -30,6 +30,26 @@ def yahoo_kodu(kod: str) -> str:
     return tum_piyasa_serileri().get(kod, f"{kod}.IS")
 
 
+GUN_SONU_SAAT = (18, 30)   # BIST kapanisi 18:00 + kapanis seansi/gecikme payi
+
+
+def gun_kapandi() -> bool:
+    """Istanbul saatiyle bugunun seansi bitti mi? Bitmediyse bugunun mumu yarimdir."""
+    from datetime import datetime
+
+    from mesa.ayarlar import ISTANBUL
+
+    simdi = datetime.now(tz=ISTANBUL)
+    return (simdi.hour, simdi.minute) >= GUN_SONU_SAAT
+
+
+def yarim_gunu_at(df: pd.DataFrame) -> pd.DataFrame:
+    """Seans bitmeden calisan hat bugunun yarim mumunu kaydetmesin (gun ici veri canli.yml'de)."""
+    if df.empty or gun_kapandi():
+        return df
+    return df[pd.DatetimeIndex(df.index).date < bugun()]
+
+
 def son_is_gunu() -> date:
     """Bugunden onceki son is gunu (hafta sonu atlanir; resmi tatiller bilinmez)."""
     return pd.bdate_range(end=bugun() - timedelta(days=1), periods=1)[0].date()
@@ -165,6 +185,10 @@ def hepsini_guncelle(baslangic: date) -> None:
 def kodlari_guncelle(kodlar: list[str], baslangic: date) -> dict[str, int]:
     """Verilen kodlari artimli indirir. Donus: kod -> yazilan gun sayisi."""
     db.tablolari_olustur()
+    if not gun_kapandi():
+        # Daha once seans icinde yazilmis yarim "bugun" mumlari silinir (aksam tam haliyle gelir).
+        with db.baglanti().begin() as baglan:
+            baglan.execute(text("DELETE FROM fiyat WHERE tarih >= :t"), {"t": bugun().isoformat()})
     sonuc = {}
     for kod in kodlar:
         son = _son_tarih(kod)
@@ -180,10 +204,11 @@ def kodlari_guncelle(kodlar: list[str], baslangic: date) -> dict[str, int]:
             except Exception as hata:  # ag hatasi, Yahoo kisiti
                 print(f"  {kod}: indirme hatasi ({hata}); tekrar deneniyor")
                 time.sleep(3 * (deneme + 1))
+        ham = yarim_gunu_at(ham)
         yedek = False
         if ham.empty and kod in hisse_kodlari() and bas < son_is_gunu():
             try:
-                ham = yedek_fiyat_indir(kod, bas)
+                ham = yarim_gunu_at(yedek_fiyat_indir(kod, bas))
                 yedek = not ham.empty
                 if yedek:
                     print(f"  {kod}: Yahoo bos; Is Yatirim yedeginden {len(ham)} gun")

@@ -189,8 +189,9 @@ def backtesti_calistir(holdout: bool = False) -> None:
 def gunluk_calistir() -> None:
     """Yeni gunu indirir, sinyalleri uretir, sinyal gunlugune ekler ve yayin dosyalarini yazar.
 
-    Sinyal gunlugu yalniz eklenerek buyur: bir kez yazilmis gunun sinyali bir daha degismez.
-    Gunluk bossa son bir yil, mevcut agirliklarla "geri hesap" olarak doldurulur.
+    Sinyal gunlugu yalniz eklenerek buyur: gecmis gunlerin sinyali bir daha degismez. Tek istisna
+    gunlukteki EN SON gundur: o gun her calismada yeniden hesaplanir, cunku gun icinde (yarim mumla)
+    ya da eski ayarlarla yazilmis olabilir ve uzerine henuz islem acilmamistir. Gunluk bossa son bir yil, mevcut agirliklarla "geri hesap" olarak doldurulur.
     """
     from mesa import backtest, db, degerlendirme, veri
 
@@ -209,7 +210,17 @@ def gunluk_calistir() -> None:
         bas = son_gun - pd.Timedelta(days=365)
     else:
         gunluk["tarih"] = pd.to_datetime(gunluk["tarih"])
-        bas = gunluk["tarih"].max() + pd.Timedelta(days=1)
+        # Fiyati artik olmayan gunler (silinmis yarim mumla uretilmis) gunlukten de cikar.
+        gunluk = gunluk[gunluk["tarih"] <= son_gun]
+        with db.baglanti().begin() as baglan:
+            baglan.execute(text("DELETE FROM sinyal WHERE tarih > :t"),
+                           {"t": pd.Timestamp(son_gun).date().isoformat()})
+        bas = gunluk["tarih"].max() if not gunluk.empty else son_gun - pd.Timedelta(days=365)
+        if bas <= son_gun:
+            gunluk = gunluk[gunluk["tarih"] < bas]
+            with db.baglanti().begin() as baglan:
+                baglan.execute(text("DELETE FROM sinyal WHERE tarih >= :t"),
+                               {"t": bas.date().isoformat()})
     yeni = pd.DataFrame()
     if bas <= son_gun:
         # Aktif degisken yoksa agirliklar bostur: motor tanimi geregi her hisse icin S = 0 ve
