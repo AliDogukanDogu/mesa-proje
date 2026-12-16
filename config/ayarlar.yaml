@@ -76,7 +76,8 @@ temel:
   # Is Yatirim MaliTablo (ucretsiz, anahtarsiz; resmi API degil, nazik kullanilir)
   adres: "https://www.isyatirim.com.tr/_layouts/15/IsYatirim.Website/Common/Data.aspx/MaliTablo"
   baslangic_yili: 2013
-  istek_arasi_sn: 1.5
+  istek_arasi_sn: 0.2        # ayni hisse icin ardisik istekler arasi
+  paralel: 6                 # ayni anda islenen hisse sayisi
   bankalar: [AKBNK, GARAN, ISCTR, YKBNK]      # BDDK formati (UFRS); digerleri XI_29
   # Donem sonundan sonra bu kadar gun gecmeden veri KULLANILMAZ (KAP yasal surelerinin
   # konsolide/bagimsiz denetimli ust sinirina gore muhafazakar; look-ahead onlemi)

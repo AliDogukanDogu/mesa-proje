@@ -17,6 +17,7 @@ Kurallar:
 
 from __future__ import annotations
 
+import threading
 import time
 from datetime import date, timedelta
 
@@ -106,7 +107,7 @@ def malitablo_cek(kod: str, donemler: list[tuple[int, int]], oturum: requests.Se
                      "_": int(time.time() * 1000)}
         for i, (yil, ay) in enumerate(dolu, start=1):
             parametre[f"year{i}"], parametre[f"period{i}"] = yil, ay
-        r = (oturum or requests).get(_c()["adres"], params=parametre, headers=UA, timeout=30)
+        r = (oturum or requests).get(_c()["adres"], params=parametre, headers=UA, timeout=20)
         r.raise_for_status()
         try:
             veri = r.json()
@@ -148,6 +149,9 @@ def _kayitli_donemler(kod: str) -> set[str]:
         return set()
 
 
+_YAZMA_KILIDI = threading.Lock()     # paralel indirmede SQLite'a tek yazar
+
+
 def kaydet(kod: str, veriler: dict[tuple[int, int], dict[str, float]]) -> int:
     satirlar = []
     for (yil, ay), kalemler in veriler.items():
@@ -157,36 +161,46 @@ def kaydet(kod: str, veriler: dict[tuple[int, int], dict[str, float]]) -> int:
                              "yayin": yayin_tarihi(yil, ay).isoformat()})
     if satirlar:
         db.tablolari_olustur()
-        with db.baglanti().begin() as b:
+        with _YAZMA_KILIDI, db.baglanti().begin() as b:
             b.execute(text("INSERT OR REPLACE INTO temel (kod, donem, kalem, deger, yayin_tarihi) "
                            "VALUES (:kod, :donem, :kalem, :deger, :yayin)"), satirlar)
     return len(veriler)
 
 
+def _hisse_guncelle(kod: str, tum: list[tuple[int, int]], son_donem_tekrar: int,
+                    bekle: float) -> tuple[str, int, str | None]:
+    """Tek hissenin eksik donemlerini ceker ve yazar (kendi oturumuyla; paralel calisir)."""
+    var = _kayitli_donemler(kod)
+    eksik = [d for d in tum if (pd.Timestamp(d[0], d[1], 1) + pd.offsets.MonthEnd(0)).date()
+             .isoformat() not in var]
+    eksik = sorted(set(eksik) | set(tum[-son_donem_tekrar:]))
+    oturum = requests.Session()
+    eklenen = 0
+    for bas in range(0, len(eksik), 4):
+        try:
+            eklenen += kaydet(kod, malitablo_cek(kod, eksik[bas:bas + 4], oturum))
+        except requests.RequestException as e:
+            return kod, eklenen, type(e).__name__
+        if bekle:
+            time.sleep(bekle)
+    return kod, eklenen, None
+
+
 def temel_guncelle(kodlar: list[str] | None = None, son_donem_tekrar: int = 2) -> dict:
-    """Eksik donemleri ceker. Son `son_donem_tekrar` donem her seferinde yeniden istenir
-    (gec aciklanan / duzeltilen tablolar icin). Donus: hisse -> eklenen donem sayisi, hatalar."""
+    """Eksik donemleri ceker; hisseler paralel islenir (config: temel.paralel). Son
+    `son_donem_tekrar` donem her seferinde yeniden istenir (gec aciklanan / duzeltilen tablolar).
+    Donus: hisse -> eklenen donem sayisi, hatalar."""
+    from concurrent.futures import ThreadPoolExecutor
+
     db.tablolari_olustur()
     c = _c()
     kodlar = kodlar or hisse_kodlari()
     tum = donemler(int(c.get("baslangic_yili", 2013)))
-    oturum = requests.Session()
-    sonuc, hatalar = {}, {}
-    for kod in kodlar:
-        var = _kayitli_donemler(kod)
-        eksik = [d for d in tum if (pd.Timestamp(d[0], d[1], 1) + pd.offsets.MonthEnd(0)).date()
-                 .isoformat() not in var]
-        eksik = sorted(set(eksik) | set(tum[-son_donem_tekrar:]))
-        eklenen = 0
-        for bas in range(0, len(eksik), 4):
-            try:
-                eklenen += kaydet(kod, malitablo_cek(kod, eksik[bas:bas + 4], oturum))
-            except requests.RequestException as e:
-                hatalar[kod] = type(e).__name__
-                break
-            time.sleep(float(c.get("istek_arasi_sn", 1.5)))
-        sonuc[kod] = eklenen
-    return {"donem": sonuc, "hatalar": hatalar}
+    bekle = float(c.get("istek_arasi_sn", 0.0))
+    with ThreadPoolExecutor(max_workers=max(1, int(c.get("paralel", 6)))) as havuz:
+        sonuclar = list(havuz.map(lambda k: _hisse_guncelle(k, tum, son_donem_tekrar, bekle), kodlar))
+    return {"donem": {k: n for k, n, _ in sonuclar},
+            "hatalar": {k: h for k, _, h in sonuclar if h}}
 
 
 # ---------------------------------------------------------------- turetilmis seriler
