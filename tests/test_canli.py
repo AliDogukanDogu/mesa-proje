@@ -10,7 +10,7 @@ from sqlalchemy import text
 
 from mesa import canli, db, servis, veri, yayin
 from mesa.ayarlar import ISTANBUL
-from tests.conftest import ohlcv
+from conftest import ohlcv
 
 
 def test_gun_ici_ozet_istanbul_gunune_gore():

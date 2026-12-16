@@ -8,7 +8,7 @@ import pytest
 import requests
 
 from mesa import ozellik, teknik, temel
-from tests.conftest import ohlcv
+from conftest import ohlcv
 
 
 # ---------------------------------------------------------------- teknik
