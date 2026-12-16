@@ -10,6 +10,8 @@ OLAY_METNI = {"yeni_sampiyon": "🏆 Yeni şampiyon", "geri_alma": "↩️ Geri 
               "yaris_kazanildi": "✅ Yarış kazanıldı", "degisiklik_yok": "— Değişiklik yok"}
 
 st.title("Evrim: kendini geliştiren MESA")
+st.info("Canlı sinyaller artık aylık faktör modelinden geliyor (Pano ve Backtest sayfaları). "
+        "Evrim döngüsü eski günlük modeli denemeye devam ediyor; sonuçları karşılaştırma içindir.")
 st.caption("Her hafta şampiyon sürümden 10 aday üretilir ve hold-out öncesi geçmişte sınanır. Kârlı "
            "ve bileşik ölçütte daha iyi olan hemen şampiyon olur, eskisiyle 1 hafta yeni günlerde "
            "gölge yarışa girer; kaybederse otomatik geri dönülür. Kaybeden adaylar silinmez.")

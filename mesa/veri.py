@@ -180,6 +180,49 @@ def hepsini_guncelle(baslangic: date) -> None:
     db.tablolari_olustur()
     _hisseleri_yaz()
     kodlari_guncelle(hisse_kodlari() + list(tum_piyasa_serileri()), baslangic)
+    pay_adetlerini_guncelle(hisse_kodlari())
+
+
+def _pay_yolu():
+    return db.veritabani_yolu().parent / "pay_adedi.json"
+
+
+def pay_adetleri() -> dict[str, float]:
+    """kod -> guncel pay adedi (Turkiye'de nominal 1 TL: odenmis sermaye ile ayni sayi)."""
+    import json
+
+    yol = _pay_yolu()
+    try:
+        return {k: float(v) for k, v in json.loads(yol.read_text()).items() if v}
+    except (OSError, ValueError):
+        return {}
+
+
+def pay_adetlerini_guncelle(kodlar: list[str]) -> dict[str, float]:
+    """Yahoo'dan pay adedi (bilancoda odenmis sermaye kalemi okunamayan hisseler, ornegin bankalar,
+    icin yedek). Hata olursa eski degerler korunur."""
+    import json
+
+    import yfinance as yf
+
+    mevcut = pay_adetleri()
+    for kod in kodlar:
+        try:
+            t = yf.Ticker(yahoo_kodu(kod))
+            adet = None
+            try:
+                adet = t.fast_info["shares"]
+            except Exception:
+                adet = (t.info or {}).get("sharesOutstanding")
+            if adet and float(adet) > 0:
+                mevcut[kod] = float(adet)
+        except Exception as hata:
+            print(f"  {kod}: pay adedi alinamadi ({hata})")
+    try:
+        _pay_yolu().write_text(json.dumps(mevcut, indent=1, sort_keys=True))
+    except OSError:
+        pass
+    return mevcut
 
 
 def kodlari_guncelle(kodlar: list[str], baslangic: date) -> dict[str, int]:

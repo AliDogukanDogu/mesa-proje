@@ -112,7 +112,9 @@ def ham_degisken(
 
     # --- Grup 3: Temel analiz (mesa/temel.py) ---
     if degisken_id in ("kar_getirisi", "defter_piyasa", "roe", "kar_buyume", "satis_buyume"):
-        return _temel_degisken(degisken_id, temel, kapanis)
+        from mesa import veri
+
+        return _temel_degisken(degisken_id, temel, kapanis, veri.pay_adetleri().get(kod or ""))
 
     # --- Sektor ve kategori degiskenleri (config/sektorler.yaml) ---
     ozel = _ozel_kayitlar().get(degisken_id)
@@ -356,7 +358,8 @@ def _teknik_degisken(degisken_id: str, fiyat: pd.DataFrame) -> pd.Series:
     return d["adx"] * np.sign(d["arti_di"] - d["eksi_di"])
 
 
-def _temel_degisken(degisken_id: str, temel, kapanis: pd.Series) -> pd.Series:
+def _temel_degisken(degisken_id: str, temel, kapanis: pd.Series,
+                    pay_adedi: float | None = None) -> pd.Series:
     """Temel gostergeler yayin (kullanilabilir) tarihinden itibaren ileri tasinir; oncesi NaN.
     Bir donem 400 gunden eski kaldiysa (yeni tablo gelmediyse) deger dusurulur."""
     bos = pd.Series(np.nan, index=kapanis.index, dtype=float)
@@ -375,8 +378,14 @@ def _temel_degisken(degisken_id: str, temel, kapanis: pd.Series) -> pd.Series:
 
     if degisken_id in ("roe", "kar_buyume", "satis_buyume"):
         return hizala(degisken_id)
-    sermaye = hizala("odenmis_sermaye")
-    piyasa = (kapanis * sermaye).where(sermaye > 0)
+    # Fiyatlar bolunme/bedelsiz duzeltmeli (auto_adjust): duzeltilmis fiyat x SON odenmis sermaye
+    # o gunun gercek piyasa degerine esittir. Gunun sermayesiyle carpmak, sonradan bedelsiz yapan
+    # hissede gecmis piyasa degerini kucuk, F/K'yi ucuz gosterirdi.
+    son_sermaye = t["odenmis_sermaye"].dropna() if "odenmis_sermaye" in t else pd.Series(dtype=float)
+    adet = float(son_sermaye.iloc[-1]) if not son_sermaye.empty else (pay_adedi or 0.0)
+    if adet <= 0:
+        return bos
+    piyasa = kapanis * adet
     pay = hizala("net_kar_ttm" if degisken_id == "kar_getirisi" else "ozkaynak")
     return pay / piyasa
 

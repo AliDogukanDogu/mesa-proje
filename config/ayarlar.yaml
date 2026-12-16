@@ -29,6 +29,7 @@ agirlik:
   yumusatma_yeni: 0.7
 
 sinyal:
+  model: faktor             # faktor (aylik siralama) | kanit (gunluk 55 degisken)
   esik: 0.3                 # 0.5 -> 0.3 (16 Ara 2026): gecmiste Sharpe 0.54 -> 0.88, AL gun orani %1 -> %27
   uyum_min: 0.60
   vix_rejim: 30
@@ -82,3 +83,9 @@ temel:
   # Donem sonundan sonra bu kadar gun gecmeden veri KULLANILMAZ (KAP yasal surelerinin
   # konsolide/bagimsiz denetimli ust sinirina gore muhafazakar; look-ahead onlemi)
   yayin_gecikmesi_gun: {3: 50, 6: 70, 9: 50, 12: 75}
+
+# Faktor modeli (aylik siralama). Canli sinyal kaynagi: sinyal.model = faktor
+faktor:
+  kullanilan: [momentum, deger_defter, deger_kar]   # BIST literaturu: momentum + deger
+  min_faktor: 2
+  sinav_baslangic: "2015-01-01"

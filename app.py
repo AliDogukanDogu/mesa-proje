@@ -50,6 +50,7 @@ def tazelik(durum: dict) -> tuple[str, str]:
 
 st.title("MESA — Günün sinyalleri")
 durum = servis.durum()
+FAKTOR_MODELI = durum.get("sinyal_modeli") == "faktor"
 
 if servis.ORNEK_MOD:
     st.info("Örnek veri gösteriliyor: yayınlanmış veri bulunamadı. Gösterilen kararlar gerçek değildir.")
@@ -57,10 +58,14 @@ else:
     metin, duzey = tazelik(durum)
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("Son veri günü", metin.split(" ")[0], help=metin)
-    c2.metric("Aktif değişken", durum.get("aktif_degisken_sayisi", 0),
-              help="Kaynak: " + {"kapi": "7 testin tamamını geçenler",
-                                 "pencere": "son eğitim penceresinde seçilenler (backtest'le aynı yöntem)"
-                                 }.get(durum.get("agirlik_kaynagi"), "yok"))
+    if FAKTOR_MODELI:
+        c2.metric("Model", "Faktör (aylık)",
+                  help="Hisseler momentum ve değer ölçülerine göre sıralanır: üst %20 AL, alt %20 SAT.")
+    else:
+        c2.metric("Aktif değişken", durum.get("aktif_degisken_sayisi", 0),
+                  help="Kaynak: " + {"kapi": "7 testin tamamını geçenler",
+                                     "pencere": "son eğitim penceresinde seçilenler (backtest'le aynı yöntem)"
+                                     }.get(durum.get("agirlik_kaynagi"), "yok"))
     c3.metric("Rejim bayrağı", "AÇIK" if durum.get("rejim_nedeni") else "kapalı",
               help=durum.get("rejim_nedeni") or "VIX, XU100 ve USD/TRY şok koşulları sağlanmıyor")
     c4.metric("Ağırlık kesimi", durum.get("agirlik_kesimi") or "-",
@@ -72,11 +77,19 @@ else:
         st.warning("Kalite eşiğini geçemeyen seriler askıda: " + ", ".join(durum["askidaki_seriler"]))
 
 sinyaller = servis.gunun_sinyalleri()
+FAKTOR_ADI = {"momentum": "momentum", "deger_defter": "defter/piyasa", "deger_kar": "kâr getirisi",
+              "geri_donus": "1 ay getiri", "karlilik": "ROE", "kar_surprizi": "kâr sürprizi",
+              "dusuk_oynaklik": "oynaklık", "doviz_kazanci": "dolar duyarlılığı"}
 tablo = pd.DataFrame([
     {"Hisse": s.kod, "Sonuç": karar_metni(s.sonuc.value), "Ayarlı skor": round(s.ayarli_skor, 2),
-     "En büyük katkı": ", ".join(f"{a} ({v:+.2f})" for a, v in s.katkilar[:2]) or "-"}
-    for s in sinyaller
+     "En büyük katkı": ", ".join(f"{FAKTOR_ADI.get(a, a)} ({v:+.2f})" for a, v in s.katkilar[:2]) or "-"}
+    for s in sorted(sinyaller, key=lambda x: -x.ayarli_skor)
 ])
+if FAKTOR_MODELI and not tablo.empty:
+    st.caption("Faktör modeli: hisseler her gün momentum (son 12 ay, son ay hariç) ve değer "
+               "(defter/piyasa, kâr getirisi) ölçülerine göre birbirleriyle sıralanır. Üst %10 Güçlü AL, "
+               "sonraki %10 Temkinli AL, alt %20 SAT / azalt. Skor -0,5 ile +0,5 arasıdır. "
+               "Geçmiş sınav sonuçları Backtest sayfasında.")
 if not tablo.empty:
     sayac = pd.Series([s.sonuc.value for s in sinyaller]).value_counts()
     kolonlar = st.columns(len(GORUNUM))
@@ -84,7 +97,7 @@ if not tablo.empty:
         kol.metric(f"{ikon} {sonuc}", int(sayac.get(sonuc, 0)))
     st.dataframe(tablo.style.map(karar_rengi, subset=["Sonuç"]).format({"Ayarlı skor": "{:+.2f}"}),
                  hide_index=True, width="stretch")
-    yakin = servis.yakin_adaylar(sinyaller, float(durum.get("sinyal_esik") or 0.5))
+    yakin = None if FAKTOR_MODELI else servis.yakin_adaylar(sinyaller, float(durum.get("sinyal_esik") or 0.5))
     if yakin is not None:
         st.subheader("AL'e en yakın hisseler")
         st.caption("Bugün hiçbir hisse AL eşiğini geçmedi. Sistem emin olmadığında susar; "
@@ -109,12 +122,12 @@ if canli_meta and not canli_tablo.empty:
     if canli_meta.get("eksik_hisse"):
         st.caption("Gün içi fiyatı gelmeyen (dünkü kapanışla): " + ", ".join(canli_meta["eksik_hisse"]))
 
-if durum.get("agirlik_kaynagi") == "pencere":
+if not FAKTOR_MODELI and durum.get("agirlik_kaynagi") == "pencere":
     st.info("Hiçbir değişken 7 testin tamamını geçemedi. Sinyaller bu yüzden backtest'in her "
             "pencerede kullandığı yöntemle, hold-out öncesi son 3 yıllık eğitim penceresinde "
             "seçilen değişkenlerle üretiliyor. Geçmiş performans tablosu bu yöntemin sonucudur.")
 
-if not servis.ORNEK_MOD and durum.get("aktif_degisken_sayisi", 0) == 0:
+if not FAKTOR_MODELI and not servis.ORNEK_MOD and durum.get("aktif_degisken_sayisi", 0) == 0:
     st.subheader("Neden her hisse BEKLE?")
     st.markdown(
         "Değerlendirme motoru hiçbir değişkeni 7 testin tamamından geçiremedi. MESA kanıtlanmamış "

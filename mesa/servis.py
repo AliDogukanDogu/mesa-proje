@@ -225,8 +225,13 @@ def gunluk_calistir() -> None:
     if bas <= son_gun:
         # Aktif degisken yoksa agirliklar bostur: motor tanimi geregi her hisse icin S = 0 ve
         # BEKLE uretir (ya da rejim bayragi aciksa "Sistem devre disi").
-        yeni = backtest.sinyal_tablosu(b, ag.get("agirliklar", {}), ag.get("isaretler", {}), bas,
-                                       son_gun, karne_listesi)
+        if ayarlar()["sinyal"].get("model", "kanit") == "faktor":
+            from mesa import faktor
+
+            yeni = faktor.sinyal_tablosu(bas, son_gun)
+        else:
+            yeni = backtest.sinyal_tablosu(b, ag.get("agirliklar", {}), ag.get("isaretler", {}),
+                                           bas, son_gun, karne_listesi)
         bos_gunluk = gunluk is None or gunluk.empty
         yeni["kaynak"] = np.where((yeni["tarih"] < son_gun) & bos_gunluk, "geri hesap", "canlı")
     parcalar = [d for d in (gunluk, yeni) if d is not None and not d.empty]
@@ -246,6 +251,12 @@ def gunluk_calistir() -> None:
                 "INSERT OR IGNORE INTO sinyal (kod, tarih, S, S_ayarli, sonuc, katki_1, katki_2, "
                 "katki_3) VALUES (:kod, :tarih, :S, :Sa, :sonuc, :k1, :k2, :k3)"), satirlar)
 
+    try:
+        from mesa import faktor
+
+        faktor.calistir()
+    except Exception as hata:  # rapor yazilamazsa gunluk sinyal yine yayinlanir
+        print(f"  ! faktor raporu yazilamadi: {hata}")
     _golge_yaz(b, ag, son_gun)
     _yayini_tamamla(b, son_gun)
     _analiz_yaz(b.fiyatlar)
@@ -337,6 +348,7 @@ def _yayini_tamamla(b, son_gun: pd.Timestamp) -> None:
         "aktif_degisken_sayisi": len(ag.get("agirliklar") or {}),
         "agirlik_kaynagi": ag.get("agirlik_kaynagi"),
         "sinyal_esik": ayarlar()["sinyal"]["esik"],
+        "sinyal_modeli": ayarlar()["sinyal"].get("model", "kanit"),
         "agirlik_kesimi": ag.get("kesim"),
         "agirlik_tarihi": ag.get("tarih"),
         "holdout_karari": holdout.get("karar") if holdout else None,

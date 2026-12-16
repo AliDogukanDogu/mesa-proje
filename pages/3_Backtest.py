@@ -197,9 +197,78 @@ def rastgele_kiyas_dagilimi_grafigi(
     return fig, round(yuzdelik, 1)
 
 
+def faktor_bolumu() -> bool:
+    """Faktor modeli (canli sinyalin kaynagi) aylik sinav sonuclari. Veri yoksa False."""
+    from mesa import yayin
+
+    rapor = yayin.oku_json("faktor.json", None)
+    aylik = yayin.oku_tablo("faktor_aylik.parquet")
+    if not rapor or aylik is None or aylik.empty:
+        return False
+    o = rapor["ozet"]
+    st.subheader("Faktör modeli: aylık sınav (canlı sinyalin kaynağı)")
+    st.caption(
+        f"{rapor['sinav_donemi'][0][:7]} – {rapor['sinav_donemi'][1][:7]}, {o['ay_sayisi']} ay. Her ayın ilk "
+        "işlem günü, bir önceki günün sıralamasıyla en üstteki %20 hisse eşit ağırlıkla alınır ve bir ay "
+        f"tutulur; işlem maliyeti binde {rapor['maliyet'] * 1000:.0f}. Hold-out dönemine dokunulmadı. "
+        "Faktörlerin yönü testten önce sabitlendi; veriden ağırlık öğrenilmedi.")
+    c = st.columns(4)
+    c[0].metric("AL sepeti (yıllık)", f"%{o['yillik']['al'] * 100:.1f}",
+                f"{o['xu100e_gore_yillik_fazla'] * 100:+.1f} puan XU100'e göre")
+    c[1].metric("20 hisse eşit ağırlık", f"%{o['yillik']['evren'] * 100:.1f}",
+                f"{o['evrene_gore_yillik_fazla'] * 100:+.1f} puan fark", delta_color="off")
+    c[2].metric("XU100 (yıllık)", f"%{o['yillik']['xu100'] * 100:.1f}")
+    c[3].metric("Dolar bazında AL sepeti", f"%{o['yillik_usd']['al'] * 100:.1f}",
+                f"XU100: %{o['yillik_usd']['xu100'] * 100:.1f}", delta_color="off")
+    e = aylik.set_index("ay")[["al", "evren", "xu100", "usd", "sat"]].fillna(0)
+    birikim = (1 + e).cumprod()
+    fig = go.Figure()
+    adlar = {"al": "AL sepeti (üst %20)", "evren": "20 hisse eşit ağırlık", "xu100": "XU100",
+             "usd": "Dolar/TL", "sat": "SAT sepeti (alt %20)"}
+    for k, ad in adlar.items():
+        fig.add_trace(go.Scatter(x=birikim.index, y=birikim[k], name=ad, mode="lines"))
+    fig.update_layout(title="1 TL kaç TL oldu? (logaritmik eksen)", yaxis_type="log",
+                      margin={"l": 20, "r": 20, "t": 45, "b": 20}, legend={"orientation": "h"})
+    st.plotly_chart(fig, use_container_width=True)
+    st.markdown(
+        f"**Dürüst okuma:** AL sepeti endeksi yılda {o['xu100e_gore_yillik_fazla'] * 100:+.1f} puan geçti, "
+        f"ama aynı 20 hisseyi eşit alıp tutmaya göre fark {o['evrene_gore_yillik_fazla'] * 100:+.1f} puan ve "
+        f"istatistiksel olarak anlamlı değil (t = {o['fazla_getiri_t']}). AL sepeti ayların "
+        f"%{o['evreni_gecen_ay_orani'] * 100:.0f}'inde eşit ağırlığı geçti. Endeksi geçmenin bir kısmı, "
+        "bugün büyük olan 20 şirketi seçmiş olmamızdan gelir (hayatta kalan yanlılığı).")
+    k = rapor.get("karsilastirma", {})
+    satir = []
+    for ad, anahtar in (("Kullanılan model (momentum + değer)", "kullanilan"),
+                        ("8 faktörün hepsi", "tum_8_faktor"), ("İlk yarı", "ilk_yari"),
+                        ("İkinci yarı", "ikinci_yari")):
+        z = k.get(anahtar) or {}
+        if z:
+            satir.append({"Sürüm": ad, "Dönem": f"{z['bas']} – {z['bit']}",
+                          "AL yıllık": z["yillik"]["al"], "Eşit ağırlık yıllık": z["yillik"]["evren"],
+                          "XU100 yıllık": z["yillik"]["xu100"], "Fark t": z["fazla_getiri_t"],
+                          "AL − SAT aylık": z["al_sat_farki_aylik"], "En büyük düşüş": z["en_buyuk_dusus"]["al"]})
+    if satir:
+        st.dataframe(pd.DataFrame(satir).style.format({
+            "AL yıllık": "{:.1%}", "Eşit ağırlık yıllık": "{:.1%}", "XU100 yıllık": "{:.1%}",
+            "AL − SAT aylık": "{:+.2%}", "En büyük düşüş": "{:.0%}"}), hide_index=True, use_container_width=True)
+    st.markdown("**Hipotezler tek tek** (ay başı sıralama ile sonraki ay getirisi arasındaki ilişki; "
+                "t ≥ 2 destekleniyor sayılır)")
+    st.dataframe(pd.DataFrame(rapor["faktorler"])[["aciklama", "ay", "ort_ic", "t", "isabet", "karar"]]
+                 .rename(columns={"aciklama": "Hipotez", "ay": "Ay", "ort_ic": "Ortalama ilişki",
+                                  "t": "t", "isabet": "İsabet", "karar": "Sonuç"}),
+                 hide_index=True, use_container_width=True)
+    return True
+
+
 def backtest_raporu_sayfasi() -> None:
     """Backtest raporu arayuzunu cizer."""
     st.title("Backtest raporu")
+    if faktor_bolumu():
+        st.divider()
+        st.subheader("Eski günlük model (karşılaştırma için)")
+        st.caption("55 değişkenli günlük model. Para çoğu gün nakitte (faizsiz) beklediği için 2017–2025'te "
+                   "yalnızca 2,2 kat; aynı dönemde XU100 14 kat, dolar 12 kat. Bu yüzden canlı sinyal "
+                   "faktör modeline geçirildi.")
     egri, m = servis.backtest_ozeti()
 
     c = st.columns(5)
