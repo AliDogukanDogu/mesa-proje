@@ -138,6 +138,11 @@ jobs:
         if: inputs.holdout
         run: mesa backtest --holdout
 
+      # B plani fiyat kaynagi canli mi? (Yahoo kesilirse veri.py bunu kullanir)
+      - name: Yedek fiyat kaynagi kontrolu
+        continue-on-error: true
+        run: mesa yedek-kaynak-test
+
       - name: Gunluk sinyaller ve yayin
         run: mesa gunluk
 

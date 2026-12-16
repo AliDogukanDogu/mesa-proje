@@ -273,3 +273,19 @@ def evrim_kod_onerisi() -> None:
 
 if __name__ == "__main__":
     app()
+
+
+@app.command("yedek-kaynak-test")
+def yedek_kaynak_test(kod: str = "THYAO", gun: int = 14) -> None:
+    """B plani fiyat kaynagini (Is Yatirim) dener; Yahoo'ya dokunmaz."""
+    from datetime import timedelta
+
+    from mesa import veri
+    from mesa.ayarlar import bugun
+
+    df = veri.yedek_fiyat_indir(kod, bugun() - timedelta(days=gun))
+    print(f"yedek kaynak {kod}: {len(df)} gun")
+    if not df.empty:
+        print(df.tail(3).to_string())
+    if df.empty:
+        raise typer.Exit(1)

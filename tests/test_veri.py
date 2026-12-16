@@ -55,3 +55,33 @@ def test_makro_dosyasi_yoksa_bos_seri():
 def test_yahoo_kodlari():
     assert veri.yahoo_kodu("AKBNK") == "AKBNK.IS"
     assert veri.yahoo_kodu("VIX") == "^VIX"
+
+
+def test_yedek_kaynak_parse_ve_yahoo_bosken_devreye_girer(gecici_veri, monkeypatch):
+    from datetime import date
+
+    import pandas as pd
+    from sqlalchemy import text
+
+    from mesa import db, veri
+
+    kayit = [{"HGDG_HS_KODU": "THYAO", "HGDG_TARIH": "02-12-2026", "HGDG_KAPANIS": 300.5,
+              "HGDG_AOF": 299.0, "HGDG_MIN": 295.0, "HGDG_MAX": 303.0, "HGDG_HACIM": 1.2e9},
+             {"HGDG_HS_KODU": "THYAO", "HGDG_TARIH": "01-12-2026", "HGDG_KAPANIS": 298.0,
+              "HGDG_AOF": None, "HGDG_MIN": None, "HGDG_MAX": None, "HGDG_HACIM": None},
+             {"HGDG_TARIH": "bozuk", "HGDG_KAPANIS": 1}]
+    df = veri.yedek_parse(kayit)
+    assert list(df.index.strftime("%Y-%m-%d")) == ["2026-12-01", "2026-12-02"]
+    assert df.loc["2026-12-02", "acilis"] == 299.0 and df.loc["2026-12-01", "yuksek"] == 298.0
+    assert veri.yedek_parse([]).empty
+
+    monkeypatch.setattr(veri, "fiyat_indir", lambda *a, **k: veri._bos_fiyat())
+    monkeypatch.setattr(veri, "yedek_fiyat_indir", lambda kod, bas: df)
+    monkeypatch.setattr(veri, "bugun", lambda: date(2026, 12, 3))
+    monkeypatch.setattr(veri.time, "sleep", lambda s: None)
+    sonuc = veri.kodlari_guncelle(["THYAO"], date(2026, 11, 1))
+    assert sonuc["THYAO"] == 2
+    with db.baglanti().connect() as b:
+        n = b.execute(text("SELECT COUNT(*) FROM kalite WHERE seri='THYAO' AND sorun_turu='yedek_kaynak'")).scalar()
+    assert n == 2
+    assert isinstance(pd.Timestamp(veri.son_is_gunu()), pd.Timestamp)

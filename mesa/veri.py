@@ -30,6 +30,11 @@ def yahoo_kodu(kod: str) -> str:
     return tum_piyasa_serileri().get(kod, f"{kod}.IS")
 
 
+def son_is_gunu() -> date:
+    """Bugunden onceki son is gunu (hafta sonu atlanir; resmi tatiller bilinmez)."""
+    return pd.bdate_range(end=bugun() - timedelta(days=1), periods=1)[0].date()
+
+
 def _bos_fiyat() -> pd.DataFrame:
     bos = pd.DataFrame(columns=SUTUNLAR, dtype=float)
     bos.index = pd.DatetimeIndex([], name="tarih")
@@ -58,6 +63,55 @@ def fiyat_indir(yahoo_kodu: str, baslangic: date, bitis: date | None = None) -> 
         idx = idx.tz_localize(None)
     df.index = pd.DatetimeIndex(idx.normalize(), name="tarih")
     return df.dropna(how="all")
+
+
+YEDEK_ADRES = ("https://www.isyatirim.com.tr/_layouts/15/Isyatirim.Website/Common/Data.aspx/"
+               "HisseTekil")
+# Is Yatirim alan adlari -> MESA sutunlari (ilk bulunan kullanilir). Acilis yayinlanmadigi icin
+# agirlikli ortalama fiyat (AOF) acilis yerine gecer; bu gunler kalite tablosunda isaretlenir.
+_YEDEK_ALANLAR = {
+    "kapanis": ("HGDG_KAPANIS", "KAPANIS"),
+    "acilis": ("HGDG_ACILIS", "HGDG_AOF", "AOF"),
+    "yuksek": ("HGDG_MAX", "MAX"),
+    "dusuk": ("HGDG_MIN", "MIN"),
+    "hacim": ("HGDG_HACIM", "HACIM"),
+}
+
+
+def yedek_parse(kayitlar: list[dict]) -> pd.DataFrame:
+    """Is Yatirim HisseTekil kayitlarini MESA fiyat tablosuna cevirir."""
+    satirlar = []
+    for k in kayitlar or []:
+        t = pd.to_datetime(k.get("HGDG_TARIH") or k.get("TARIH"), dayfirst=True, errors="coerce")
+        if pd.isna(t):
+            continue
+        satir = {"tarih": t.normalize()}
+        for sutun, adlar in _YEDEK_ALANLAR.items():
+            deger = next((k[a] for a in adlar if k.get(a) not in (None, "")), None)
+            satir[sutun] = pd.to_numeric(deger, errors="coerce")
+        satirlar.append(satir)
+    if not satirlar:
+        return _bos_fiyat()
+    df = pd.DataFrame(satirlar).drop_duplicates("tarih").set_index("tarih").sort_index()
+    df.index = pd.DatetimeIndex(df.index, name="tarih")
+    df = df[SUTUNLAR].astype(float)
+    for c in ("yuksek", "dusuk", "acilis"):
+        df[c] = df[c].fillna(df["kapanis"])
+    df["hacim"] = df["hacim"].fillna(0.0)
+    return df[df["kapanis"] > 0]
+
+
+def yedek_fiyat_indir(kod: str, baslangic: date, bitis: date | None = None) -> pd.DataFrame:
+    """B plani (SWOT tur 2): Yahoo bos donerse BIST hissesi icin Is Yatirim'dan gunluk fiyat."""
+    import requests
+
+    bitis = bitis or bugun()
+    r = requests.get(YEDEK_ADRES, params={"hisse": kod, "startdate": baslangic.strftime("%d-%m-%Y"),
+                                          "enddate": bitis.strftime("%d-%m-%Y")},
+                     headers={"User-Agent": "Mozilla/5.0"}, timeout=20)
+    r.raise_for_status()
+    govde = r.json()
+    return yedek_parse(govde.get("value") if isinstance(govde, dict) else govde)
 
 
 def _hisseleri_yaz() -> None:
@@ -126,11 +180,22 @@ def kodlari_guncelle(kodlar: list[str], baslangic: date) -> dict[str, int]:
             except Exception as hata:  # ag hatasi, Yahoo kisiti
                 print(f"  {kod}: indirme hatasi ({hata}); tekrar deneniyor")
                 time.sleep(3 * (deneme + 1))
+        yedek = False
+        if ham.empty and kod in hisse_kodlari() and bas < son_is_gunu():
+            try:
+                ham = yedek_fiyat_indir(kod, bas)
+                yedek = not ham.empty
+                if yedek:
+                    print(f"  {kod}: Yahoo bos; Is Yatirim yedeginden {len(ham)} gun")
+            except Exception as hata:
+                print(f"  {kod}: yedek kaynak da basarisiz ({hata})")
         if ham.empty:
             print(f"  {kod}: yeni veri yok")
             sonuc[kod] = 0
             continue
         temiz, sorunlar = temizle(ham)
+        if yedek:
+            sorunlar = sorunlar + [{"tarih": t, "sorun_turu": "yedek_kaynak"} for t in temiz.index]
         _fiyat_yaz(kod, temiz)
         _kalite_yaz(kod, sorunlar)
         sonuc[kod] = len(temiz)
