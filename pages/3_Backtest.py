@@ -239,7 +239,8 @@ def faktor_bolumu() -> bool:
         "bankalar ve diğer şirketler arasında ayrı sıralanır; bankaların defter/piyasa oranı yapısal olarak yüksektir.")
     k = rapor.get("karsilastirma", {})
     satir = []
-    for ad, anahtar in (("Kullanılan model (momentum + değer)", "kullanilan"),
+    for ad, anahtar in (("Kullanılan model (momentum ½ + değer ½)", "kullanilan"),
+                        ("Eski: 3 ölçü eşit ağırlık", "esit_agirlik_3_faktor"),
                         ("8 faktörün hepsi", "tum_8_faktor"), ("Yalnız momentum (bilgi için)", "yalniz_momentum"),
                         ("İlk yarı", "ilk_yari"),
                         ("İkinci yarı", "ikinci_yari")):

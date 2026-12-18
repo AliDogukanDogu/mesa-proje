@@ -4,8 +4,10 @@ Neden ayri bir model? Gunluk 55 degiskenli model (kanit kapisi + pencere secimi)
 defalarca bakarak secim yapar; sonuclari endeksin cok altinda kalir. Bu model ise:
 
 * Az sayida, EKONOMIK GEREKCESI OLAN ve Borsa Istanbul calismalarinda raporlanmis iliskiyle calisir.
-* Isaretler testten ONCE ilan edilir (FAKTORLER); agirliklar esittir. Veriden hicbir sey
-  ogrenilmez, bu yuzden butun gecmis donem tek bir dürüst sinav olur (hold-out yine kilitli).
+* Isaretler testten ONCE ilan edilir (FAKTORLER). Agirliklar config'te sabittir (faktor.agirliklar):
+  momentum 1/2, deger 1/2 (deger tek faktor sayilir; defter/piyasa ve kar getirisi payi boluşur,
+  literaturdeki deger+momentum 50/50 standardi). Veriden agirlik ogrenilmez (19 Ara 2026 karari,
+  SWOT Tur 9); hold-out yine kilitli.
 * Her gun hisseler bilesik skora gore siralanir: ust %20 AL, alt %20 SAT, kalan BEKLE.
 * Basari, endekse (XU100), esit agirlikli evrene ve dolara gore olculur.
 
@@ -146,9 +148,16 @@ def min_faktor(sayi: int) -> int:
     return int(_ayar().get("min_faktor", min(MIN_FAKTOR, max(1, sayi - 1))))
 
 
-def skorla(p: pd.DataFrame, en_az: int | None = None) -> tuple[pd.Series, pd.DataFrame]:
+def agirliklar() -> dict[str, float]:
+    """Config'teki sabit faktor agirliklari (faktor.agirliklar). Listede olmayan faktor 1 sayilir."""
+    return {str(k): float(v) for k, v in (_ayar().get("agirliklar") or {}).items()}
+
+
+def skorla(p: pd.DataFrame, en_az: int | None = None,
+           agirlik: dict[str, float] | None = None) -> tuple[pd.Series, pd.DataFrame]:
     """Her gun her faktor hisseler arasinda siralanir (0..1, ortasi 0), ilan edilen isaretle
-    cevrilir ve dolu faktorlerin ortalamasi alinir. Donus: (bilesik skor, faktor katkilari)."""
+    cevrilir ve dolu faktorlerin (agirlikli) ortalamasi alinir. agirlik verilmezse esit.
+    Donus: (bilesik skor, faktor katkilari)."""
     en_az = MIN_FAKTOR if en_az is None else en_az
     if p.empty:
         return pd.Series(dtype=float), pd.DataFrame()
@@ -158,7 +167,14 @@ def skorla(p: pd.DataFrame, en_az: int | None = None) -> tuple[pd.Series, pd.Dat
     sira = sira.where(adet >= 5)                          # 5'ten az hissede siralama anlamsiz
     katki = (sira - 0.5) * pd.Series(ISARET)[sira.columns].to_numpy()
     dolu = katki.notna().sum(axis=1)
-    skor = katki.mean(axis=1).where(dolu >= en_az)
+    if agirlik:
+        w = pd.Series({c: float(agirlik.get(c, 1.0)) for c in katki.columns})
+        pay = (katki.fillna(0.0) * w).sum(axis=1)
+        payda = (katki.notna() * w).sum(axis=1)
+        ortalama = (pay / payda.where(payda > 0))
+    else:
+        ortalama = katki.mean(axis=1)
+    skor = ortalama.where(dolu >= en_az)
     return skor.dropna(), katki
 
 
@@ -355,7 +371,7 @@ def calistir() -> dict:
     fiyatlar, piyasa, temel, kapanis = _veriler(kesim)
     p = panel(fiyatlar, piyasa, temel)
     secim = kullanilan()
-    skor, _ = skorla(p[secim], min_faktor(len(secim)))
+    skor, _ = skorla(p[secim], min_faktor(len(secim)), agirliklar())
     bit = (pd.Timestamp(kesim) - pd.Timedelta(days=1)).date().isoformat()
     aylik = aylik_sinav(skor, kapanis, piyasa, bas, bit, maliyet)
     rapor = faktor_raporu(p, kapanis, bas, bit)
@@ -363,13 +379,15 @@ def calistir() -> dict:
     tum, _ = skorla(p)
     karsilastirma = {
         "kullanilan": ozet(aylik),
+        "esit_agirlik_3_faktor": ozet(aylik_sinav(skorla(p[secim], min_faktor(len(secim)))[0], kapanis,
+                                                  piyasa, bas, bit, maliyet)),
         "tum_8_faktor": ozet(aylik_sinav(tum, kapanis, piyasa, bas, bit, maliyet)),
         "yalniz_momentum": ozet(aylik_sinav(skorla(p[["momentum"]], 1)[0], kapanis, piyasa, bas, bit,
                                             maliyet)),
         "ilk_yari": ozet(aylik[aylik["ay"] < yari]) if yari else {},
         "ikinci_yari": ozet(aylik[aylik["ay"] >= yari]) if yari else {},
     }
-    sonuc = {"model": "faktor", "kullanilan": secim, "maliyet": maliyet, "sinav_donemi": [bas, bit],
+    sonuc = {"model": "faktor", "kullanilan": secim, "agirliklar": agirliklar(), "maliyet": maliyet, "sinav_donemi": [bas, bit],
              "hold_out": f"{kesim.isoformat()} sonrası kullanılmadı",
              "ozet": karsilastirma["kullanilan"], "karsilastirma": karsilastirma, "faktorler": rapor,
              "kurallar": {"al_oran": AL_ORAN, "guclu_oran": GUCLU_ORAN,
@@ -387,7 +405,7 @@ def sinyal_tablosu(bas, bit) -> pd.DataFrame:
     fiyatlar, piyasa, temel, _ = _veriler(None)
     p = panel(fiyatlar, piyasa, temel)
     secim = kullanilan()
-    skor, katki = skorla(p[secim], min_faktor(len(secim)))
+    skor, katki = skorla(p[secim], min_faktor(len(secim)), agirliklar())
     bas, bit = pd.Timestamp(bas), pd.Timestamp(bit)
     tarihler = skor.index.get_level_values("tarih")
     secim = (tarihler >= bas) & (tarihler <= bit)
