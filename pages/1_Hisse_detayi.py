@@ -5,6 +5,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from mesa import YASAL_UYARI, servis
+from mesa.adlar import okunur_ad
 from mesa.ayarlar import hisse_kodlari
 
 
@@ -180,7 +181,7 @@ def hisse_detay_sayfasi() -> None:
         kolonlar = st.columns(len(katkilar))
         for idx, (ad, deger) in enumerate(katkilar):
             with kolonlar[idx]:
-                st.metric(label=ad, value=f"{deger:+.4f}")
+                st.metric(label=okunur_ad(ad), value=f"{deger:+.4f}")
     else:
         st.info("Bu hisse için ayrıştırılabilir bileşen katkısı bulunamadı.")
 

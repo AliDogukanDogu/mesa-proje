@@ -16,10 +16,13 @@ hat_durumu = {d["ad"]: d["tanimli"] for d in ozet.get("anahtarlar", [])}
 st.subheader("API anahtarları")
 st.caption("Bütün servisler ücretsizdir ve kredi kartı istemez. Günlük hat GitHub Actions'ta "
            "çalışır; anahtarlar orada *Secrets* olarak durur. Eksik anahtar yalnız ilgili "
-           "kaynağı kapatır. Eklemek için: `mesa kurulum`.")
+           "kaynağı kapatır. Yalnız tanımlı servisler listelenir; yenisini eklemek için: "
+           "`mesa kurulum` (anahtar adları: `.env.ornek`).")
 satirlar = []
 for d in anahtarlar.durum():
     hat = hat_durumu.get(d["ad"])
+    if not hat and not d["tanimli"]:
+        continue  # ne gunluk hatta ne bu bilgisayarda tanimli: listelenmez
     satirlar.append({
         "Servis": d["baslik"],
         "Ne için": d["amac"],
@@ -28,7 +31,10 @@ for d in anahtarlar.durum():
         "Bu bilgisayarda": "✅" if d["tanimli"] else "—",
         "Nereden alınır": d["nereden"],
     })
-st.dataframe(pd.DataFrame(satirlar), hide_index=True, use_container_width=True)
+if satirlar:
+    st.dataframe(pd.DataFrame(satirlar), hide_index=True, use_container_width=True)
+else:
+    st.info("Henüz tanımlı API anahtarı yok.")
 
 st.subheader("Haber hattı")
 if not ozet:
