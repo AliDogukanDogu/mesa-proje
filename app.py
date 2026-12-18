@@ -85,7 +85,8 @@ tablo = pd.DataFrame([
 ])
 if FAKTOR_MODELI and not tablo.empty:
     st.caption("Faktör modeli: hisseler her gün momentum (son 12 ay, son ay hariç) ve değer "
-               "(defter/piyasa, kâr getirisi) ölçülerine göre birbirleriyle sıralanır. Üst %10 Güçlü AL, "
+               "(defter/piyasa, kâr getirisi) ölçülerine göre birbirleriyle sıralanır; ağırlık momentum ½, "
+               "değer ½. Üst %10 Güçlü AL, "
                "sonraki %10 Temkinli AL, alt %20 SAT / azalt. Skor -0,5 ile +0,5 arasıdır. "
                "Geçmiş sınav sonuçları Backtest sayfasında.")
 if not tablo.empty:

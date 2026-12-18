@@ -99,3 +99,26 @@ def test_deger_bankalar_icinde_ayri_siralanir(monkeypatch):
     p = pd.DataFrame({"deger_defter": [5.0, 4.0, 0.4, 0.3, 0.2, 0.1]}, index=idx)
     q = faktor._deger_sektor_icinde(p)["deger_defter"]
     assert q.loc[(pd.Timestamp("2026-01-02"), "B1")] == 1.0 and q.loc[(pd.Timestamp("2026-01-02"), "S1")] == 1.0
+
+
+def test_agirlikli_skor_momentuma_yarim_agirlik_verir():
+    """Agirlik verilince bilesik skor agirlikli ortalamadir; verilmezse esit ortalama."""
+    import pandas as pd
+
+    idx = pd.MultiIndex.from_product([[pd.Timestamp("2024-01-02")], [f"H{i}" for i in range(6)]],
+                                     names=["tarih", "kod"])
+    p = pd.DataFrame({"momentum": [1, 2, 3, 4, 5, 6], "deger_defter": [6, 5, 4, 3, 2, 1],
+                      "deger_kar": [6, 5, 4, 3, 2, 1]}, index=idx, dtype=float)
+    esit, _ = faktor.skorla(p, 1)
+    yarim, katki = faktor.skorla(p, 1, {"momentum": 0.5, "deger_defter": 0.25, "deger_kar": 0.25})
+    # esitte deger agir basar (2/3): en yuksek momentumlu hisse en dusuk skoru alir
+    assert esit.idxmin()[1] == "H5"
+    # 1/2-1/2: skor = momentum katkisinin yarisi + iki deger katkisinin ortalamasinin yarisi
+    beklenen = 0.5 * katki["momentum"] + 0.25 * katki["deger_defter"] + 0.25 * katki["deger_kar"]
+    assert (yarim - beklenen.loc[yarim.index]).abs().max() < 1e-12
+    assert set(katki.columns) == {"momentum", "deger_defter", "deger_kar"}
+
+
+def test_config_agirliklari_okunur():
+    w = faktor.agirliklar()
+    assert w["momentum"] == 0.5 and w["deger_defter"] + w["deger_kar"] == 0.5

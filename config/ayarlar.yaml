@@ -87,5 +87,9 @@ temel:
 # Faktor modeli (aylik siralama). Canli sinyal kaynagi: sinyal.model = faktor
 faktor:
   kullanilan: [momentum, deger_defter, deger_kar]   # BIST literaturu: momentum + deger
+  agirliklar:               # 19 Ara 2026: momentum 1/2, deger 1/2 (deger iki olcuye bolunur)
+    momentum: 0.50
+    deger_defter: 0.25
+    deger_kar: 0.25
   min_faktor: 2
   sinav_baslangic: "2015-01-01"
