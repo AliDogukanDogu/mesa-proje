@@ -7,6 +7,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from mesa import YASAL_UYARI, servis
+from mesa.adlar import okunur_ad
 
 
 def _test_sutunlarini_cikar(karne: Any) -> dict[str, Any]:
@@ -61,7 +62,8 @@ def karne_tablosu_olustur(karneler: list[Any]) -> pd.DataFrame:
     for k in karneler:
         karar_degeri = k.karar.value if hasattr(k.karar, "value") else str(k.karar)
         satir: dict[str, Any] = {
-            "Değişken": k.degisken_id,
+            "Değişken": okunur_ad(k.degisken_id),
+            "Kod": k.degisken_id,
             "IC": round(float(k.ic), 4),
             "q": round(float(k.q_degeri), 4),
         }
@@ -121,12 +123,12 @@ def ic_bozunma_grafigi(karneler: list[Any], secili_degisken: str | None = None) 
                 x=x_degerleri,
                 y=y_degerleri,
                 mode="lines+markers",
-                name=str(k.degisken_id),
+                name=okunur_ad(k.degisken_id),
             )
         )
 
     fig.add_hline(y=0, line_dash="dash", line_color="gray", opacity=0.6)
-    baslik_eki = secili_degisken if secili_degisken else "Tüm Değişkenler"
+    baslik_eki = okunur_ad(secili_degisken) if secili_degisken else "Tüm Değişkenler"
     fig.update_layout(
         title=f"IC Bozunma Grafiği ({baslik_eki})",
         xaxis_title="Tahmin Ufku (Gün)",
@@ -157,7 +159,7 @@ def degisken_karneleri_sayfasi() -> None:
 
         st.subheader("IC Bozunma Analizi")
         secenekler = ["Tümü"] + [str(k.degisken_id) for k in karneler]
-        secim = st.selectbox("Değişken seçin", secenekler)
+        secim = st.selectbox("Değişken seçin", secenekler, format_func=okunur_ad)
         secili_kod = None if secim == "Tümü" else secim
         fig = ic_bozunma_grafigi(karneler, secili_kod)
         st.plotly_chart(fig, use_container_width=True)

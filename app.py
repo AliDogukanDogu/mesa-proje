@@ -10,6 +10,7 @@ import pandas as pd
 import streamlit as st
 
 from mesa import YASAL_UYARI, servis
+from mesa.adlar import okunur_ad
 from mesa.tipler import Sonuc
 
 st.set_page_config(page_title="MESA", page_icon="📈", layout="wide")
@@ -77,12 +78,9 @@ else:
         st.warning("Kalite eşiğini geçemeyen seriler askıda: " + ", ".join(durum["askidaki_seriler"]))
 
 sinyaller = servis.gunun_sinyalleri()
-FAKTOR_ADI = {"momentum": "momentum", "deger_defter": "defter/piyasa", "deger_kar": "kâr getirisi",
-              "geri_donus": "1 ay getiri", "karlilik": "ROE", "kar_surprizi": "kâr sürprizi",
-              "dusuk_oynaklik": "oynaklık", "doviz_kazanci": "dolar duyarlılığı"}
 tablo = pd.DataFrame([
     {"Hisse": s.kod, "Sonuç": karar_metni(s.sonuc.value), "Ayarlı skor": round(s.ayarli_skor, 2),
-     "En büyük katkı": ", ".join(f"{FAKTOR_ADI.get(a, a)} ({v:+.2f})" for a, v in s.katkilar[:2]) or "-"}
+     "En büyük katkı": ", ".join(f"{okunur_ad(a)} ({v:+.2f})" for a, v in s.katkilar[:2]) or "-"}
     for s in sorted(sinyaller, key=lambda x: -x.ayarli_skor)
 ])
 if FAKTOR_MODELI and not tablo.empty:
@@ -144,7 +142,7 @@ if not FAKTOR_MODELI and not servis.ORNEK_MOD and durum.get("aktif_degisken_sayi
         g = golge.sort_values("golge_skor", ascending=False)[["kod", "golge_skor"]]
         st.bar_chart(g.set_index("kod")["golge_skor"], horizontal=True, height=420)
         karneler = [k for k in servis.karneler() if getattr(k, "golge", False)]
-        bozuk = [k.degisken_id for k in karneler if getattr(k, "bozulma", False)]
+        bozuk = [okunur_ad(k.degisken_id) for k in karneler if getattr(k, "bozulma", False)]
         if bozuk:
             st.warning("Gölge adaylardan " + ", ".join(bozuk) + " son 1 yılda bozulma gösteriyor "
                        "(son IC, uzun dönem IC'nin yönünü veya gücünü kaybetti).")

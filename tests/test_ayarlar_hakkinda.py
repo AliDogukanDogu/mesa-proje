@@ -33,18 +33,6 @@ def test_veri_kaynaklari_listesi_yapisi():
         assert kayit["Kaynak"].strip() != ""
 
 
-def test_proje_ekibi_listesi_rolleri():
-    """Proje ekibi tablosunda A, B, C ve D sorumlularinin yer aldigini test eder."""
-    modul = _sayfa_modulunu_yukle()
-    ekip = modul.proje_ekibi_listesi()
-
-    roller = " ".join(k["Rol"] for k in ekip)
-    assert "Sorumlu A" in roller
-    assert "Sorumlu B" in roller
-    assert "Sorumlu C" in roller
-    assert "Sorumlu D" in roller
-
-
 def test_parametre_aciklama_tablosu_olusturma():
     """ayarlar() sozlugundeki parametrelerin deger ve aciklamalariyla tabloya donustugunu dogrular."""
     modul = _sayfa_modulunu_yukle()

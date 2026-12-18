@@ -30,32 +30,6 @@ def veri_kaynaklari_listesi() -> list[dict[str, str]]:
     ]
 
 
-def proje_ekibi_listesi() -> list[dict[str, str]]:
-    """Proje gelistirme ekibi ve gorev dagilimini dondurur."""
-    return [
-        {
-            "Rol": "Sorumlu A",
-            "Sorumluluk Alanı": "Veri Toplama ve Ön İşleme",
-            "Kapsam": "Fiyat/hacim veri boru hattı, temizlik ve eksik veri kontrolü",
-        },
-        {
-            "Rol": "Sorumlu B",
-            "Sorumluluk Alanı": "Değişken Üretimi ve İstatistiksel Eleme",
-            "Kapsam": "Teknik/temel göstergeler, IC analizi ve 7 testlik karne değerlendirmesi",
-        },
-        {
-            "Rol": "Sorumlu C",
-            "Sorumluluk Alanı": "Skorlama, Rejim ve Backtest Motoru",
-            "Kapsam": "Ayarlı skor hesabı, AL/SAT/BEKLE karar kuralları ve geçmiş performans simülasyonu",
-        },
-        {
-            "Rol": "Sorumlu D (Berkay Öztürk)",
-            "Sorumluluk Alanı": "Streamlit Arayüzleri ve Görselleştirme (D-5, D-6, D-7)",
-            "Kapsam": "Ana pano, hisse detayı, değişken karneleri, backtest raporu ve ayarlar ekranları",
-        },
-    ]
-
-
 def parametre_aciklama_tablosu(parametre_sozlugu: dict[str, Any]) -> pd.DataFrame:
     """ayarlar() ciktisindaki her parametreyi degeri ve aciklamasiyla tabloya donusturur."""
     bilinen_aciklamalar: dict[str, str] = {
@@ -98,11 +72,7 @@ def ayarlar_ve_hakkinda_sayfasi() -> None:
     st.subheader("Veri Kaynakları")
     st.dataframe(pd.DataFrame(veri_kaynaklari_listesi()), hide_index=True, use_container_width=True)
 
-    # 2. Proje ekibi
-    st.subheader("Proje Ekibi")
-    st.dataframe(pd.DataFrame(proje_ekibi_listesi()), hide_index=True, use_container_width=True)
-
-    # 3. Parametrelerin aciklamasi + salt okunur JSON
+    # 2. Parametrelerin aciklamasi + salt okunur JSON
     st.subheader("Parametrelerin Açıklaması")
     mevcut_ayarlar = ayarlar()
     param_df = parametre_aciklama_tablosu(mevcut_ayarlar)
