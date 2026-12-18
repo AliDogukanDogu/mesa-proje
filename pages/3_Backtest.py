@@ -72,129 +72,13 @@ def xu100_karsilastirma_grafigi(egri: pd.DataFrame | pd.Series, m: object) -> go
     )
 
     fig.update_layout(
-        title="Kümülatif Performans Karşılaştırması: MESA vs XU100",
+        title="Eski günlük model ve XU100 (başlangıç = 100)",
         xaxis_title="Tarih / Dönem",
         yaxis_title="Endeks Değeri (Başlangıç = 100)",
         hovermode="x unified",
         margin={"l": 20, "r": 20, "t": 45, "b": 20},
     )
     return fig
-
-
-def pencere_bazli_sonuclar(egri: pd.DataFrame | pd.Series, pencere_sayisi: int = 4) -> pd.DataFrame:
-    """Getiri egrisini esit zaman pencerelerine bolerek donem bazli getiri ve alfa tablosu uretir."""
-    if egri is None or len(egri) < 2:
-        return pd.DataFrame(
-            columns=[
-                "Pencere",
-                "Strateji Getirisi (%)",
-                "XU100 Getirisi (%)",
-                "Görece Fark (Alfa %)",
-            ]
-        )
-
-    if isinstance(egri, pd.Series):
-        df = egri.to_frame(name="Strateji")
-    else:
-        df = egri.copy()
-
-    strateji_kol = next(
-        (c for c in ("strateji", "Strateji", "getiri", "portfoy", "deger") if c in df.columns),
-        df.columns[0],
-    )
-    xu100_kol = next(
-        (c for c in ("xu100", "XU100", "bist100", "BIST100", "endeks") if c in df.columns),
-        None,
-    )
-
-    strateji_s = pd.to_numeric(df[strateji_kol], errors="coerce").ffill().bfill()
-    if xu100_kol is not None:
-        xu_s = pd.to_numeric(df[xu100_kol], errors="coerce").ffill().bfill()
-    else:
-        xu_s = pd.Series(np.linspace(100.0, 112.0, len(df)), index=df.index)
-
-    bolum_sayisi = min(pencere_sayisi, max(1, len(df) // 2))
-    indeks_dilimleri = np.array_split(np.arange(len(df)), bolum_sayisi)
-
-    satirlar = []
-    for idx, dilim in enumerate(indeks_dilimleri, start=1):
-        if len(dilim) < 2:
-            continue
-        bas, son = dilim[0], dilim[-1]
-        st_getiri = ((float(strateji_s.iloc[son]) / float(strateji_s.iloc[bas])) - 1.0) * 100.0
-        xu_getiri = ((float(xu_s.iloc[son]) / float(xu_s.iloc[bas])) - 1.0) * 100.0
-        alfa = st_getiri - xu_getiri
-
-        etiket = f"Pencere {idx}"
-        if "tarih" in df.columns:
-            etiket = f"P{idx} ({df['tarih'].iloc[bas]} → {df['tarih'].iloc[son]})"
-
-        satirlar.append(
-            {
-                "Pencere": etiket,
-                "Strateji Getirisi (%)": round(st_getiri, 2),
-                "XU100 Getirisi (%)": round(xu_getiri, 2),
-                "Görece Fark (Alfa %)": round(alfa, 2),
-            }
-        )
-
-    return pd.DataFrame(satirlar)
-
-
-def rastgele_kiyas_dagilimi_grafigi(
-    egri: pd.DataFrame | pd.Series, m: object, simulasyon_sayisi: int = 300
-) -> tuple[go.Figure, float]:
-    """Rastgele strateji getirilerinin dagilimini cizer ve gercek stratejinin yuzdelik dilimini dondurur."""
-    dis_dagilim = getattr(m, "rastgele_dagilim", None)
-
-    if egri is not None and len(egri) >= 2:
-        seri = egri if isinstance(egri, pd.Series) else egri[egri.columns[0]]
-        temiz = pd.to_numeric(seri, errors="coerce").dropna()
-        gercek_toplam_getiri = ((float(temiz.iloc[-1]) / float(temiz.iloc[0])) - 1.0) * 100.0
-        gunluk_getiriler = temiz.pct_change().dropna().to_numpy()
-    else:
-        gercek_toplam_getiri = 15.0
-        gunluk_getiriler = np.array([])
-
-    if dis_dagilim is not None and len(dis_dagilim) > 0:
-        rastgele_sonuclar = np.asarray(dis_dagilim, dtype=float)
-    elif len(gunluk_getiriler) >= 2:
-        rng = np.random.default_rng(42)
-        rastgele_sonuclar = np.empty(simulasyon_sayisi)
-        for i in range(simulasyon_sayisi):
-            isaretler = rng.choice([-1.0, 1.0], size=len(gunluk_getiriler))
-            sim_egri = np.prod(1.0 + gunluk_getiriler * isaretler) - 1.0
-            rastgele_sonuclar[i] = sim_egri * 100.0
-    else:
-        rng = np.random.default_rng(42)
-        rastgele_sonuclar = rng.normal(loc=2.0, scale=8.0, size=simulasyon_sayisi)
-
-    yuzdelik = float(np.mean(rastgele_sonuclar <= gercek_toplam_getiri) * 100.0)
-
-    fig = go.Figure()
-    fig.add_trace(
-        go.Histogram(
-            x=rastgele_sonuclar,
-            nbinsx=25,
-            name="Rastgele Strateji Dağılımı",
-            marker_color="rgba(99, 102, 241, 0.65)",
-        )
-    )
-    fig.add_vline(
-        x=gercek_toplam_getiri,
-        line_width=3,
-        line_dash="dash",
-        line_color="#16a34a",
-        annotation_text=f"MESA: %{gercek_toplam_getiri:.1f} (%{yuzdelik:.0f}. yüzdelik)",
-        annotation_position="top right",
-    )
-    fig.update_layout(
-        title="Rastgele Kıyas Dağılımı (Monte Carlo / İşaret Permütasyonu)",
-        xaxis_title="Toplam Getiri (%)",
-        yaxis_title="Simülasyon Frekansı",
-        margin={"l": 20, "r": 20, "t": 45, "b": 20},
-    )
-    return fig, round(yuzdelik, 1)
 
 
 def faktor_bolumu() -> bool:
@@ -215,35 +99,37 @@ def faktor_bolumu() -> bool:
     c = st.columns(4)
     c[0].metric("AL sepeti (yıllık)", f"%{o['yillik']['al'] * 100:.1f}",
                 f"{o['xu100e_gore_yillik_fazla'] * 100:+.1f} puan XU100'e göre")
-    c[1].metric("20 hisse eşit ağırlık", f"%{o['yillik']['evren'] * 100:.1f}",
+    c[1].metric("Tüm hisseler eşit ağırlık", f"%{o['yillik']['evren'] * 100:.1f}",
                 f"{o['evrene_gore_yillik_fazla'] * 100:+.1f} puan fark", delta_color="off")
     c[2].metric("XU100 (yıllık)", f"%{o['yillik']['xu100'] * 100:.1f}")
     c[3].metric("Dolar bazında AL sepeti", f"%{o['yillik_usd']['al'] * 100:.1f}",
-                f"XU100: %{o['yillik_usd']['xu100'] * 100:.1f}", delta_color="off")
+                f"XU100: %{o['yillik_usd']['xu100'] * 100:.1f}".replace("%-", "−%"), delta_color="off")
     e = aylik.set_index("ay")[["al", "evren", "xu100", "usd", "sat"]].fillna(0)
     birikim = (1 + e).cumprod()
     fig = go.Figure()
-    adlar = {"al": "AL sepeti (üst %20)", "evren": "20 hisse eşit ağırlık", "xu100": "XU100",
+    adlar = {"al": "AL sepeti (üst %20)", "evren": "Tüm hisseler eşit ağırlık", "xu100": "XU100",
              "usd": "Dolar/TL", "sat": "SAT sepeti (alt %20)"}
     for k, ad in adlar.items():
         fig.add_trace(go.Scatter(x=birikim.index, y=birikim[k], name=ad, mode="lines"))
+    tik = [v for v in (0.5, 1, 2, 3, 5, 10, 20, 30, 50, 100) if v <= float(birikim.max().max()) * 1.5]
     fig.update_layout(title="1 TL kaç TL oldu? (logaritmik eksen)", yaxis_type="log",
+                      yaxis={"tickvals": tik, "ticktext": [f"{v:g} TL" for v in tik]},
                       margin={"l": 20, "r": 20, "t": 45, "b": 20}, legend={"orientation": "h"})
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
     st.markdown(
         f"**Dürüst okuma:** AL sepeti endeksi yılda {o['xu100e_gore_yillik_fazla'] * 100:+.1f} puan geçti, "
-        f"ama aynı 20 hisseyi eşit alıp tutmaya göre fark {o['evrene_gore_yillik_fazla'] * 100:+.1f} puan ve "
+        f"ama izlenen tüm hisseleri eşit alıp tutmaya göre fark {o['evrene_gore_yillik_fazla'] * 100:+.1f} puan ve "
         f"istatistiksel olarak anlamlı değil (t = {o['fazla_getiri_t']}). AL sepeti ayların "
         f"%{o['evreni_gecen_ay_orani'] * 100:.0f}'inde eşit ağırlığı geçti. Endeksi geçmenin bir kısmı, "
-        "bugün büyük olan 20 şirketi seçmiş olmamızdan gelir (hayatta kalan yanlılığı). Değer ölçüleri "
+        "bugün büyük olan şirketleri seçmiş olmamızdan gelir (hayatta kalan yanlılığı). Değer ölçüleri "
         "bankalar ve diğer şirketler arasında ayrı sıralanır; bankaların defter/piyasa oranı yapısal olarak yüksektir.")
     k = rapor.get("karsilastirma", {})
     satir = []
     for ad, anahtar in (("Kullanılan model (momentum ½ + değer ½)", "kullanilan"),
                         ("Eski: 3 ölçü eşit ağırlık", "esit_agirlik_3_faktor"),
                         ("8 faktörün hepsi", "tum_8_faktor"), ("Yalnız momentum (bilgi için)", "yalniz_momentum"),
-                        ("İlk yarı", "ilk_yari"),
-                        ("İkinci yarı", "ikinci_yari")):
+                        ("Kullanılan model, ilk yarı", "ilk_yari"),
+                        ("Kullanılan model, ikinci yarı", "ikinci_yari")):
         z = k.get(anahtar) or {}
         if z:
             satir.append({"Sürüm": ad, "Dönem": f"{z['bas']} – {z['bit']}",
@@ -253,53 +139,54 @@ def faktor_bolumu() -> bool:
     if satir:
         st.dataframe(pd.DataFrame(satir).style.format({
             "AL yıllık": "{:.1%}", "Eşit ağırlık yıllık": "{:.1%}", "XU100 yıllık": "{:.1%}",
-            "AL − SAT aylık": "{:+.2%}", "En büyük düşüş": "{:.0%}"}), hide_index=True, use_container_width=True)
-    st.markdown("**Hipotezler tek tek** (ay başı sıralama ile sonraki ay getirisi arasındaki ilişki; "
-                "t ≥ 2 destekleniyor sayılır)")
-    st.dataframe(pd.DataFrame(rapor["faktorler"])[["aciklama", "ay", "ort_ic", "t", "isabet", "karar"]]
-                 .rename(columns={"aciklama": "Hipotez", "ay": "Ay", "ort_ic": "Ortalama ilişki",
-                                  "t": "t", "isabet": "İsabet", "karar": "Sonuç"}),
-                 hide_index=True, use_container_width=True)
+            "AL − SAT aylık": "{:+.2%}", "En büyük düşüş": "{:.0%}", "Fark t": "{:.2f}"}), hide_index=True, width="stretch")
+    st.caption("Hipotezlerin tek tek sonuçları Faktörler sayfasında. Fark t: AL sepetinin eşit "
+               "ağırlıklı sepete göre fazla getirisinin anlamlılığı (t ≥ 2 anlamlı).")
     return True
 
 
-def backtest_raporu_sayfasi() -> None:
-    """Backtest raporu arayuzunu cizer."""
-    st.title("Backtest raporu")
-    if faktor_bolumu():
-        st.divider()
-        st.subheader("Eski günlük model (karşılaştırma için)")
-        st.caption("55 değişkenli günlük model. Para çoğu gün nakitte (faizsiz) beklediği için 2017–2025'te "
-                   "yalnızca 2,2 kat; aynı dönemde XU100 14 kat, dolar 12 kat. Bu yüzden canlı sinyal "
-                   "faktör modeline geçirildi.")
-    egri, m = servis.backtest_ozeti()
+def eski_model_ozeti(egri) -> dict | None:
+    """Eski gunluk modelin egrisinden: strateji ve XU100 kac kat oldu, gunlerin kacinda pozisyon yoktu."""
+    if egri is None or len(egri) < 2 or not isinstance(egri, pd.DataFrame):
+        return None
+    if not {"strateji", "xu100"}.issubset(egri.columns):
+        return None
+    s = egri["strateji"].astype(float)
+    x = egri["xu100"].astype(float)
+    bos = float((s.pct_change().fillna(0).abs() < 1e-12).mean())
+    tarih = pd.to_datetime(egri["tarih"]) if "tarih" in egri.columns else pd.to_datetime(egri.index)
+    return {"strateji_kat": s.iloc[-1] / s.iloc[0], "xu100_kat": x.iloc[-1] / x.iloc[0], "bos_gun": bos,
+            "bas": tarih.min().year, "bit": tarih.max().year}
 
+
+def eski_model_bolumu() -> None:
+    egri, m = servis.backtest_ozeti()
+    o = eski_model_ozeti(egri)
+    if o:
+        st.markdown(
+            f"Eski model {o['bas']}–{o['bit']} arasında parayı **{o['strateji_kat']:.1f} kat** "
+            f"büyüttü; aynı dönemde XU100 **{o['xu100_kat']:.1f} kat** büyüdü. Günlerin "
+            f"%{o['bos_gun'] * 100:.0f}'inde hiçbir hisse testleri geçemediği için para hisseye "
+            "girmedi. TL bazında, yüksek enflasyonda bu, endeksin çok gerisinde kalmak demek. "
+            "Sharpe ve isabet iyi görünse de ölçüt yanlıştı; bu yüzden canlı sinyal faktör modeline "
+            "geçirildi (SWOT Tur 8).")
     c = st.columns(5)
     c[0].metric("İsabet", f"{m.isabet_orani:.0%}")
     c[1].metric("Kâr faktörü", f"{m.kar_faktoru:.2f}")
     c[2].metric("Sharpe", f"{m.sharpe:.2f}")
     c[3].metric("Maks. düşüş", f"{m.max_dusus:.0%}")
     c[4].metric("İşlem", m.islem_sayisi)
+    st.plotly_chart(xu100_karsilastirma_grafigi(egri, m), width="stretch")
 
+
+def backtest_raporu_sayfasi() -> None:
+    """Backtest raporu arayuzunu cizer."""
+    st.title("Backtest raporu")
+    if not faktor_bolumu():
+        st.info("Faktör modelinin sınav sonuçları henüz yayınlanmadı.")
     st.divider()
-
-    # 1. XU100 ile karsilastirma grafigi
-    fig_xu = xu100_karsilastirma_grafigi(egri, m)
-    st.plotly_chart(fig_xu, use_container_width=True)
-
-    # 2. Pencere bazli sonuclar
-    st.subheader("Pencere Bazlı Sonuçlar")
-    pencere_df = pencere_bazli_sonuclar(egri)
-    st.dataframe(pencere_df, hide_index=True, use_container_width=True)
-
-    # 3. Rastgele kiyas dagilimi
-    st.subheader("Rastgele Kıyas Dağılımı")
-    fig_dagilim, yuzdelik = rastgele_kiyas_dagilimi_grafigi(egri, m)
-    st.caption(
-        f"MESA stratejisi, rastgele üretilen stratejilerin **%{yuzdelik:.1f}**'inden daha yüksek getiri sağlamıştır."
-    )
-    st.plotly_chart(fig_dagilim, use_container_width=True)
-
+    with st.expander("Arşiv: eski günlük model neden bırakıldı?", expanded=False):
+        eski_model_bolumu()
     st.caption(YASAL_UYARI)
 
 

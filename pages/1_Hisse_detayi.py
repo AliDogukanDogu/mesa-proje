@@ -149,13 +149,13 @@ def plotly_skor_grafigi(gecmis: pd.DataFrame, kod: str) -> go.Figure:
             x=x_ekseni,
             y=gecmis[skor_kol],
             mode="lines+markers",
-            name="Ayarlı Skor",
+            name="Skor",
             line={"color": "#7c3aed", "width": 2},
         )
     )
     fig.add_hline(y=0, line_dash="dash", line_color="gray", opacity=0.6)
     fig.update_layout(
-        title=f"{kod} — Ayarlı Skor Geçmişi",
+        title=f"{kod} — Skor geçmişi",
         xaxis_title="Tarih",
         yaxis_title="Skor",
         hovermode="x unified",
@@ -172,24 +172,40 @@ def hisse_detay_sayfasi() -> None:
 
     # 1. Plotly fiyat grafigi + AL/SAT isaretleri
     fig_fiyat = plotly_fiyat_grafigi(fiyat, gecmis, kod)
-    st.plotly_chart(fig_fiyat, use_container_width=True)
+    st.plotly_chart(fig_fiyat, width="stretch")
 
-    # 2. En buyuk 3 katki
-    st.subheader("Son Sinyale En Büyük 3 Katkı")
+    # 2. Son sinyal ve katkilar
+    st.subheader("Son sinyal ve skorun parçaları")
+    if gecmis is not None and not gecmis.empty and {"tarih", "durum", "ayarli_skor"}.issubset(gecmis.columns):
+        son = gecmis.iloc[-1]
+        st.markdown(f"**{pd.Timestamp(son['tarih']).date()}** · sonuç: **{son['durum']}** · "
+                    f"skor: **{float(son['ayarli_skor']):+.2f}**")
     katkilar = en_buyuk_uc_katki(gecmis)
     if katkilar:
         kolonlar = st.columns(len(katkilar))
         for idx, (ad, deger) in enumerate(katkilar):
             with kolonlar[idx]:
-                st.metric(label=okunur_ad(ad), value=f"{deger:+.4f}")
+                st.metric(label=okunur_ad(ad), value=f"{deger:+.2f}")
+        st.caption("Katkılar toplanınca skoru verir. Pozitif katkı hisseyi AL tarafına, negatif "
+                   "katkı SAT tarafına iter.")
     else:
         st.info("Bu hisse için ayrıştırılabilir bileşen katkısı bulunamadı.")
 
-    # 3. Skor gecmisi grafigi ve tablosu
-    st.subheader("Skor Geçmişi")
+    # 3. Skor gecmisi grafigi ve son 20 gun
+    st.subheader("Skor geçmişi")
     fig_skor = plotly_skor_grafigi(gecmis, kod)
-    st.plotly_chart(fig_skor, use_container_width=True)
-    st.dataframe(gecmis, hide_index=True, use_container_width=True)
+    st.plotly_chart(fig_skor, width="stretch")
+    if gecmis is not None and not gecmis.empty and {"tarih", "durum", "ayarli_skor", "katkilar"}.issubset(gecmis.columns):
+        son20 = gecmis.tail(20).iloc[::-1]
+        st.dataframe(pd.DataFrame({
+            "Tarih": pd.to_datetime(son20["tarih"]).dt.date, "Sonuç": son20["durum"],
+            "Skor": son20["ayarli_skor"].astype(float),
+            "Katkılar": son20["katkilar"].map(
+                lambda k: ", ".join(f"{okunur_ad(a)} {float(v):+.2f}" for a, v in (k or [])) or "-"),
+        }), hide_index=True, width="stretch",
+            column_config={"Skor": st.column_config.NumberColumn(format="%+.2f")})
+        st.caption("Son 20 işlem günü. Model değiştiğinde geçmiş gün sinyalleri yeni modelle "
+                   "yeniden hesaplanır (\"geri hesap\"), böylece iki modelin skoru karışmaz.")
 
     # 4. Teknik ve temel analiz ozeti (bilgi amacli; sinyale yalniz testten gecen degiskenler girer)
     analiz_bolumu(servis.hisse_analizi(kod))
@@ -209,7 +225,7 @@ def analiz_bolumu(analiz: dict) -> None:
         if teknik:
             st.dataframe(pd.DataFrame(teknik).rename(columns={
                 "gosterge": "Gösterge", "deger": "Değer", "yorum": "Yorum"}),
-                hide_index=True, use_container_width=True)
+                hide_index=True, width="stretch")
             st.caption(f"Son veri günü: {analiz.get('tarih', '—')}")
         else:
             st.info("Teknik özet henüz yayınlanmadı (günlük hat çalışınca görünür).")
@@ -220,10 +236,13 @@ def analiz_bolumu(analiz: dict) -> None:
             c1, c2, c3 = st.columns(3)
             c1.metric("F/K", "—" if t.get("fk") is None else f"{t['fk']:.1f}")
             c2.metric("PD/DD", "—" if t.get("pd_dd") is None else f"{t['pd_dd']:.2f}")
-            c3.metric("Özkaynak kârlılığı", _yuzde(t.get("roe")))
+            c3.metric("ROE", _yuzde(t.get("roe")), help="Özkaynak kârlılığı")
             c4, c5 = st.columns(2)
-            c4.metric("Net kâr büyümesi (yıllık)", _yuzde(t.get("kar_buyume")))
-            c5.metric("Satış büyümesi (yıllık)", _yuzde(t.get("satis_buyume")))
+            c4.metric("Kâr büyümesi", _yuzde(t.get("kar_buyume")), help="Son 12 ay, yıllık")
+            c5.metric("Satış büyümesi", _yuzde(t.get("satis_buyume")), help="Son 12 ay, yıllık")
+            if t.get("fk") is None or t.get("pd_dd") is None:
+                st.caption("F/K ve PD/DD bu hisse için gösterilemiyor: piyasa değeri (pay adedi) "
+                           "yayın dosyasında yok. Faktör modeli değer ölçüsünü kendi hesabıyla kullanır.")
             st.caption(f"Dönem: {t.get('donem')} · Kullanılabilir oldu: {t.get('kullanilabilir_tarih')} "
                        "· Kaynak: İş Yatırım mali tabloları. 2023'ten itibaren enflasyon "
                        "muhasebesi (TMS 29) büyüme oranlarını etkiler.")

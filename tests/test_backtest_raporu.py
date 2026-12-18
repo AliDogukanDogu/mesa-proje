@@ -41,39 +41,11 @@ def test_xu100_karsilastirma_grafigi_izleri():
     assert list(fig.data[0].y) == [100.0, 118.0, 135.0]
 
 
-def test_pencere_bazli_sonuclar_alfa_hesabi():
-    """Zaman pencereleri icin strateji, XU100 ve gorece alfa farkinin dogru hesaplandigini test eder."""
+def test_eski_model_ozeti_kat_ve_bos_gun():
     modul = _sayfa_modulunu_yukle()
-    egri = pd.DataFrame(
-        {
-            "tarih": ["2026-01", "2026-02", "2026-03", "2026-04"],
-            "strateji": [100.0, 110.0, 120.0, 132.0],
-            "xu100": [100.0, 105.0, 110.0, 115.5],
-        }
-    )
+    egri = pd.DataFrame({"tarih": ["2020-01-01", "2020-01-02", "2020-01-03", "2021-01-04"],
+                         "strateji": [100.0, 100.0, 110.0, 200.0], "xu100": [10.0, 11.0, 12.0, 40.0]})
+    o = modul.eski_model_ozeti(egri)
+    assert round(o["strateji_kat"], 2) == 2.0 and round(o["xu100_kat"], 2) == 4.0
+    assert o["bos_gun"] == 0.5 and (o["bas"], o["bit"]) == (2020, 2021)
 
-    sonuc_df = modul.pencere_bazli_sonuclar(egri, pencere_sayisi=2)
-
-    assert len(sonuc_df) == 2
-    assert list(sonuc_df.columns) == [
-        "Pencere",
-        "Strateji Getirisi (%)",
-        "XU100 Getirisi (%)",
-        "Görece Fark (Alfa %)",
-    ]
-    assert sonuc_df.loc[0, "Strateji Getirisi (%)"] == 10.0
-    assert sonuc_df.loc[0, "XU100 Getirisi (%)"] == 5.0
-    assert sonuc_df.loc[0, "Görece Fark (Alfa %)"] == 5.0
-
-
-def test_rastgele_kiyas_dagilimi_grafigi_yuzdelik():
-    """Rastgele kiyas dagilim grafigi ve strateji yuzdelik diliminin dogru uretildigini dogrular."""
-    modul = _sayfa_modulunu_yukle()
-    egri = pd.Series([100.0, 105.0, 112.0, 120.0])  # +%20 toplam getiri
-    metrik = SimpleNamespace(rastgele_dagilim=[-5.0, 0.0, 4.0, 8.0, 12.0, 15.0, 18.0, 25.0])
-
-    fig, yuzdelik = modul.rastgele_kiyas_dagilimi_grafigi(egri, metrik)
-
-    assert len(fig.data) == 1
-    assert fig.data[0].type == "histogram"
-    assert yuzdelik == 87.5  # 8 degerden 7 tanesi 20.0'den kucuk/esit

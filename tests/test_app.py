@@ -6,7 +6,7 @@ from pathlib import Path
 import pandas as pd
 from streamlit.testing.v1 import AppTest
 
-APP = str(Path(__file__).resolve().parents[1] / "app.py")
+APP = str(Path(__file__).resolve().parents[1] / "pages" / "0_Pano.py")
 
 
 def test_pano_ornek_modda_acilir(gecici_veri):
@@ -82,7 +82,7 @@ def test_hisse_detayi_teknik_ve_temel_bolumu(gecici_veri):
     at = AppTest.from_file(SAYFA1, default_timeout=60).run()
     assert not at.exception
     degerler = {m.label: m.value for m in at.metric}
-    assert degerler["F/K"] == "5.2" and degerler["Net kâr büyümesi (yıllık)"] == "−%12.0"
+    assert degerler["F/K"] == "5.2" and degerler["Kâr büyümesi"] == "−%12.0"
 
 
 def test_pano_seans_ici_on_sinyal(gecici_veri):
