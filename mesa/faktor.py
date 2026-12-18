@@ -415,8 +415,12 @@ def sinyal_tablosu(bas, bit) -> pd.DataFrame:
     rejim_gun = {t: sinyal.rejim_aktif_mi(rejim_piyasa, t.date())
                  for t in skor.index.get_level_values("tarih").unique()} if rejim_piyasa is not None else {}
     satirlar = []
+    w = agirliklar()
     for (t, kod), s in skor.items():
         k = katki.loc[(t, kod)].dropna()
+        # Katki = faktorun skora gercek payi (agirlik x sira); katkilar toplami skoru verir.
+        wk = pd.Series({c: w.get(c, 1.0) for c in k.index}, dtype=float)
+        k = k * wk / wk.sum() if wk.sum() > 0 else k
         en = k.reindex(k.abs().sort_values(ascending=False).index)[:3]
         sonuc = Sonuc.DEVRE_DISI.value if rejim_gun.get(t) else karar[(t, kod)]
         satirlar.append({"tarih": t, "kod": kod, "skor": round(float(s), 6),

@@ -9,9 +9,10 @@ KARAR_IKON = {"sampiyon": "🏆", "golge": "👻", "degerlendirilemedi": "⚠️
 OLAY_METNI = {"yeni_sampiyon": "🏆 Yeni şampiyon", "geri_alma": "↩️ Geri alındı",
               "yaris_kazanildi": "✅ Yarış kazanıldı", "degisiklik_yok": "— Değişiklik yok"}
 
-st.title("Evrim: kendini geliştiren MESA")
-st.info("Canlı sinyaller artık aylık faktör modelinden geliyor (Pano ve Backtest sayfaları). "
-        "Evrim döngüsü eski günlük modeli denemeye devam ediyor; sonuçları karşılaştırma içindir.")
+st.title("Evrim denemesi (eski günlük model)")
+st.info("Bu sayfa canlı sinyali ETKİLEMEZ. Canlı sinyaller aylık faktör modelinden gelir (Pano, "
+        "Faktörler, Backtest). Evrim döngüsü eski 55 değişkenli günlük modelin ayarlarını her hafta "
+        "otomatik deneyen bir araştırma çalışmasıdır.")
 st.caption("Her hafta şampiyon sürümden 10 aday üretilir ve hold-out öncesi geçmişte sınanır. Kârlı "
            "ve bileşik ölçütte daha iyi olan hemen şampiyon olur, eskisiyle 1 hafta yeni günlerde "
            "gölge yarışa girer; kaybederse otomatik geri dönülür. Kaybeden adaylar silinmez.")
@@ -63,28 +64,26 @@ for t in hafta.get("adaylar", []):
                      "Yüksek maliyette getiri": tm.get("yuksek_maliyet_getiri"),
                      "Kapı": t.get("neden"), "Değişiklik": t.get("aciklama")})
 if satirlar:
-    st.dataframe(pd.DataFrame(satirlar), hide_index=True, use_container_width=True)
+    st.dataframe(pd.DataFrame(satirlar), hide_index=True, width="stretch")
     st.caption("Kapı: aday hem kârlı olmalı hem de kârı dönemin iki yarısında ve yüksek işlem "
                "maliyetinde (%0,3) sürmeli. 10 adayın en iyisi şans eseri iyi görünebileceği için.")
 else:
     st.caption("Bu hafta aday yok.")
 
-sol, sag = st.columns(2)
-with sol:
+w = e.get("olcut_agirliklari") or {}
+if w and len(set(round(float(v), 3) for v in w.values())) > 1:
     st.subheader("Ölçüt ağırlıkları")
     st.caption("Hangi ölçünün ileri tarihli sonucu doğru tahmin ettiğine göre her hafta güncellenir.")
-    w = e.get("olcut_agirliklari") or {}
-    if w:
-        st.bar_chart(pd.Series(w, name="ağırlık"), horizontal=True, height=260)
-with sag:
-    st.subheader("Gölge liderlik (son 20 gün)")
-    lider = pd.DataFrame(e.get("ileri_liderlik") or [])
-    if lider.empty:
-        st.caption("İleri skor için en az bir işlem günü sonrası fiyat gerekir.")
-    else:
-        lider["genom"] = lider["genom"].str[-6:]
-        st.dataframe(lider.rename(columns={"genom": "Sürüm", "skor": "İleri skor", "gun": "Gün"}),
-                     hide_index=True, use_container_width=True)
+    st.bar_chart(pd.Series(w, name="ağırlık"), horizontal=True, height=260)
+
+st.subheader("Gölge liderlik (son 20 gün)")
+lider = pd.DataFrame(e.get("ileri_liderlik") or [])
+if lider.empty:
+    st.caption("İleri skor için en az bir işlem günü sonrası fiyat gerekir.")
+else:
+    lider["genom"] = lider["genom"].str[-6:]
+    st.dataframe(lider.rename(columns={"genom": "Sürüm", "skor": "İleri skor", "gun": "Gün"}),
+                 hide_index=True, width="stretch")
 
 st.subheader("Geçmiş")
 gecmis = list(reversed(e.get("gecmis") or []))
@@ -93,9 +92,9 @@ if gecmis:
                                                                                   o.get("olay")),
                                 "Yeni": (o.get("yeni") or "")[-6:], "Eski": (o.get("eski") or "")[-6:],
                                 "Ayrıntı": o.get("aciklama") or ""} for o in gecmis]),
-                 hide_index=True, use_container_width=True)
+                 hide_index=True, width="stretch")
 
 with st.expander(f"Popülasyon ({len(e.get('populasyon') or [])} sürüm)"):
-    st.dataframe(pd.DataFrame(e.get("populasyon") or []), hide_index=True, use_container_width=True)
+    st.dataframe(pd.DataFrame(e.get("populasyon") or []), hide_index=True, width="stretch")
 
 st.caption(YASAL_UYARI)

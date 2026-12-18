@@ -8,7 +8,9 @@ import streamlit as st
 
 from mesa import YASAL_UYARI, anahtarlar, yayin
 
-st.title("Veri kaynakları ve haber analizi")
+st.title("Veri ve haberler")
+st.caption("Haber skoru şu an canlı sinyale girmez; faktör modeli yalnız fiyat ve mali tablolara "
+           "bakar. Haberler bilgi amaçlı toplanır ve eski günlük modelin değişkenlerinde kullanılır.")
 
 ozet = yayin.oku_json("haber_ozet.json", None) or {}
 hat_durumu = {d["ad"]: d["tanimli"] for d in ozet.get("anahtarlar", [])}
@@ -32,7 +34,7 @@ for d in anahtarlar.durum():
         "Nereden alınır": d["nereden"],
     })
 if satirlar:
-    st.dataframe(pd.DataFrame(satirlar), hide_index=True, use_container_width=True)
+    st.dataframe(pd.DataFrame(satirlar), hide_index=True, width="stretch")
 else:
     st.info("Henüz tanımlı API anahtarı yok.")
 
@@ -41,7 +43,8 @@ if not ozet:
     st.info("Henüz haber toplanmadı. Hat ilk kez çalıştığında burada özet görünecek.")
 else:
     c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Son çalışma", str(ozet.get("tarih", "—"))[:16].replace("T", " "))
+    zaman = str(ozet.get("tarih", "—"))
+    c1.metric("Son çalışma", zaman[:10], help=zaman[:16].replace("T", " "))
     c2.metric("Toplanan başlık", ozet.get("toplanan", 0))
     c3.metric("Yeni analiz", ozet.get("yeni_analiz", 0))
     c4.metric("GDELT ton (gün)", ozet.get("gdelt_ton_gun", 0))
@@ -73,7 +76,7 @@ if haberler is not None and not haberler.empty:
                    "yayin_zamani": "Zaman", "kod": "Hisse", "yon": "Skor", "siddet": "Şiddet",
                    "olay": "Olay", "baslik": "Başlık", "kaynak": "Kaynak", "saglayici": "Analiz",
                    "url": "Bağlantı"}),
-        hide_index=True, use_container_width=True,
+        hide_index=True, width="stretch",
         column_config={"Bağlantı": st.column_config.LinkColumn(display_text="aç"),
                        "Skor": st.column_config.NumberColumn(format="%+.2f")})
     st.caption("Kapanıştan (18:00) sonra yayımlanan haber ertesi işlem gününün değişkenine yazılır.")

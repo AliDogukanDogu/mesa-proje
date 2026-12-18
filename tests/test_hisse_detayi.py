@@ -83,7 +83,7 @@ def test_plotly_skor_grafigi_veri_olusturma():
     fig = modul.plotly_skor_grafigi(gecmis, "ASELS")
 
     assert len(fig.data) == 1
-    assert fig.data[0].name == "Ayarlı Skor"
+    assert fig.data[0].name == "Skor"
     assert list(fig.data[0].y) == [0.20, 0.55, -0.15]
 
 

@@ -206,6 +206,16 @@ def gunluk_calistir() -> None:
     son_gun = tarihler.max()
 
     gunluk = yayin.oku_tablo("sinyaller.parquet", yerel=True)
+    model = ayarlar()["sinyal"].get("model", "kanit")
+    if gunluk is not None and not gunluk.empty:
+        # Model degistiyse eski modelin satirlari gunlukten cikar; son bir yil yeni modelle
+        # "geri hesap" olarak yeniden uretilir (ayni hissede iki farkli modelin skoru karismaz).
+        eski_model = gunluk["model"] if "model" in gunluk.columns else pd.Series("kanit", index=gunluk.index)
+        if (eski_model.fillna("kanit") != model).any():
+            print(f"  Sinyal gunlugu {model} modeline gore yeniden hesaplaniyor (son 1 yil)")
+            gunluk = gunluk.iloc[0:0]
+            with db.baglanti().begin() as baglan:
+                baglan.execute(text("DELETE FROM sinyal"))
     if gunluk is None or gunluk.empty:
         bas = son_gun - pd.Timedelta(days=365)
     else:
@@ -234,6 +244,7 @@ def gunluk_calistir() -> None:
                                            bas, son_gun, karne_listesi)
         bos_gunluk = gunluk is None or gunluk.empty
         yeni["kaynak"] = np.where((yeni["tarih"] < son_gun) & bos_gunluk, "geri hesap", "canlı")
+        yeni["model"] = model
     parcalar = [d for d in (gunluk, yeni) if d is not None and not d.empty]
     if parcalar:
         gunluk = (pd.concat(parcalar, ignore_index=True)

@@ -141,8 +141,21 @@ def ic_bozunma_grafigi(karneler: list[Any], secili_degisken: str | None = None) 
 
 def degisken_karneleri_sayfasi() -> None:
     """Degisken karneleri arayuzunu cizer."""
-    st.title("Değişken karneleri")
+    st.title("Değişken testleri (eski günlük model)")
+    st.info("Bu sayfa canlı sinyali ETKİLEMEZ. Eski günlük model 55 aday değişkeni 7 testlik bir "
+            "kanıt kapısından geçiriyordu; kapıyı geçemeyen değişken sinyale girmiyordu. Canlı "
+            "modelin faktörleri ve sınavı Faktörler sayfasında.")
     karneler = servis.karneler()
+    if karneler:
+        kararlar = pd.Series([k.karar.value if hasattr(k.karar, "value") else str(k.karar)
+                              for k in karneler]).value_counts()
+        c = st.columns(3)
+        c[0].metric("Aday değişken", len(karneler))
+        c[1].metric("7 testin hepsini geçen", int(kararlar.get("AKTIF", 0)))
+        c[2].metric("Reddedilen", int(kararlar.get("RED", 0)))
+        st.caption("Hiçbir değişkenin kapıyı geçememesi, eski modelin çoğu gün BEKLE vermesinin "
+                   "nedeniydi (SWOT Tur 3 ve 8). Motorun kendi sınavı: bilerek eklenen rastgele "
+                   "kontrol değişkeninin reddedilmesi beklenir.")
 
     tablo = karne_tablosu_olustur(karneler)
     if tablo.empty:
@@ -155,14 +168,17 @@ def degisken_karneleri_sayfasi() -> None:
                 "Ağırlık": "{:.4f}",
             }
         )
-        st.dataframe(stil_tablo, hide_index=True, use_container_width=True)
+        st.dataframe(stil_tablo, hide_index=True, width="stretch")
 
-        st.subheader("IC Bozunma Analizi")
-        secenekler = ["Tümü"] + [str(k.degisken_id) for k in karneler]
+        st.subheader("Tahmin gücünün vadeye göre değişimi")
+        st.caption("IC: değişken ile sonraki getiri arasındaki sıra korelasyonu. Piyasa geneli seriler "
+                   "(VIX, faiz) her hissede aynı değeri aldığı için uzun vadede yüksek görünebilir; "
+                   "bu yüzden tek tek incelenmeli.")
+        secenekler = [str(k.degisken_id) for k in karneler] + ["Tümü"]
         secim = st.selectbox("Değişken seçin", secenekler, format_func=okunur_ad)
         secili_kod = None if secim == "Tümü" else secim
         fig = ic_bozunma_grafigi(karneler, secili_kod)
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
     st.caption(YASAL_UYARI)
 
