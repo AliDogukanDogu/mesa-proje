@@ -1,0 +1,2469 @@
+[
+  {
+    "degisken_id": "z_sapma_20",
+    "ic": -0.019244,
+    "q_degeri": 0.362927,
+    "istikrar": 0.295073,
+    "isaret_tutarlilik": 0.625,
+    "en_iyi_ufuk": 5,
+    "rejim_ic": {
+      "vix<20": -0.021798,
+      "vix20-30": -0.018657,
+      "vix>30": -0.013268,
+      "yatay": -0.002404,
+      "boga": -0.027263,
+      "ayi": -0.029966
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": false,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": false,
+      "Test 5": false,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": -0.01837,
+      "5G": -0.025153,
+      "10G": -0.019244,
+      "20G": 8.8e-05,
+      "60G": 0.008205
+    },
+    "son_ic": 0.037406,
+    "bozulma": false,
+    "golge": false,
+    "gozlem_gun": 2985,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "z_sapma_5",
+    "ic": -0.036171,
+    "q_degeri": 0.010998,
+    "istikrar": 0.721095,
+    "isaret_tutarlilik": 0.791667,
+    "en_iyi_ufuk": 10,
+    "rejim_ic": {
+      "vix<20": -0.039328,
+      "vix20-30": -0.028948,
+      "vix>30": -0.027384,
+      "yatay": -0.035695,
+      "boga": -0.037854,
+      "ayi": -0.049342
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "IZLEME",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": true,
+      "Test 2": false,
+      "Test 3": true,
+      "Test 4": true,
+      "Test 5": true,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": -0.021539,
+      "5G": -0.034267,
+      "10G": -0.036171,
+      "20G": -0.01999,
+      "60G": -0.003746
+    },
+    "son_ic": -0.016828,
+    "bozulma": true,
+    "golge": false,
+    "gozlem_gun": 3000,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "z_sapma_60",
+    "ic": -0.009529,
+    "q_degeri": 0.721396,
+    "istikrar": 0.173374,
+    "isaret_tutarlilik": 0.541667,
+    "en_iyi_ufuk": 5,
+    "rejim_ic": {
+      "vix<20": -0.010784,
+      "vix20-30": -0.007987,
+      "vix>30": -0.030978,
+      "boga": -0.015493,
+      "yatay": 0.012577,
+      "ayi": -0.018747
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": false,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": false,
+      "Test 5": true,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": -0.014526,
+      "5G": -0.015524,
+      "10G": -0.009529,
+      "20G": -0.000748,
+      "60G": 0.00082
+    },
+    "son_ic": -0.003585,
+    "bozulma": false,
+    "golge": false,
+    "gozlem_gun": 2945,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "getiri_5g",
+    "ic": -0.031024,
+    "q_degeri": 0.014664,
+    "istikrar": 0.490239,
+    "isaret_tutarlilik": 0.75,
+    "en_iyi_ufuk": 5,
+    "rejim_ic": {
+      "vix<20": -0.028662,
+      "vix20-30": -0.034009,
+      "vix>30": -0.073712,
+      "yatay": -0.024558,
+      "boga": -0.032966,
+      "ayi": -0.053957
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "IZLEME",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": true,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": true,
+      "Test 5": true,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": -0.028606,
+      "5G": -0.036556,
+      "10G": -0.031024,
+      "20G": -0.012979,
+      "60G": 0.006521
+    },
+    "son_ic": 0.03249,
+    "bozulma": true,
+    "golge": false,
+    "gozlem_gun": 2999,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "momentum_12_1",
+    "ic": 0.03819,
+    "q_degeri": 0.0707,
+    "istikrar": 0.477139,
+    "isaret_tutarlilik": 0.681818,
+    "en_iyi_ufuk": 60,
+    "rejim_ic": {
+      "vix20-30": 0.013028,
+      "vix<20": 0.041639,
+      "vix>30": 0.104521,
+      "boga": 0.063539,
+      "yatay": 0.006955,
+      "ayi": 0.026677
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": true,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": true,
+      "Test 5": true,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": 0.010512,
+      "5G": 0.028206,
+      "10G": 0.03819,
+      "20G": 0.046347,
+      "60G": 0.084817
+    },
+    "son_ic": 0.049438,
+    "bozulma": false,
+    "golge": false,
+    "gozlem_gun": 2752,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "z_sapma_250",
+    "ic": 0.0009,
+    "q_degeri": 1.0,
+    "istikrar": 0.004753,
+    "isaret_tutarlilik": 0.454545,
+    "en_iyi_ufuk": 60,
+    "rejim_ic": {
+      "vix20-30": -0.023021,
+      "vix<20": 0.007703,
+      "vix>30": 0.021203,
+      "boga": -0.006112,
+      "yatay": 0.018277,
+      "ayi": 0.001796
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": false,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": true,
+      "Test 5": false,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": -0.007028,
+      "5G": -0.004132,
+      "10G": 0.0009,
+      "20G": 0.01222,
+      "60G": 0.033265
+    },
+    "son_ic": -0.055121,
+    "bozulma": false,
+    "golge": false,
+    "gozlem_gun": 2755,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "rsi_14",
+    "ic": -0.017257,
+    "q_degeri": 0.501971,
+    "istikrar": 0.270764,
+    "isaret_tutarlilik": 0.625,
+    "en_iyi_ufuk": 5,
+    "rejim_ic": {
+      "vix<20": -0.018541,
+      "vix20-30": -0.016349,
+      "vix>30": -0.040562,
+      "yatay": 0.001299,
+      "boga": -0.02912,
+      "ayi": -0.026701
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": false,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": false,
+      "Test 5": true,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": -0.020254,
+      "5G": -0.021743,
+      "10G": -0.017257,
+      "20G": 0.000686,
+      "60G": 0.014871
+    },
+    "son_ic": 0.015071,
+    "bozulma": false,
+    "golge": false,
+    "gozlem_gun": 2990,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "bollinger_konum",
+    "ic": -0.019244,
+    "q_degeri": 0.362927,
+    "istikrar": 0.295073,
+    "isaret_tutarlilik": 0.625,
+    "en_iyi_ufuk": 5,
+    "rejim_ic": {
+      "vix<20": -0.021798,
+      "vix20-30": -0.018657,
+      "vix>30": -0.013268,
+      "yatay": -0.002404,
+      "boga": -0.027263,
+      "ayi": -0.029966
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": false,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": false,
+      "Test 5": false,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": -0.01837,
+      "5G": -0.025153,
+      "10G": -0.019244,
+      "20G": 8.8e-05,
+      "60G": 0.008205
+    },
+    "son_ic": 0.037406,
+    "bozulma": false,
+    "golge": false,
+    "gozlem_gun": 2985,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "hacim_oran",
+    "ic": -0.009253,
+    "q_degeri": 0.591294,
+    "istikrar": 0.391798,
+    "isaret_tutarlilik": 0.708333,
+    "en_iyi_ufuk": 1,
+    "rejim_ic": {
+      "vix<20": -0.008804,
+      "vix20-30": 0.001988,
+      "vix>30": -0.05353,
+      "yatay": -0.017703,
+      "boga": -0.00435,
+      "ayi": -0.026156
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": false,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": false,
+      "Test 5": true,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": -0.010072,
+      "5G": -0.005999,
+      "10G": -0.009253,
+      "20G": -0.004721,
+      "60G": -0.006261
+    },
+    "son_ic": -0.022622,
+    "bozulma": false,
+    "golge": false,
+    "gozlem_gun": 2985,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "vix_seviye",
+    "ic": -0.027155,
+    "q_degeri": 0.721396,
+    "istikrar": 0.278577,
+    "isaret_tutarlilik": 0.666667,
+    "en_iyi_ufuk": 20,
+    "rejim_ic": {
+      "vix<20": -0.081739,
+      "vix20-30": -0.050793,
+      "vix>30": -0.234304,
+      "yatay": -0.009559,
+      "boga": -0.081854,
+      "ayi": 0.016742
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": false,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": true,
+      "Test 5": true,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": -0.024233,
+      "5G": -0.019424,
+      "10G": -0.027155,
+      "20G": -0.033072,
+      "60G": -0.008922
+    },
+    "son_ic": 0.036626,
+    "bozulma": false,
+    "golge": false,
+    "gozlem_gun": 3004,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "vix_5g",
+    "ic": -0.009418,
+    "q_degeri": 0.895797,
+    "istikrar": 0.001982,
+    "isaret_tutarlilik": 0.583333,
+    "en_iyi_ufuk": 1,
+    "rejim_ic": {
+      "vix<20": 0.004937,
+      "vix20-30": -0.072405,
+      "vix>30": -0.14926,
+      "yatay": 0.022575,
+      "boga": -0.01181,
+      "ayi": -0.044631
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": false,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": true,
+      "Test 5": true,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": -0.048242,
+      "5G": -0.015606,
+      "10G": -0.009418,
+      "20G": -0.043131,
+      "60G": -0.01046
+    },
+    "son_ic": 0.064925,
+    "bozulma": false,
+    "golge": false,
+    "gozlem_gun": 2999,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "dxy_20g",
+    "ic": -0.04078,
+    "q_degeri": 0.626325,
+    "istikrar": 0.24973,
+    "isaret_tutarlilik": 0.541667,
+    "en_iyi_ufuk": 20,
+    "rejim_ic": {
+      "vix<20": -0.064477,
+      "vix20-30": -0.059829,
+      "vix>30": 0.306771,
+      "yatay": 0.017698,
+      "boga": -0.08201,
+      "ayi": -0.002157
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": true,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": true,
+      "Test 5": true,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": -0.008012,
+      "5G": -0.018091,
+      "10G": -0.04078,
+      "20G": -0.058995,
+      "60G": -0.001123
+    },
+    "son_ic": 0.080907,
+    "bozulma": true,
+    "golge": false,
+    "gozlem_gun": 2984,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "abd10y_20g",
+    "ic": -0.032237,
+    "q_degeri": 0.704674,
+    "istikrar": 0.128764,
+    "isaret_tutarlilik": 0.583333,
+    "en_iyi_ufuk": 10,
+    "rejim_ic": {
+      "vix<20": -0.035311,
+      "vix20-30": -0.077622,
+      "vix>30": 0.149778,
+      "yatay": -0.041982,
+      "boga": -0.020708,
+      "ayi": -0.035073
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": true,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": true,
+      "Test 5": true,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": -0.007735,
+      "5G": -0.024845,
+      "10G": -0.032237,
+      "20G": -0.012856,
+      "60G": 0.009663
+    },
+    "son_ic": 0.038301,
+    "bozulma": true,
+    "golge": false,
+    "gozlem_gun": 2984,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "brent_1h",
+    "ic": -0.007981,
+    "q_degeri": 0.909709,
+    "istikrar": 0.024465,
+    "isaret_tutarlilik": 0.5,
+    "en_iyi_ufuk": 60,
+    "rejim_ic": {
+      "vix<20": -0.025231,
+      "vix20-30": -0.011305,
+      "vix>30": 0.243118,
+      "yatay": 0.021404,
+      "boga": -0.033983,
+      "ayi": 0.021237
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": false,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": false,
+      "Test 5": true,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": 0.017484,
+      "5G": 0.004089,
+      "10G": -0.007981,
+      "20G": 0.003895,
+      "60G": -0.017539
+    },
+    "son_ic": -0.112923,
+    "bozulma": false,
+    "golge": false,
+    "gozlem_gun": 2999,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "altin_1h",
+    "ic": -0.018134,
+    "q_degeri": 0.721396,
+    "istikrar": 0.188056,
+    "isaret_tutarlilik": 0.541667,
+    "en_iyi_ufuk": 5,
+    "rejim_ic": {
+      "vix<20": -0.012763,
+      "vix20-30": -0.064534,
+      "vix>30": 0.057772,
+      "yatay": -0.016597,
+      "boga": -0.009445,
+      "ayi": -0.058855
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": false,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": false,
+      "Test 5": true,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": -0.014032,
+      "5G": -0.025865,
+      "10G": -0.018134,
+      "20G": 0.008324,
+      "60G": -0.012644
+    },
+    "son_ic": -0.17877,
+    "bozulma": false,
+    "golge": false,
+    "gozlem_gun": 2999,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "bakir_1h",
+    "ic": 0.040909,
+    "q_degeri": 0.422992,
+    "istikrar": 0.338645,
+    "isaret_tutarlilik": 0.666667,
+    "en_iyi_ufuk": 20,
+    "rejim_ic": {
+      "vix<20": 0.031609,
+      "vix20-30": 0.060452,
+      "vix>30": 0.083168,
+      "yatay": -0.018945,
+      "boga": 0.076868,
+      "ayi": 0.033642
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": true,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": true,
+      "Test 5": true,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": 0.024452,
+      "5G": 0.029668,
+      "10G": 0.040909,
+      "20G": 0.04956,
+      "60G": 0.030449
+    },
+    "son_ic": -0.15345,
+    "bozulma": true,
+    "golge": false,
+    "gozlem_gun": 2999,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "beta_60",
+    "ic": 0.016151,
+    "q_degeri": 0.622244,
+    "istikrar": 0.215994,
+    "isaret_tutarlilik": 0.625,
+    "en_iyi_ufuk": 20,
+    "rejim_ic": {
+      "vix<20": 0.011306,
+      "vix20-30": 0.016676,
+      "vix>30": 0.084295,
+      "boga": 0.015787,
+      "yatay": 0.027884,
+      "ayi": -0.003436
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": false,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": false,
+      "Test 5": true,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": 0.003005,
+      "5G": 0.01234,
+      "10G": 0.016151,
+      "20G": 0.016889,
+      "60G": 0.009539
+    },
+    "son_ic": 0.014815,
+    "bozulma": false,
+    "golge": false,
+    "gozlem_gun": 2944,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "macd_hist",
+    "ic": -0.030761,
+    "q_degeri": 0.0707,
+    "istikrar": 0.413976,
+    "isaret_tutarlilik": 0.625,
+    "en_iyi_ufuk": 5,
+    "rejim_ic": {
+      "vix<20": -0.024805,
+      "vix20-30": -0.037705,
+      "vix>30": -0.086923,
+      "yatay": -0.019799,
+      "boga": -0.034118,
+      "ayi": -0.034628
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": true,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": true,
+      "Test 5": true,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": -0.029309,
+      "5G": -0.038834,
+      "10G": -0.030761,
+      "20G": -0.007278,
+      "60G": -0.008075
+    },
+    "son_ic": 0.064016,
+    "bozulma": true,
+    "golge": false,
+    "gozlem_gun": 2971,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "stokastik_k",
+    "ic": -0.016935,
+    "q_degeri": 0.417916,
+    "istikrar": 0.258632,
+    "isaret_tutarlilik": 0.625,
+    "en_iyi_ufuk": 5,
+    "rejim_ic": {
+      "vix<20": -0.014991,
+      "vix20-30": -0.024129,
+      "vix>30": -0.039197,
+      "yatay": -0.002358,
+      "boga": -0.024754,
+      "ayi": -0.02945
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": false,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": false,
+      "Test 5": true,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": -0.021968,
+      "5G": -0.025267,
+      "10G": -0.016935,
+      "20G": 0.001837,
+      "60G": 0.009493
+    },
+    "son_ic": 0.053812,
+    "bozulma": false,
+    "golge": false,
+    "gozlem_gun": 2991,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "adx_yon",
+    "ic": -0.008095,
+    "q_degeri": 0.721396,
+    "istikrar": 0.182907,
+    "isaret_tutarlilik": 0.625,
+    "en_iyi_ufuk": 5,
+    "rejim_ic": {
+      "vix<20": -0.012335,
+      "vix20-30": -0.000353,
+      "vix>30": -0.022433,
+      "yatay": 0.004639,
+      "boga": -0.017998,
+      "ayi": -0.012087
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": false,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": false,
+      "Test 5": false,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": -0.016985,
+      "5G": -0.020472,
+      "10G": -0.008095,
+      "20G": 0.002922,
+      "60G": 0.012799
+    },
+    "son_ic": 0.01456,
+    "bozulma": false,
+    "golge": false,
+    "gozlem_gun": 2978,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "atr_oran",
+    "ic": -0.012547,
+    "q_degeri": 0.70186,
+    "istikrar": 0.206152,
+    "isaret_tutarlilik": 0.583333,
+    "en_iyi_ufuk": 60,
+    "rejim_ic": {
+      "vix<20": -0.015608,
+      "vix20-30": -0.009958,
+      "vix>30": 0.015657,
+      "yatay": -0.020655,
+      "boga": 0.00615,
+      "ayi": -0.033152
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": false,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": false,
+      "Test 5": true,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": -0.012497,
+      "5G": -0.011421,
+      "10G": -0.012547,
+      "20G": -0.009985,
+      "60G": 0.020495
+    },
+    "son_ic": -0.046324,
+    "bozulma": false,
+    "golge": false,
+    "gozlem_gun": 2991,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "sma_50_200",
+    "ic": 0.00416,
+    "q_degeri": 0.909709,
+    "istikrar": 0.012682,
+    "isaret_tutarlilik": 0.478261,
+    "en_iyi_ufuk": 60,
+    "rejim_ic": {
+      "vix<20": 0.007145,
+      "vix20-30": -0.022482,
+      "vix>30": 0.080435,
+      "yatay": 0.010033,
+      "boga": 0.010166,
+      "ayi": -0.020889
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": false,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": true,
+      "Test 5": true,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": -0.002084,
+      "5G": 0.000339,
+      "10G": 0.00416,
+      "20G": 0.009776,
+      "60G": 0.038493
+    },
+    "son_ic": -0.136574,
+    "bozulma": false,
+    "golge": false,
+    "gozlem_gun": 2805,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "kar_getirisi",
+    "ic": 0.023792,
+    "q_degeri": 0.362927,
+    "istikrar": 0.253171,
+    "isaret_tutarlilik": 0.541667,
+    "en_iyi_ufuk": 10,
+    "rejim_ic": {
+      "vix<20": 0.014121,
+      "vix20-30": 0.038966,
+      "vix>30": 0.087223,
+      "boga": 0.027971,
+      "yatay": 0.029046,
+      "ayi": 0.003309
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": false,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": false,
+      "Test 5": true,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": 0.01469,
+      "5G": 0.020609,
+      "10G": 0.023792,
+      "20G": 0.020066,
+      "60G": 0.010124
+    },
+    "son_ic": 0.051818,
+    "bozulma": false,
+    "golge": false,
+    "gozlem_gun": 2952,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "defter_piyasa",
+    "ic": -0.01073,
+    "q_degeri": 0.721396,
+    "istikrar": 0.138585,
+    "isaret_tutarlilik": 0.583333,
+    "en_iyi_ufuk": 60,
+    "rejim_ic": {
+      "vix<20": -0.019126,
+      "vix20-30": 0.028347,
+      "vix>30": -0.045711,
+      "yatay": -0.013441,
+      "boga": -0.013069,
+      "ayi": -0.009567
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": false,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": true,
+      "Test 5": true,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": 0.004307,
+      "5G": -0.004573,
+      "10G": -0.01073,
+      "20G": -0.019283,
+      "60G": -0.038933
+    },
+    "son_ic": 0.006502,
+    "bozulma": false,
+    "golge": false,
+    "gozlem_gun": 3004,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "roe",
+    "ic": 0.01695,
+    "q_degeri": 0.591294,
+    "istikrar": 0.287532,
+    "isaret_tutarlilik": 0.666667,
+    "en_iyi_ufuk": 10,
+    "rejim_ic": {
+      "vix<20": 0.012663,
+      "vix20-30": 0.007892,
+      "vix>30": 0.090962,
+      "boga": 0.019766,
+      "yatay": 0.022591,
+      "ayi": 0.001144
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": false,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": false,
+      "Test 5": true,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": 0.006015,
+      "5G": 0.013257,
+      "10G": 0.01695,
+      "20G": 0.014161,
+      "60G": 0.004639
+    },
+    "son_ic": 0.055488,
+    "bozulma": false,
+    "golge": false,
+    "gozlem_gun": 2925,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "kar_buyume",
+    "ic": 0.014979,
+    "q_degeri": 0.70186,
+    "istikrar": 0.185432,
+    "isaret_tutarlilik": 0.47619,
+    "en_iyi_ufuk": 10,
+    "rejim_ic": {
+      "vix<20": 0.004086,
+      "vix20-30": 0.027944,
+      "vix>30": 0.083465,
+      "yatay": 0.044529,
+      "boga": 0.004,
+      "ayi": -0.004705
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": false,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": false,
+      "Test 5": true,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": 0.005764,
+      "5G": 0.010282,
+      "10G": 0.014979,
+      "20G": 0.009188,
+      "60G": -0.004666
+    },
+    "son_ic": 0.051442,
+    "bozulma": false,
+    "golge": false,
+    "gozlem_gun": 2664,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "satis_buyume",
+    "ic": 0.043574,
+    "q_degeri": 0.014664,
+    "istikrar": 0.734603,
+    "isaret_tutarlilik": 0.714286,
+    "en_iyi_ufuk": 20,
+    "rejim_ic": {
+      "vix<20": 0.031345,
+      "vix20-30": 0.063304,
+      "vix>30": 0.104314,
+      "yatay": 0.050991,
+      "boga": 0.062808,
+      "ayi": -0.013932
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "IZLEME",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": true,
+      "Test 2": false,
+      "Test 3": true,
+      "Test 4": true,
+      "Test 5": true,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": 0.016154,
+      "5G": 0.029537,
+      "10G": 0.043574,
+      "20G": 0.053797,
+      "60G": 0.039588
+    },
+    "son_ic": -0.013032,
+    "bozulma": true,
+    "golge": false,
+    "gozlem_gun": 2664,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "sektor_goreli_20g",
+    "ic": -0.042413,
+    "q_degeri": 0.065987,
+    "istikrar": 0.530451,
+    "isaret_tutarlilik": 0.708333,
+    "en_iyi_ufuk": 5,
+    "rejim_ic": {
+      "vix<20": -0.049437,
+      "vix20-30": -0.019977,
+      "vix>30": -0.066777,
+      "yatay": -0.043666,
+      "boga": -0.047993,
+      "ayi": -0.006591
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": true,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": true,
+      "Test 5": true,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": -0.023968,
+      "5G": -0.04323,
+      "10G": -0.042413,
+      "20G": -0.035325,
+      "60G": -0.034351
+    },
+    "son_ic": -0.079299,
+    "bozulma": false,
+    "golge": false,
+    "gozlem_gun": 2984,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "sektor_momentum_60g",
+    "ic": 0.000739,
+    "q_degeri": 1.0,
+    "istikrar": 0.021539,
+    "isaret_tutarlilik": 0.541667,
+    "en_iyi_ufuk": 60,
+    "rejim_ic": {
+      "vix<20": -0.022495,
+      "vix20-30": 0.037948,
+      "vix>30": 0.111433,
+      "boga": -0.005062,
+      "yatay": 0.015549,
+      "ayi": -0.017483
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": false,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": false,
+      "Test 5": true,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": 0.010787,
+      "5G": 0.000299,
+      "10G": 0.000739,
+      "20G": 0.001765,
+      "60G": -0.011649
+    },
+    "son_ic": -0.205541,
+    "bozulma": false,
+    "golge": false,
+    "gozlem_gun": 2944,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "fin_faiz_deg",
+    "ic": 0.277326,
+    "q_degeri": 0.0707,
+    "istikrar": 0.89361,
+    "isaret_tutarlilik": 0.8,
+    "en_iyi_ufuk": 60,
+    "rejim_ic": {
+      "vix<20": 0.253752,
+      "vix20-30": 0.527731,
+      "boga": 0.255647,
+      "yatay": 0.23434,
+      "ayi": 0.259531
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": true,
+      "Test 2": false,
+      "Test 3": true,
+      "Test 4": true,
+      "Test 5": true,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": 0.081839,
+      "5G": 0.178852,
+      "10G": 0.277326,
+      "20G": 0.441735,
+      "60G": 0.560385
+    },
+    "son_ic": 0.284477,
+    "bozulma": false,
+    "golge": false,
+    "gozlem_gun": 595,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "fin_net_faiz_marji",
+    "ic": -0.037526,
+    "q_degeri": 0.704674,
+    "istikrar": 0.275769,
+    "isaret_tutarlilik": 0.652174,
+    "en_iyi_ufuk": 20,
+    "rejim_ic": {
+      "vix<20": -0.058624,
+      "vix20-30": 0.00532,
+      "vix>30": 0.083206,
+      "boga": -0.010557,
+      "yatay": -0.00216,
+      "ayi": -0.145236
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": true,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": true,
+      "Test 5": true,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": -0.01391,
+      "5G": -0.026732,
+      "10G": -0.037526,
+      "20G": -0.047764,
+      "60G": -0.01583
+    },
+    "son_ic": 0.01743,
+    "bozulma": true,
+    "golge": false,
+    "gozlem_gun": 2924,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "fin_usdtry_20g",
+    "ic": -0.001709,
+    "q_degeri": 1.0,
+    "istikrar": 0.311747,
+    "isaret_tutarlilik": 0.791667,
+    "en_iyi_ufuk": 60,
+    "rejim_ic": {
+      "vix<20": 0.014205,
+      "vix20-30": -0.01957,
+      "vix>30": -0.158021,
+      "yatay": -0.105743,
+      "boga": 0.077112,
+      "ayi": -0.160901
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": false,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": true,
+      "Test 5": true,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": 0.00104,
+      "5G": 0.010408,
+      "10G": -0.001709,
+      "20G": 0.008221,
+      "60G": 0.07492
+    },
+    "son_ic": 0.041025,
+    "bozulma": false,
+    "golge": false,
+    "gozlem_gun": 2983,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "hold_banka_20g",
+    "ic": 0.001968,
+    "q_degeri": 1.0,
+    "istikrar": 0.436513,
+    "isaret_tutarlilik": 0.652174,
+    "en_iyi_ufuk": 60,
+    "rejim_ic": {
+      "vix<20": 0.009363,
+      "vix20-30": -0.000666,
+      "vix>30": 0.043884,
+      "yatay": -0.042716,
+      "boga": 0.045322,
+      "ayi": 0.086612
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": false,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": true,
+      "Test 5": true,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": 0.020154,
+      "5G": 0.018512,
+      "10G": 0.001968,
+      "20G": 0.00483,
+      "60G": -0.070796
+    },
+    "son_ic": 0.006135,
+    "bozulma": false,
+    "golge": false,
+    "gozlem_gun": 2983,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "ulas_brent_20g",
+    "ic": 0.003154,
+    "q_degeri": 1.0,
+    "istikrar": 0.081216,
+    "isaret_tutarlilik": 0.478261,
+    "en_iyi_ufuk": 60,
+    "rejim_ic": {
+      "vix<20": -0.002511,
+      "vix20-30": 0.022031,
+      "vix>30": -0.038057,
+      "yatay": 0.003021,
+      "boga": 0.028002,
+      "ayi": -0.015586
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": false,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": true,
+      "Test 5": false,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": 0.010994,
+      "5G": 0.010405,
+      "10G": 0.003154,
+      "20G": -0.062792,
+      "60G": -0.104443
+    },
+    "son_ic": 0.235952,
+    "bozulma": false,
+    "golge": false,
+    "gozlem_gun": 2984,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "ulas_usdtry_20g",
+    "ic": 0.024075,
+    "q_degeri": 0.829065,
+    "istikrar": 0.230603,
+    "isaret_tutarlilik": 0.652174,
+    "en_iyi_ufuk": 60,
+    "rejim_ic": {
+      "vix<20": 0.060453,
+      "vix20-30": -0.114023,
+      "vix>30": 0.113087,
+      "yatay": 0.070196,
+      "boga": 0.021511,
+      "ayi": -0.071499
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": false,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": true,
+      "Test 5": true,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": 0.010479,
+      "5G": 0.032953,
+      "10G": 0.024075,
+      "20G": 0.035971,
+      "60G": 0.047562
+    },
+    "son_ic": 0.227068,
+    "bozulma": false,
+    "golge": false,
+    "gozlem_gun": 2984,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "enerji_crack_20g",
+    "ic": -0.033769,
+    "q_degeri": 0.721396,
+    "istikrar": 0.07541,
+    "isaret_tutarlilik": 0.391304,
+    "en_iyi_ufuk": 20,
+    "rejim_ic": {
+      "vix<20": 0.020824,
+      "vix20-30": -0.130008,
+      "vix>30": -0.284318,
+      "yatay": -0.044728,
+      "boga": -0.04214,
+      "ayi": 0.013836
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": true,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": true,
+      "Test 5": true,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": -0.007172,
+      "5G": -0.018786,
+      "10G": -0.033769,
+      "20G": -0.039024,
+      "60G": -0.002528
+    },
+    "son_ic": -0.182138,
+    "bozulma": false,
+    "golge": false,
+    "gozlem_gun": 2983,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "enerji_brent_20g",
+    "ic": 0.003964,
+    "q_degeri": 1.0,
+    "istikrar": 0.043702,
+    "isaret_tutarlilik": 0.434783,
+    "en_iyi_ufuk": 60,
+    "rejim_ic": {
+      "vix<20": -0.003144,
+      "vix20-30": 0.008992,
+      "vix>30": -0.017021,
+      "yatay": -0.027796,
+      "boga": 0.067736,
+      "ayi": -0.11464
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": false,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": true,
+      "Test 5": true,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": 0.013399,
+      "5G": 0.00032,
+      "10G": 0.003964,
+      "20G": -0.012846,
+      "60G": -0.031149
+    },
+    "son_ic": -0.01973,
+    "bozulma": false,
+    "golge": false,
+    "gozlem_gun": 2983,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "metal_hrc_20g",
+    "ic": 0.035779,
+    "q_degeri": 0.721396,
+    "istikrar": 0.100955,
+    "isaret_tutarlilik": 0.608696,
+    "en_iyi_ufuk": 20,
+    "rejim_ic": {
+      "vix<20": 0.034726,
+      "vix20-30": 0.014846,
+      "vix>30": -0.027435,
+      "yatay": 0.108399,
+      "boga": 0.074623,
+      "ayi": -0.196822
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": true,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": true,
+      "Test 5": true,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": 0.012635,
+      "5G": 0.024255,
+      "10G": 0.035779,
+      "20G": 0.056418,
+      "60G": 0.041352
+    },
+    "son_ic": -0.167693,
+    "bozulma": true,
+    "golge": false,
+    "gozlem_gun": 2984,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "imalat_eurtry_20g",
+    "ic": 0.03839,
+    "q_degeri": 0.704674,
+    "istikrar": 0.281143,
+    "isaret_tutarlilik": 0.666667,
+    "en_iyi_ufuk": 60,
+    "rejim_ic": {
+      "vix<20": 0.081352,
+      "vix20-30": -0.062196,
+      "vix>30": -0.144785,
+      "yatay": 0.049185,
+      "boga": 0.043881,
+      "ayi": -0.070849
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": true,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": true,
+      "Test 5": true,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": 0.010685,
+      "5G": 0.029382,
+      "10G": 0.03839,
+      "20G": 0.044126,
+      "60G": 0.095015
+    },
+    "son_ic": -0.024428,
+    "bozulma": true,
+    "golge": false,
+    "gozlem_gun": 2984,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "imalat_gaz_20g",
+    "ic": -0.025115,
+    "q_degeri": 0.837483,
+    "istikrar": 0.220098,
+    "isaret_tutarlilik": 0.625,
+    "en_iyi_ufuk": 60,
+    "rejim_ic": {
+      "vix<20": -0.050002,
+      "vix>30": 0.004388,
+      "vix20-30": 0.039327,
+      "boga": -0.000981,
+      "yatay": 0.099504,
+      "ayi": -0.214972
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": false,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": true,
+      "Test 5": true,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": -0.002676,
+      "5G": -0.022478,
+      "10G": -0.025115,
+      "20G": 0.011129,
+      "60G": 0.03334
+    },
+    "son_ic": -0.045626,
+    "bozulma": false,
+    "golge": false,
+    "gozlem_gun": 1992,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "savunma_kuresel_20g",
+    "ic": -0.015123,
+    "q_degeri": 0.909709,
+    "istikrar": 0.0,
+    "isaret_tutarlilik": 0.0,
+    "en_iyi_ufuk": 60,
+    "rejim_ic": {
+      "vix<20": -0.073219,
+      "vix20-30": 0.154827,
+      "vix>30": 0.029986,
+      "yatay": 0.019592,
+      "boga": 0.008255,
+      "ayi": -0.15584
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": false,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": false,
+      "Test 5": true,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": 0.004905,
+      "5G": -0.008146,
+      "10G": -0.015123,
+      "20G": 0.007995,
+      "60G": -0.017088
+    },
+    "son_ic": -0.373225,
+    "bozulma": false,
+    "golge": false,
+    "gozlem_gun": 2983,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "tuketim_guven_deg",
+    "ic": -0.044605,
+    "q_degeri": 0.704674,
+    "istikrar": 0.0,
+    "isaret_tutarlilik": 0.0,
+    "en_iyi_ufuk": 60,
+    "rejim_ic": {
+      "vix<20": -0.078542,
+      "vix20-30": 0.007685,
+      "vix>30": 0.106828,
+      "boga": -0.020366,
+      "yatay": -0.087598,
+      "ayi": -0.042546
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": true,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": true,
+      "Test 5": true,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": -0.011854,
+      "5G": -0.035399,
+      "10G": -0.044605,
+      "20G": -0.029326,
+      "60G": 0.067569
+    },
+    "son_ic": -0.057289,
+    "bozulma": false,
+    "golge": false,
+    "gozlem_gun": 2944,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "iletisim_tufe_deg",
+    "ic": -0.026338,
+    "q_degeri": 0.829065,
+    "istikrar": 0.141362,
+    "isaret_tutarlilik": 0.478261,
+    "en_iyi_ufuk": 10,
+    "rejim_ic": {
+      "vix<20": -0.005952,
+      "vix20-30": -0.063089,
+      "vix>30": -0.263923,
+      "boga": -0.1096,
+      "yatay": 0.102975,
+      "ayi": 0.00523
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": false,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": false,
+      "Test 5": true,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": -0.003145,
+      "5G": -0.021281,
+      "10G": -0.026338,
+      "20G": -0.011239,
+      "60G": 0.019165
+    },
+    "son_ic": 0.005408,
+    "bozulma": false,
+    "golge": false,
+    "gozlem_gun": 2943,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "insaat_brent_20g",
+    "ic": 0.012962,
+    "q_degeri": 0.909709,
+    "istikrar": 0.075338,
+    "isaret_tutarlilik": 0.521739,
+    "en_iyi_ufuk": 60,
+    "rejim_ic": {
+      "vix<20": 0.000906,
+      "vix20-30": 0.005117,
+      "vix>30": 0.242433,
+      "yatay": 0.019077,
+      "boga": 0.038005,
+      "ayi": 0.011515
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": false,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": true,
+      "Test 5": true,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": 0.010739,
+      "5G": 0.016661,
+      "10G": 0.012962,
+      "20G": 0.004438,
+      "60G": -0.07598
+    },
+    "son_ic": -0.048294,
+    "bozulma": false,
+    "golge": false,
+    "gozlem_gun": 2983,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "politika_faizi_deg",
+    "ic": 0.08538,
+    "q_degeri": 0.567487,
+    "istikrar": 0.29769,
+    "isaret_tutarlilik": 0.833333,
+    "en_iyi_ufuk": 60,
+    "rejim_ic": {
+      "vix20-30": 0.311998,
+      "vix<20": 0.06621,
+      "vix>30": -0.15176,
+      "yatay": -0.038471,
+      "boga": 0.110598,
+      "ayi": 0.154711
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": true,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": true,
+      "Test 5": true,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": 0.02937,
+      "5G": 0.061738,
+      "10G": 0.08538,
+      "20G": 0.137267,
+      "60G": 0.174221
+    },
+    "son_ic": 0.046864,
+    "bozulma": false,
+    "golge": false,
+    "gozlem_gun": 671,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "reel_faiz",
+    "ic": 0.090196,
+    "q_degeri": 0.622244,
+    "istikrar": 0.159211,
+    "isaret_tutarlilik": 0.166667,
+    "en_iyi_ufuk": 60,
+    "rejim_ic": {
+      "vix20-30": 0.058207,
+      "vix<20": 0.096163,
+      "vix>30": 0.116688,
+      "ayi": -0.16286,
+      "yatay": -0.167477,
+      "boga": 0.275028
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": true,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": true,
+      "Test 5": true,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": 0.02153,
+      "5G": 0.068837,
+      "10G": 0.090196,
+      "20G": 0.158447,
+      "60G": 0.244057
+    },
+    "son_ic": 0.113239,
+    "bozulma": false,
+    "golge": false,
+    "gozlem_gun": 656,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "tufe_deg",
+    "ic": 0.029074,
+    "q_degeri": 0.721396,
+    "istikrar": 0.10722,
+    "isaret_tutarlilik": 0.666667,
+    "en_iyi_ufuk": 20,
+    "rejim_ic": {
+      "vix<20": 0.063682,
+      "vix20-30": -0.062895,
+      "vix>30": -0.118687,
+      "yatay": 0.068011,
+      "boga": 0.024273,
+      "ayi": 0.012635
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": false,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": true,
+      "Test 5": true,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": 0.018903,
+      "5G": 0.028315,
+      "10G": 0.029074,
+      "20G": 0.041629,
+      "60G": -0.002386
+    },
+    "son_ic": 0.065437,
+    "bozulma": false,
+    "golge": false,
+    "gozlem_gun": 3004,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "usdtry_20g",
+    "ic": 0.023897,
+    "q_degeri": 0.721396,
+    "istikrar": 0.36652,
+    "isaret_tutarlilik": 0.791667,
+    "en_iyi_ufuk": 60,
+    "rejim_ic": {
+      "vix<20": 0.052646,
+      "vix20-30": -0.054436,
+      "vix>30": -0.039372,
+      "yatay": 0.019387,
+      "boga": 0.02989,
+      "ayi": -0.069384
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": false,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": true,
+      "Test 5": true,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": 0.008856,
+      "5G": 0.028436,
+      "10G": 0.023897,
+      "20G": 0.037384,
+      "60G": 0.075655
+    },
+    "son_ic": 0.061526,
+    "bozulma": false,
+    "golge": false,
+    "gozlem_gun": 2984,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "haber_skoru",
+    "ic": 0.0,
+    "q_degeri": 1.0,
+    "istikrar": 0.0,
+    "isaret_tutarlilik": 0.0,
+    "en_iyi_ufuk": 1,
+    "rejim_ic": {
+      "vix<20": 0.0,
+      "vix20-30": 0.0,
+      "vix>30": 0.0,
+      "ayi": 0.0,
+      "yatay": 0.0,
+      "boga": 0.0
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": false,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": false,
+      "Test 5": false,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": 0.0,
+      "5G": 0.0,
+      "10G": 0.0,
+      "20G": 0.0,
+      "60G": 0.0
+    },
+    "son_ic": 0.0,
+    "bozulma": false,
+    "golge": false,
+    "gozlem_gun": 1837,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "haber_hacmi",
+    "ic": 0.0,
+    "q_degeri": 1.0,
+    "istikrar": 0.0,
+    "isaret_tutarlilik": 0.0,
+    "en_iyi_ufuk": 1,
+    "rejim_ic": {
+      "vix<20": 0.0,
+      "vix20-30": 0.0,
+      "vix>30": 0.0,
+      "yatay": 0.0,
+      "boga": 0.0,
+      "ayi": 0.0
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": false,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": false,
+      "Test 5": false,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": 0.0,
+      "5G": 0.0,
+      "10G": 0.0,
+      "20G": 0.0,
+      "60G": 0.0
+    },
+    "son_ic": 0.0,
+    "bozulma": false,
+    "golge": false,
+    "gozlem_gun": 1601,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "haber_ton",
+    "ic": 0.0,
+    "q_degeri": 1.0,
+    "istikrar": 0.0,
+    "isaret_tutarlilik": 0.0,
+    "en_iyi_ufuk": 1,
+    "rejim_ic": {},
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "VERI BEKLENIYOR",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": false,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": false,
+      "Test 5": false,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": 0.0,
+      "5G": 0.0,
+      "10G": 0.0,
+      "20G": 0.0,
+      "60G": 0.0
+    },
+    "son_ic": 0.0,
+    "bozulma": false,
+    "golge": false,
+    "gozlem_gun": 0,
+    "veri_durumu": "yok"
+  },
+  {
+    "degisken_id": "takvim_bayram",
+    "ic": 0.063613,
+    "q_degeri": 0.327185,
+    "istikrar": 0.121181,
+    "isaret_tutarlilik": 0.583333,
+    "en_iyi_ufuk": 60,
+    "rejim_ic": {
+      "vix<20": 0.043479,
+      "vix20-30": 0.104916,
+      "vix>30": 0.102399,
+      "yatay": 0.042012,
+      "boga": 0.105536,
+      "ayi": 0.007812
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": true,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": true,
+      "Test 5": true,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": 0.014483,
+      "5G": 0.043375,
+      "10G": 0.063613,
+      "20G": 0.103976,
+      "60G": 0.168624
+    },
+    "son_ic": -0.077019,
+    "bozulma": true,
+    "golge": false,
+    "gozlem_gun": 3004,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "takvim_tatil",
+    "ic": 0.014001,
+    "q_degeri": 0.895797,
+    "istikrar": 0.116345,
+    "isaret_tutarlilik": 0.625,
+    "en_iyi_ufuk": 60,
+    "rejim_ic": {
+      "vix<20": 0.037232,
+      "vix20-30": -0.047396,
+      "vix>30": -0.043607,
+      "yatay": 0.058529,
+      "boga": 0.029177,
+      "ayi": -0.130015
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": false,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": false,
+      "Test 5": true,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": 0.007565,
+      "5G": 0.020403,
+      "10G": 0.014001,
+      "20G": -0.017973,
+      "60G": -0.022463
+    },
+    "son_ic": 0.167364,
+    "bozulma": false,
+    "golge": false,
+    "gozlem_gun": 3004,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "tuketici_guven",
+    "ic": -0.0349,
+    "q_degeri": 0.704674,
+    "istikrar": 0.240966,
+    "isaret_tutarlilik": 0.625,
+    "en_iyi_ufuk": 10,
+    "rejim_ic": {
+      "vix<20": -0.058958,
+      "vix20-30": 0.022913,
+      "vix>30": 0.100589,
+      "yatay": -0.050694,
+      "boga": -0.015576,
+      "ayi": -0.062235
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": true,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": true,
+      "Test 5": true,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": -0.011281,
+      "5G": -0.019307,
+      "10G": -0.0349,
+      "20G": -0.030392,
+      "60G": 0.00235
+    },
+    "son_ic": -0.004451,
+    "bozulma": true,
+    "golge": false,
+    "gozlem_gun": 3004,
+    "veri_durumu": "yeterli"
+  },
+  {
+    "degisken_id": "rastgele_kontrol",
+    "ic": -0.003072,
+    "q_degeri": 0.721396,
+    "istikrar": 0.166081,
+    "isaret_tutarlilik": 0.75,
+    "en_iyi_ufuk": 1,
+    "rejim_ic": {
+      "vix<20": -0.003319,
+      "vix20-30": -0.004973,
+      "vix>30": -0.002521,
+      "yatay": -0.006639,
+      "boga": -0.009508,
+      "ayi": 0.005339
+    },
+    "tekrar_ile": null,
+    "marjinal_sharpe_farki": 0.0,
+    "marjinal_guven_araligi": [
+      0.0,
+      0.0
+    ],
+    "karar": "RED",
+    "agirlik": 0.0,
+    "testler": {
+      "Test 1": false,
+      "Test 2": false,
+      "Test 3": false,
+      "Test 4": false,
+      "Test 5": false,
+      "Test 6": true,
+      "Test 7": null
+    },
+    "ic_bozunma": {
+      "1G": 0.006193,
+      "5G": -0.00232,
+      "10G": -0.003072,
+      "20G": 0.000324,
+      "60G": 0.001256
+    },
+    "son_ic": -0.008598,
+    "bozulma": false,
+    "golge": false,
+    "gozlem_gun": 3004,
+    "veri_durumu": "yeterli"
+  }
+]

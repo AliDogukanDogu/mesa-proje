@@ -1,0 +1,31 @@
+{
+  "agirliklar": {
+    "ulas_usdtry_20g": 0.13523930728220945,
+    "fin_faiz_deg": 0.13523930728220945,
+    "fin_usdtry_20g": 0.07952138543558107,
+    "altin_1h": 0.11176544466413141,
+    "atr_oran": 0.13897334054492252,
+    "sma_50_200": 0.09926121479094607,
+    "kar_getirisi": 0.07887112720926782,
+    "roe": 0.05677442202201133,
+    "kar_buyume": 0.04724803198948698,
+    "usdtry_20g": 0.11710641877923388
+  },
+  "isaretler": {
+    "altin_1h": -1,
+    "atr_oran": -1,
+    "sma_50_200": -1,
+    "kar_getirisi": 1,
+    "roe": 1,
+    "kar_buyume": 1,
+    "fin_faiz_deg": 1,
+    "fin_usdtry_20g": 1,
+    "ulas_usdtry_20g": 1,
+    "usdtry_20g": 1
+  },
+  "agirlik_kaynagi": "pencere",
+  "golge": {},
+  "golge_isaretler": {},
+  "kesim": "2025-11-01",
+  "tarih": "2026-12-19T12:32:32"
+}

@@ -1,0 +1,28 @@
+{
+  "sayac": {},
+  "gecmis": [
+    {
+      "agirliklar": {
+        "sharpe": 1.0,
+        "kar_faktoru": 1.0,
+        "isabet": 1.0,
+        "rastgele_yuzdelik": 1.0,
+        "max_dusus": 1.0,
+        "istikrar": 1.0,
+        "toplam_getiri": 1.0
+      }
+    },
+    {
+      "agirliklar": {
+        "sharpe": 1.0,
+        "kar_faktoru": 1.0,
+        "isabet": 1.0,
+        "rastgele_yuzdelik": 1.0,
+        "max_dusus": 1.0,
+        "istikrar": 1.0,
+        "toplam_getiri": 1.0
+      }
+    }
+  ],
+  "islenen_haftalar": []
+}

@@ -1,0 +1,14 @@
+{
+  "guncelleme": "2026-12-19T12:49:08",
+  "son_veri_gunu": "2026-12-18",
+  "rejim_nedeni": "",
+  "askidaki_seriler": [],
+  "aktif_degisken_sayisi": 10,
+  "agirlik_kaynagi": "pencere",
+  "sinyal_esik": 0.3,
+  "sinyal_modeli": "faktor",
+  "agirlik_kesimi": "2025-11-01",
+  "agirlik_tarihi": "2026-12-19T12:32:32",
+  "holdout_karari": null,
+  "kilit": false
+}

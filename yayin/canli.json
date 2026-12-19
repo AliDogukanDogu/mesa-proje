@@ -1,0 +1,146 @@
+{
+  "zaman": "2026-12-18T21:18+03:00",
+  "gun": "2026-12-18",
+  "seans_acik": false,
+  "kaynak": "Yahoo Finance (BIST en az 15 dk gecikmeli)",
+  "guncel_hisse": 20,
+  "eksik_hisse": [],
+  "guncel_surucu": [
+    "ABD10Y",
+    "ALTIN",
+    "BAKIR",
+    "BENZIN",
+    "BRENT",
+    "DIZEL",
+    "DXY",
+    "EURTRY",
+    "GAZ_TTF",
+    "HRC",
+    "SAVUNMA_ETF",
+    "USDTRY",
+    "VIX",
+    "XBANK",
+    "XHOLD",
+    "XILTM",
+    "XINSA",
+    "XKMYA",
+    "XMANA",
+    "XTCRT",
+    "XU100",
+    "XULAS",
+    "XUSIN"
+  ],
+  "aktif_degisken": 7,
+  "haber": {
+    "tarih": "2026-12-18T21:18:52+03:00",
+    "toplanan": 805,
+    "kaynak_basina": {
+      "rss": 5,
+      "google_news": 800
+    },
+    "yeni_analiz": 63,
+    "saglayici_paket": {
+      "sozluk": 4
+    },
+    "atlanan_saglayici": {
+      "gemini": "anahtar yok",
+      "groq": "anahtar yok",
+      "cloudflare": "anahtar yok",
+      "openrouter": "anahtar yok",
+      "zai": "anahtar yok",
+      "nvidia": "anahtar yok",
+      "cohere": "anahtar yok",
+      "huggingface": "anahtar yok",
+      "pollinations": "HTTP 402",
+      "finturkbert": "transformers kurulu degil (requirements-yerel.txt)"
+    },
+    "gdelt_ton_gun": 0,
+    "kaynak_hatalari": {},
+    "anahtarlar": [
+      {
+        "ad": "EVDS_API_KEY",
+        "baslik": "TCMB EVDS",
+        "grup": "makro",
+        "tanimli": false
+      },
+      {
+        "ad": "GEMINI_API_KEY",
+        "baslik": "Google Gemini",
+        "grup": "llm",
+        "tanimli": false
+      },
+      {
+        "ad": "GROQ_API_KEY",
+        "baslik": "Groq",
+        "grup": "llm",
+        "tanimli": false
+      },
+      {
+        "ad": "CLOUDFLARE_API_TOKEN",
+        "baslik": "Cloudflare Workers AI (token)",
+        "grup": "llm",
+        "tanimli": false
+      },
+      {
+        "ad": "CLOUDFLARE_ACCOUNT_ID",
+        "baslik": "Cloudflare hesap kimligi",
+        "grup": "llm",
+        "tanimli": false
+      },
+      {
+        "ad": "OPENROUTER_API_KEY",
+        "baslik": "OpenRouter",
+        "grup": "llm",
+        "tanimli": false
+      },
+      {
+        "ad": "ZAI_API_KEY",
+        "baslik": "Z.ai (GLM)",
+        "grup": "llm",
+        "tanimli": false
+      },
+      {
+        "ad": "NVIDIA_API_KEY",
+        "baslik": "NVIDIA NIM",
+        "grup": "llm",
+        "tanimli": false
+      },
+      {
+        "ad": "COHERE_API_KEY",
+        "baslik": "Cohere",
+        "grup": "llm",
+        "tanimli": false
+      },
+      {
+        "ad": "HF_TOKEN",
+        "baslik": "Hugging Face",
+        "grup": "llm",
+        "tanimli": false
+      },
+      {
+        "ad": "NEWSDATA_API_KEY",
+        "baslik": "NewsData.io",
+        "grup": "haber",
+        "tanimli": false
+      },
+      {
+        "ad": "GNEWS_API_KEY",
+        "baslik": "GNews",
+        "grup": "haber",
+        "tanimli": false
+      },
+      {
+        "ad": "CURRENTS_API_KEY",
+        "baslik": "Currents",
+        "grup": "haber",
+        "tanimli": false
+      },
+      {
+        "ad": "MARKETAUX_API_KEY",
+        "baslik": "Marketaux",
+        "grup": "haber",
+        "tanimli": false
+      }
+    ]
+  }
+}
