@@ -1,0 +1,24 @@
+id: g-20261219152125-3f4789
+ebeveyn:
+- g-20261218223930-54b11d
+kaynak: mutasyon
+aciklama: 'sinyal.tuzak_z: -1.0 -> -1.209; sinyal.uyum_min: 0.6 -> 0.6564'
+ayarlar:
+  degerlendirme:
+    istikrar_oran: 0.5401
+    ufuk: 10
+  sinyal:
+    uyum_min: 0.6564
+    tuzak_z: -1.209
+    zarar_kes_atr: 2.4227
+ek_degiskenler: []
+cikarilan_degiskenler: []
+ek_hisseler:
+- kod: EKGYO
+  ad: Emlak Konut GYO
+  sektor: Gayrimenkul
+  kategori: insaat
+- kod: KRDMD
+  ad: Kardemir (D)
+  sektor: Demir-celik
+  kategori: metal

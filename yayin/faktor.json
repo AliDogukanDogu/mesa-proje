@@ -1,0 +1,347 @@
+{
+  "model": "faktor",
+  "kullanilan": [
+    "momentum",
+    "deger_defter",
+    "deger_kar"
+  ],
+  "agirliklar": {
+    "momentum": 0.5,
+    "deger_defter": 0.25,
+    "deger_kar": 0.25
+  },
+  "maliyet": 0.002,
+  "sinav_donemi": [
+    "2015-01-01",
+    "2025-10-31"
+  ],
+  "hold_out": "2025-11-01 sonrası kullanılmadı",
+  "ozet": {
+    "ay_sayisi": 129,
+    "bas": "2015-01",
+    "bit": "2025-09",
+    "kat": {
+      "al": 36.42,
+      "evren": 32.65,
+      "xu100": 13.09,
+      "usd": 17.84,
+      "sat": 15.49
+    },
+    "yillik": {
+      "al": 0.3971,
+      "evren": 0.383,
+      "xu100": 0.2703,
+      "usd": 0.3074,
+      "sat": 0.2903
+    },
+    "yillik_usd": {
+      "al": 0.0687,
+      "xu100": -0.0284
+    },
+    "evrene_gore_yillik_fazla": 0.0141,
+    "xu100e_gore_yillik_fazla": 0.1269,
+    "evreni_gecen_ay_orani": 0.535,
+    "fazla_getiri_t": 0.52,
+    "al_sat_farki_aylik": 0.0064,
+    "al_sat_farki_t": 1.03,
+    "en_buyuk_dusus": {
+      "al": -0.3308,
+      "evren": -0.2596,
+      "xu100": -0.2529
+    }
+  },
+  "karsilastirma": {
+    "kullanilan": {
+      "ay_sayisi": 129,
+      "bas": "2015-01",
+      "bit": "2025-09",
+      "kat": {
+        "al": 36.42,
+        "evren": 32.65,
+        "xu100": 13.09,
+        "usd": 17.84,
+        "sat": 15.49
+      },
+      "yillik": {
+        "al": 0.3971,
+        "evren": 0.383,
+        "xu100": 0.2703,
+        "usd": 0.3074,
+        "sat": 0.2903
+      },
+      "yillik_usd": {
+        "al": 0.0687,
+        "xu100": -0.0284
+      },
+      "evrene_gore_yillik_fazla": 0.0141,
+      "xu100e_gore_yillik_fazla": 0.1269,
+      "evreni_gecen_ay_orani": 0.535,
+      "fazla_getiri_t": 0.52,
+      "al_sat_farki_aylik": 0.0064,
+      "al_sat_farki_t": 1.03,
+      "en_buyuk_dusus": {
+        "al": -0.3308,
+        "evren": -0.2596,
+        "xu100": -0.2529
+      }
+    },
+    "esit_agirlik_3_faktor": {
+      "ay_sayisi": 129,
+      "bas": "2015-01",
+      "bit": "2025-09",
+      "kat": {
+        "al": 28.15,
+        "evren": 32.65,
+        "xu100": 13.09,
+        "usd": 17.84,
+        "sat": 13.67
+      },
+      "yillik": {
+        "al": 0.3641,
+        "evren": 0.383,
+        "xu100": 0.2703,
+        "usd": 0.3074,
+        "sat": 0.2754
+      },
+      "yillik_usd": {
+        "al": 0.0434,
+        "xu100": -0.0284
+      },
+      "evrene_gore_yillik_fazla": -0.0189,
+      "xu100e_gore_yillik_fazla": 0.0938,
+      "evreni_gecen_ay_orani": 0.473,
+      "fazla_getiri_t": -0.09,
+      "al_sat_farki_aylik": 0.0056,
+      "al_sat_farki_t": 0.99,
+      "en_buyuk_dusus": {
+        "al": -0.3945,
+        "evren": -0.2596,
+        "xu100": -0.2529
+      }
+    },
+    "tum_8_faktor": {
+      "ay_sayisi": 129,
+      "bas": "2015-01",
+      "bit": "2025-09",
+      "kat": {
+        "al": 26.0,
+        "evren": 32.65,
+        "xu100": 13.09,
+        "usd": 17.84,
+        "sat": 23.49
+      },
+      "yillik": {
+        "al": 0.354,
+        "evren": 0.383,
+        "xu100": 0.2703,
+        "usd": 0.3074,
+        "sat": 0.3413
+      },
+      "yillik_usd": {
+        "al": 0.0357,
+        "xu100": -0.0284
+      },
+      "evrene_gore_yillik_fazla": -0.029,
+      "xu100e_gore_yillik_fazla": 0.0838,
+      "evreni_gecen_ay_orani": 0.45,
+      "fazla_getiri_t": -0.22,
+      "al_sat_farki_aylik": 0.0006,
+      "al_sat_farki_t": 0.08,
+      "en_buyuk_dusus": {
+        "al": -0.3573,
+        "evren": -0.2596,
+        "xu100": -0.2529
+      }
+    },
+    "yalniz_momentum": {
+      "ay_sayisi": 129,
+      "bas": "2015-01",
+      "bit": "2025-09",
+      "kat": {
+        "al": 48.63,
+        "evren": 32.65,
+        "xu100": 13.09,
+        "usd": 17.84,
+        "sat": 18.76
+      },
+      "yillik": {
+        "al": 0.4352,
+        "evren": 0.383,
+        "xu100": 0.2703,
+        "usd": 0.3074,
+        "sat": 0.3135
+      },
+      "yillik_usd": {
+        "al": 0.0978,
+        "xu100": -0.0284
+      },
+      "evrene_gore_yillik_fazla": 0.0522,
+      "xu100e_gore_yillik_fazla": 0.165,
+      "evreni_gecen_ay_orani": 0.566,
+      "fazla_getiri_t": 0.97,
+      "al_sat_farki_aylik": 0.0072,
+      "al_sat_farki_t": 1.05,
+      "en_buyuk_dusus": {
+        "al": -0.3223,
+        "evren": -0.2596,
+        "xu100": -0.2529
+      }
+    },
+    "ilk_yari": {
+      "ay_sayisi": 64,
+      "bas": "2015-01",
+      "bit": "2020-04",
+      "kat": {
+        "al": 1.59,
+        "evren": 1.7,
+        "xu100": 1.15,
+        "usd": 3.01,
+        "sat": 1.04
+      },
+      "yillik": {
+        "al": 0.0908,
+        "evren": 0.1042,
+        "xu100": 0.0271,
+        "usd": 0.2295,
+        "sat": 0.0081
+      },
+      "yillik_usd": {
+        "al": -0.1129,
+        "xu100": -0.1647
+      },
+      "evrene_gore_yillik_fazla": -0.0134,
+      "xu100e_gore_yillik_fazla": 0.0637,
+      "evreni_gecen_ay_orani": 0.516,
+      "fazla_getiri_t": 0.01,
+      "al_sat_farki_aylik": 0.0073,
+      "al_sat_farki_t": 1.01,
+      "en_buyuk_dusus": {
+        "al": -0.3308,
+        "evren": -0.2596,
+        "xu100": -0.2529
+      }
+    },
+    "ikinci_yari": {
+      "ay_sayisi": 65,
+      "bas": "2020-05",
+      "bit": "2025-09",
+      "kat": {
+        "al": 22.92,
+        "evren": 19.25,
+        "xu100": 11.35,
+        "usd": 5.93,
+        "sat": 14.84
+      },
+      "yillik": {
+        "al": 0.7828,
+        "evren": 0.7263,
+        "xu100": 0.566,
+        "usd": 0.3889,
+        "sat": 0.6453
+      },
+      "yillik_usd": {
+        "al": 0.2836,
+        "xu100": 0.1275
+      },
+      "evrene_gore_yillik_fazla": 0.0565,
+      "xu100e_gore_yillik_fazla": 0.2168,
+      "evreni_gecen_ay_orani": 0.554,
+      "fazla_getiri_t": 0.68,
+      "al_sat_farki_aylik": 0.0054,
+      "al_sat_farki_t": 0.54,
+      "en_buyuk_dusus": {
+        "al": -0.2147,
+        "evren": -0.1689,
+        "xu100": -0.204
+      }
+    }
+  },
+  "faktorler": [
+    {
+      "faktor": "deger_kar",
+      "aciklama": "Kâr getirisi (F/K'nin tersi): ucuz hisse",
+      "isaret": 1,
+      "ay": 129,
+      "ort_ic": 0.0005,
+      "t": 0.02,
+      "isabet": 0.496,
+      "karar": "desteklenmiyor"
+    },
+    {
+      "faktor": "deger_defter",
+      "aciklama": "Defter değeri / piyasa değeri: ucuz hisse",
+      "isaret": 1,
+      "ay": 129,
+      "ort_ic": 0.0175,
+      "t": 0.85,
+      "isabet": 0.527,
+      "karar": "desteklenmiyor"
+    },
+    {
+      "faktor": "momentum",
+      "aciklama": "Son 12 ay getirisi (son ay hariç): kazanan kazanmaya devam eder",
+      "isaret": 1,
+      "ay": 129,
+      "ort_ic": 0.0477,
+      "t": 1.77,
+      "isabet": 0.581,
+      "karar": "zayıf destek"
+    },
+    {
+      "faktor": "geri_donus",
+      "aciklama": "Son 1 ay getirisi: kısa vadede aşırı tepki geri döner",
+      "isaret": -1,
+      "ay": 129,
+      "ort_ic": -0.037,
+      "t": -1.7,
+      "isabet": 0.419,
+      "karar": "desteklenmiyor"
+    },
+    {
+      "faktor": "karlilik",
+      "aciklama": "Özkaynak kârlılığı (ROE): kaliteli şirket",
+      "isaret": 1,
+      "ay": 129,
+      "ort_ic": -0.0176,
+      "t": -0.73,
+      "isabet": 0.457,
+      "karar": "desteklenmiyor"
+    },
+    {
+      "faktor": "kar_surprizi",
+      "aciklama": "Açıklanan yıllık kâr büyümesi (açıklamadan sonraki 3 ay)",
+      "isaret": 1,
+      "ay": 105,
+      "ort_ic": -0.016,
+      "t": -0.55,
+      "isabet": 0.495,
+      "karar": "desteklenmiyor"
+    },
+    {
+      "faktor": "dusuk_oynaklik",
+      "aciklama": "Son 60 gün oynaklığı: sakin hisse",
+      "isaret": -1,
+      "ay": 129,
+      "ort_ic": -0.0287,
+      "t": -1.29,
+      "isabet": 0.457,
+      "karar": "desteklenmiyor"
+    },
+    {
+      "faktor": "doviz_kazanci",
+      "aciklama": "Dolar duyarlılığı x son 3 ay dolar artışı",
+      "isaret": 1,
+      "ay": 129,
+      "ort_ic": 0.0077,
+      "t": 0.28,
+      "isabet": 0.519,
+      "karar": "desteklenmiyor"
+    }
+  ],
+  "kurallar": {
+    "al_oran": 0.2,
+    "guclu_oran": 0.1,
+    "min_faktor": 2,
+    "yeniden_dengeleme": "aylık (ayın ilk işlem günü)"
+  }
+}

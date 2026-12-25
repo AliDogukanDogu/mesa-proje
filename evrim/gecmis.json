@@ -1,0 +1,26 @@
+[
+  {
+    "tarih": "2026-12-16",
+    "olay": "yeni_sampiyon",
+    "yeni": "g-20261216041655-55d305",
+    "eski": "taban",
+    "bilesik": 1.5886,
+    "aciklama": "degerlendirme.istikrar_oran: 0.5 -> 0.5401; degerlendirme.ufuk: 5 -> 10; sinyal.zarar_kes_atr: 2.0 -> 2.4227"
+  },
+  {
+    "tarih": "2026-12-18",
+    "olay": "yeni_sampiyon",
+    "yeni": "g-20261218223930-54b11d",
+    "eski": "g-20261216041655-55d305",
+    "bilesik": 1.8222,
+    "aciklama": "evrene eklenen: EKGYO, KRDMD"
+  },
+  {
+    "tarih": "2026-12-19",
+    "olay": "yeni_sampiyon",
+    "yeni": "g-20261219152125-3f4789",
+    "eski": "g-20261218223930-54b11d",
+    "bilesik": 0.7362,
+    "aciklama": "sinyal.tuzak_z: -1.0 -> -1.209; sinyal.uyum_min: 0.6 -> 0.6564"
+  }
+]

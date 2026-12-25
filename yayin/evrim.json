@@ -1,0 +1,847 @@
+{
+  "guncelleme": "2026-12-26T00:15+03:00",
+  "sampiyon": {
+    "id": "g-20261219152125-3f4789",
+    "metrikler": {
+      "sharpe": 1.0325,
+      "kar_faktoru": 2.0779,
+      "isabet": 0.5777,
+      "max_dusus": -0.0915,
+      "islem_sayisi": 296,
+      "toplam_getiri": 4.847297,
+      "rastgele_yuzdelik": 1.0,
+      "istikrar": 1.1453,
+      "yari1_getiri": 0.462065,
+      "yari2_getiri": 2.999342,
+      "yuksek_maliyet_getiri": 1.704744,
+      "yuksek_maliyet_kf": 1.9683,
+      "aktif_degisken": 10,
+      "hisse_sayisi": 22,
+      "degisken_sayisi": 55,
+      "agirlik_kaynagi": "pencere"
+    },
+    "genom": {
+      "id": "g-20261219152125-3f4789",
+      "ebeveyn": [
+        "g-20261218223930-54b11d"
+      ],
+      "kaynak": "mutasyon",
+      "aciklama": "sinyal.tuzak_z: -1.0 -> -1.209; sinyal.uyum_min: 0.6 -> 0.6564",
+      "ayarlar": {
+        "degerlendirme": {
+          "istikrar_oran": 0.5401,
+          "ufuk": 10
+        },
+        "sinyal": {
+          "uyum_min": 0.6564,
+          "tuzak_z": -1.209,
+          "zarar_kes_atr": 2.4227
+        }
+      },
+      "ek_degiskenler": [],
+      "cikarilan_degiskenler": [],
+      "ek_hisseler": [
+        {
+          "kod": "EKGYO",
+          "ad": "Emlak Konut GYO",
+          "sektor": "Gayrimenkul",
+          "kategori": "insaat"
+        },
+        {
+          "kod": "KRDMD",
+          "ad": "Kardemir (D)",
+          "sektor": "Demir-celik",
+          "kategori": "metal"
+        }
+      ]
+    }
+  },
+  "yaris": {
+    "yeni": "g-20261219152125-3f4789",
+    "eski": "g-20261218223930-54b11d",
+    "durum": "suruyor",
+    "baslangic": "2026-12-20",
+    "gun": 4,
+    "yeni_skor": -0.016347,
+    "eski_skor": -0.016347,
+    "kanitli_gun": 4
+  },
+  "olcut_agirliklari": {
+    "sharpe": 1.0,
+    "kar_faktoru": 1.0,
+    "isabet": 1.0,
+    "rastgele_yuzdelik": 1.0,
+    "max_dusus": 1.0,
+    "istikrar": 1.0,
+    "toplam_getiri": 1.0
+  },
+  "son_hafta": {
+    "tarih": "2026-12-19",
+    "sampiyon": "g-20261218223930-54b11d",
+    "sampiyon_metrik": {
+      "sharpe": 0.9194,
+      "kar_faktoru": 2.0353,
+      "isabet": 0.5652,
+      "max_dusus": -0.085,
+      "islem_sayisi": 276,
+      "toplam_getiri": 4.485752,
+      "rastgele_yuzdelik": 1.0,
+      "istikrar": 1.135,
+      "yari1_getiri": 0.437758,
+      "yari2_getiri": 2.815491,
+      "yuksek_maliyet_getiri": 1.489481,
+      "yuksek_maliyet_kf": 1.9255,
+      "aktif_degisken": 10,
+      "hisse_sayisi": 22,
+      "degisken_sayisi": 55,
+      "agirlik_kaynagi": "pencere"
+    },
+    "olcut_agirliklari": {
+      "sharpe": 1.0,
+      "kar_faktoru": 1.0,
+      "isabet": 1.0,
+      "rastgele_yuzdelik": 1.0,
+      "max_dusus": 1.0,
+      "istikrar": 1.0,
+      "toplam_getiri": 1.0
+    },
+    "adaylar": [
+      {
+        "id": "g-20261219152111-d53aba",
+        "kaynak": "yapay_zeka",
+        "aciklama": "yeni degisken: f_gunici_baski_5g = oran(ort(kapanis - acilis, 5), ort(yuksek - dusuk, 5)) | f_vol_sikisma_orani = oran(std(getiri(kapanis, 1), 10), std(getiri(kapanis, 1), 60))",
+        "metrikler": {
+          "sharpe": 0.6176,
+          "kar_faktoru": 1.669,
+          "isabet": 0.5359,
+          "max_dusus": -0.1233,
+          "islem_sayisi": 306,
+          "toplam_getiri": 3.111628,
+          "rastgele_yuzdelik": 1.0,
+          "istikrar": 0.862,
+          "yari1_getiri": 0.29068,
+          "yari2_getiri": 2.185629,
+          "yuksek_maliyet_getiri": 0.803703,
+          "yuksek_maliyet_kf": 1.5726,
+          "aktif_degisken": 11,
+          "hisse_sayisi": 22,
+          "degisken_sayisi": 57,
+          "agirlik_kaynagi": "pencere"
+        },
+        "bilesik": -3.2156,
+        "karli": true,
+        "neden": "karli ve saglam",
+        "farklar": {
+          "sharpe": -1.5089999999999997,
+          "kar_faktoru": -3.6629999999999985,
+          "isabet": -1.4649999999999996,
+          "rastgele_yuzdelik": 0.0,
+          "max_dusus": -0.766,
+          "istikrar": -1.365,
+          "toplam_getiri": -13.741239999999996
+        },
+        "karar": "golge"
+      },
+      {
+        "id": "g-20261219152111-8fe2b2",
+        "kaynak": "yapay_zeka",
+        "aciklama": "yeni degisken: f_hacimli_rsi_uyumsuzluk = rsi(kapanis, 14) - rsi(hacim, 14) | f_altin_goreli_guc_10g = getiri(kapanis, 10) - getiri(altin, 10)",
+        "metrikler": {
+          "sharpe": 0.9111,
+          "kar_faktoru": 2.0017,
+          "isabet": 0.5774,
+          "max_dusus": -0.1146,
+          "islem_sayisi": 310,
+          "toplam_getiri": 4.510893,
+          "rastgele_yuzdelik": 1.0,
+          "istikrar": 1.325,
+          "yari1_getiri": 0.557865,
+          "yari2_getiri": 2.537465,
+          "yuksek_maliyet_getiri": 1.468297,
+          "yuksek_maliyet_kf": 1.8878,
+          "aktif_degisken": 10,
+          "hisse_sayisi": 22,
+          "degisken_sayisi": 57,
+          "agirlik_kaynagi": "pencere"
+        },
+        "bilesik": 0.1203,
+        "karli": true,
+        "neden": "karli ve saglam",
+        "farklar": {
+          "sharpe": -0.04149999999999987,
+          "kar_faktoru": -0.3359999999999985,
+          "isabet": 0.6099999999999994,
+          "rastgele_yuzdelik": 0.0,
+          "max_dusus": -0.5919999999999997,
+          "istikrar": 0.9499999999999997,
+          "toplam_getiri": 0.25141000000000524
+        },
+        "karar": "golge"
+      },
+      {
+        "id": "g-20261219152125-de607d",
+        "kaynak": "evren",
+        "aciklama": "evrene eklenen: MGROS, VAKBN",
+        "metrikler": {
+          "sharpe": 1.0111,
+          "kar_faktoru": 2.0085,
+          "isabet": 0.5759,
+          "max_dusus": -0.105,
+          "islem_sayisi": 290,
+          "toplam_getiri": 4.379641,
+          "rastgele_yuzdelik": 1.0,
+          "istikrar": 0.9867,
+          "yari1_getiri": 0.415979,
+          "yari2_getiri": 2.799237,
+          "yuksek_maliyet_getiri": 1.469677,
+          "yuksek_maliyet_kf": 1.9036,
+          "aktif_degisken": 10,
+          "hisse_sayisi": 24,
+          "degisken_sayisi": 55,
+          "agirlik_kaynagi": "pencere"
+        },
+        "bilesik": -0.211,
+        "karli": true,
+        "neden": "karli ve saglam",
+        "farklar": {
+          "sharpe": 0.4585000000000006,
+          "kar_faktoru": -0.26799999999999713,
+          "isabet": 0.5349999999999966,
+          "rastgele_yuzdelik": 0.0,
+          "max_dusus": -0.3999999999999998,
+          "istikrar": -0.7414999999999999,
+          "toplam_getiri": -1.061109999999994
+        },
+        "karar": "golge"
+      },
+      {
+        "id": "g-20261219152125-63e7cd",
+        "kaynak": "caprazlama",
+        "aciklama": "g-20261218223930-54b11d x g-20261216041655-3c34d5",
+        "metrikler": {
+          "sharpe": 0.3639,
+          "kar_faktoru": 2.3901,
+          "isabet": 0.5556,
+          "max_dusus": -0.0163,
+          "islem_sayisi": 9,
+          "toplam_getiri": 1.574137,
+          "rastgele_yuzdelik": 0.905,
+          "istikrar": 0.438,
+          "yari1_getiri": 0.031457,
+          "yari2_getiri": 1.495631,
+          "yuksek_maliyet_getiri": 0.054675,
+          "yuksek_maliyet_kf": 2.2822,
+          "aktif_degisken": 10,
+          "hisse_sayisi": 22,
+          "degisken_sayisi": 55,
+          "agirlik_kaynagi": "pencere"
+        },
+        "bilesik": -4.6909,
+        "karli": false,
+        "neden": "islem sayisi 9 < 30",
+        "farklar": {
+          "sharpe": -2.7775,
+          "kar_faktoru": 3.548,
+          "isabet": -0.48000000000000265,
+          "rastgele_yuzdelik": -1.8999999999999995,
+          "max_dusus": 1.374,
+          "istikrar": -3.4850000000000003,
+          "toplam_getiri": -29.116149999999998
+        },
+        "karar": "golge"
+      },
+      {
+        "id": "g-20261219152125-22f392",
+        "kaynak": "temizlik",
+        "aciklama": "cikarilan: z_sapma_60, z_sapma_250, rsi_14, hacim_oran, vix_seviye, vix_5g, dxy_20g, abd10y_20g, brent_1h, altin_1h, beta_60, adx_yon, atr_oran, sma_50_200, defter_piyasa, roe, kar_buyume, sektor_momentum_60g, fin_net_faiz_marji, fin_usdtry_20g, hold_banka_20g, ulas_brent_20g, ulas_usdtry_20g, enerji_crack_20g, enerji_brent_20g, metal_hrc_20g, imalat_eurtry_20g, imalat_gaz_20g, savunma_kuresel_20g, tuketim_guven_deg, iletisim_tufe_deg, insaat_brent_20g, politika_faizi_deg, reel_faiz, tufe_deg, usdtry_20g, takvim_tatil, tuketici_guven, rastgele_kontrol",
+        "metrikler": {
+          "sharpe": 0.6904,
+          "kar_faktoru": 1.4202,
+          "isabet": 0.586,
+          "max_dusus": -0.295,
+          "islem_sayisi": 1360,
+          "toplam_getiri": 5.035732,
+          "rastgele_yuzdelik": 1.0,
+          "istikrar": 0.5083,
+          "yari1_getiri": 0.29004,
+          "yari2_getiri": 3.678716,
+          "yuksek_maliyet_getiri": 2.133815,
+          "yuksek_maliyet_kf": 1.3184,
+          "aktif_degisken": 2,
+          "hisse_sayisi": 22,
+          "degisken_sayisi": 16,
+          "agirlik_kaynagi": "pencere"
+        },
+        "bilesik": -1.1557,
+        "karli": true,
+        "neden": "karli ve saglam",
+        "farklar": {
+          "sharpe": -1.1449999999999998,
+          "kar_faktoru": -6.151,
+          "isabet": 1.0399999999999965,
+          "rastgele_yuzdelik": 0.0,
+          "max_dusus": -4.199999999999999,
+          "istikrar": -3.1335,
+          "toplam_getiri": 5.499800000000006
+        },
+        "karar": "golge"
+      },
+      {
+        "id": "g-20261219152125-5d55b0",
+        "kaynak": "mutasyon",
+        "aciklama": "sinyal.xu100_sok: -0.05 -> -0.0595; sinyal.uyum_min: 0.6 -> 0.6382; sinyal.zarar_kes_atr: 2.4227 -> 2.7901",
+        "metrikler": {
+          "sharpe": 0.9738,
+          "kar_faktoru": 2.0144,
+          "isabet": 0.5791,
+          "max_dusus": -0.1025,
+          "islem_sayisi": 278,
+          "toplam_getiri": 4.367248,
+          "rastgele_yuzdelik": 1.0,
+          "istikrar": 1.3037,
+          "yari1_getiri": 0.471505,
+          "yari2_getiri": 2.647455,
+          "yuksek_maliyet_getiri": 1.424634,
+          "yuksek_maliyet_kf": 1.9135,
+          "aktif_degisken": 10,
+          "hisse_sayisi": 22,
+          "degisken_sayisi": 55,
+          "agirlik_kaynagi": "pencere"
+        },
+        "bilesik": 0.0095,
+        "karli": true,
+        "neden": "karli ve saglam",
+        "farklar": {
+          "sharpe": 0.272,
+          "kar_faktoru": -0.20899999999999697,
+          "isabet": 0.6949999999999956,
+          "rastgele_yuzdelik": 0.0,
+          "max_dusus": -0.34999999999999976,
+          "istikrar": 0.8435000000000004,
+          "toplam_getiri": -1.1850399999999972
+        },
+        "karar": "golge"
+      },
+      {
+        "id": "g-20261219152125-3f4789",
+        "kaynak": "mutasyon",
+        "aciklama": "sinyal.tuzak_z: -1.0 -> -1.209; sinyal.uyum_min: 0.6 -> 0.6564",
+        "metrikler": {
+          "sharpe": 1.0325,
+          "kar_faktoru": 2.0779,
+          "isabet": 0.5777,
+          "max_dusus": -0.0915,
+          "islem_sayisi": 296,
+          "toplam_getiri": 4.847297,
+          "rastgele_yuzdelik": 1.0,
+          "istikrar": 1.1453,
+          "yari1_getiri": 0.462065,
+          "yari2_getiri": 2.999342,
+          "yuksek_maliyet_getiri": 1.704744,
+          "yuksek_maliyet_kf": 1.9683,
+          "aktif_degisken": 10,
+          "hisse_sayisi": 22,
+          "degisken_sayisi": 55,
+          "agirlik_kaynagi": "pencere"
+        },
+        "bilesik": 0.7362,
+        "karli": true,
+        "neden": "karli ve saglam",
+        "farklar": {
+          "sharpe": 0.5654999999999999,
+          "kar_faktoru": 0.42600000000000193,
+          "isabet": 0.6249999999999978,
+          "rastgele_yuzdelik": 0.0,
+          "max_dusus": -0.12999999999999984,
+          "istikrar": 0.05149999999999988,
+          "toplam_getiri": 3.6154500000000045
+        },
+        "karar": "sampiyon"
+      },
+      {
+        "id": "g-20261219152125-d07b72",
+        "kaynak": "mutasyon",
+        "aciklama": "sinyal.uyum_min: 0.6 -> 0.571; backtest.max_tutma_gun: 20 -> 16; sinyal.xu100_sok: -0.05 -> -0.056",
+        "metrikler": {
+          "sharpe": 0.9909,
+          "kar_faktoru": 1.7906,
+          "isabet": 0.5552,
+          "max_dusus": -0.1114,
+          "islem_sayisi": 308,
+          "toplam_getiri": 3.97616,
+          "rastgele_yuzdelik": 1.0,
+          "istikrar": 1.1314,
+          "yari1_getiri": 0.45212,
+          "yari2_getiri": 2.426824,
+          "yuksek_maliyet_getiri": 1.206799,
+          "yuksek_maliyet_kf": 1.6905,
+          "aktif_degisken": 10,
+          "hisse_sayisi": 22,
+          "degisken_sayisi": 55,
+          "agirlik_kaynagi": "pencere"
+        },
+        "bilesik": -1.1759,
+        "karli": true,
+        "neden": "karli ve saglam",
+        "farklar": {
+          "sharpe": 0.35750000000000004,
+          "kar_faktoru": -2.446999999999999,
+          "isabet": -0.5000000000000004,
+          "rastgele_yuzdelik": 0.0,
+          "max_dusus": -0.5279999999999998,
+          "istikrar": -0.018000000000000238,
+          "toplam_getiri": -5.095919999999996
+        },
+        "karar": "golge"
+      },
+      {
+        "id": "g-20261219152125-617f03",
+        "kaynak": "mutasyon",
+        "aciklama": "sinyal.vix_rejim: 30 -> 31.9121",
+        "metrikler": {
+          "sharpe": 0.9214,
+          "kar_faktoru": 2.0262,
+          "isabet": 0.5627,
+          "max_dusus": -0.081,
+          "islem_sayisi": 279,
+          "toplam_getiri": 4.510154,
+          "rastgele_yuzdelik": 1.0,
+          "istikrar": 1.174,
+          "yari1_getiri": 0.460899,
+          "yari2_getiri": 2.771755,
+          "yuksek_maliyet_getiri": 1.498675,
+          "yuksek_maliyet_kf": 1.9168,
+          "aktif_degisken": 10,
+          "hisse_sayisi": 22,
+          "degisken_sayisi": 55,
+          "agirlik_kaynagi": "pencere"
+        },
+        "bilesik": 0.0447,
+        "karli": true,
+        "neden": "karli ve saglam",
+        "farklar": {
+          "sharpe": 0.010000000000000009,
+          "kar_faktoru": -0.09100000000000108,
+          "isabet": -0.1250000000000029,
+          "rastgele_yuzdelik": 0.0,
+          "max_dusus": 0.08000000000000007,
+          "istikrar": 0.19499999999999962,
+          "toplam_getiri": 0.24402000000000257
+        },
+        "karar": "golge"
+      },
+      {
+        "id": "g-20261219152125-7e88a5",
+        "kaynak": "mutasyon",
+        "aciklama": "degerlendirme.q_izleme: 0.05 -> 0.037; sinyal.zarar_kes_atr: 2.4227 -> 2.4062; backtest.max_tutma_gun: 20 -> 20",
+        "metrikler": {
+          "sharpe": 0.9216,
+          "kar_faktoru": 2.0313,
+          "isabet": 0.5632,
+          "max_dusus": -0.0851,
+          "islem_sayisi": 277,
+          "toplam_getiri": 4.509585,
+          "rastgele_yuzdelik": 1.0,
+          "istikrar": 1.1398,
+          "yari1_getiri": 0.442026,
+          "yari2_getiri": 2.820726,
+          "yuksek_maliyet_getiri": 1.500971,
+          "yuksek_maliyet_kf": 1.9213,
+          "aktif_degisken": 10,
+          "hisse_sayisi": 22,
+          "degisken_sayisi": 55,
+          "agirlik_kaynagi": "pencere"
+        },
+        "bilesik": 0.0188,
+        "karli": true,
+        "neden": "karli ve saglam",
+        "farklar": {
+          "sharpe": 0.010999999999999899,
+          "kar_faktoru": -0.040000000000000036,
+          "isabet": -0.10000000000000009,
+          "rastgele_yuzdelik": 0.0,
+          "max_dusus": -0.0019999999999997797,
+          "istikrar": 0.023999999999999577,
+          "toplam_getiri": 0.2383300000000066
+        },
+        "karar": "golge"
+      }
+    ],
+    "secilen": "g-20261219152125-3f4789",
+    "not": "onceki yaris surerken yeni sampiyon: onceki yaris kapatildi"
+  },
+  "ileri_liderlik": [
+    {
+      "genom": "g-20261218223930-24748e",
+      "skor": 0.000103,
+      "gun": 1
+    },
+    {
+      "genom": "g-20261218223930-1c9ffc",
+      "skor": 0.0,
+      "gun": 1
+    },
+    {
+      "genom": "g-20261216041655-3c34d5",
+      "skor": -0.00128,
+      "gun": 4
+    },
+    {
+      "genom": "g-20261216041655-ba28fa",
+      "skor": -0.009873,
+      "gun": 4
+    },
+    {
+      "genom": "g-20261218223916-c5f77d",
+      "skor": -0.010011,
+      "gun": 1
+    },
+    {
+      "genom": "g-20261218223916-fe5234",
+      "skor": -0.010011,
+      "gun": 1
+    },
+    {
+      "genom": "g-20261218223930-0793ff",
+      "skor": -0.010011,
+      "gun": 1
+    },
+    {
+      "genom": "g-20261216041655-55d305",
+      "skor": -0.010507,
+      "gun": 8
+    },
+    {
+      "genom": "g-20261216041639-9eae6f",
+      "skor": -0.011169,
+      "gun": 4
+    },
+    {
+      "genom": "g-20261216041639-aa6390",
+      "skor": -0.011169,
+      "gun": 4
+    },
+    {
+      "genom": "g-20261216041655-1df8a9",
+      "skor": -0.011169,
+      "gun": 4
+    },
+    {
+      "genom": "g-20261216041655-b72078",
+      "skor": -0.011169,
+      "gun": 4
+    },
+    {
+      "genom": "g-20261218223930-54b11d",
+      "skor": -0.017805,
+      "gun": 5
+    },
+    {
+      "genom": "g-20261219152111-8fe2b2",
+      "skor": -0.017805,
+      "gun": 5
+    },
+    {
+      "genom": "g-20261219152125-3f4789",
+      "skor": -0.017805,
+      "gun": 5
+    },
+    {
+      "genom": "g-20261219152125-5d55b0",
+      "skor": -0.017805,
+      "gun": 5
+    },
+    {
+      "genom": "taban",
+      "skor": -0.018282,
+      "gun": 8
+    },
+    {
+      "genom": "g-20261219152125-22f392",
+      "skor": -0.018668,
+      "gun": 5
+    },
+    {
+      "genom": "g-20261219152111-d53aba",
+      "skor": -0.021569,
+      "gun": 5
+    }
+  ],
+  "populasyon": [
+    {
+      "id": "taban",
+      "durum": "onceki_sampiyon",
+      "kaynak": "taban",
+      "aciklama": "config/*.yaml temel ayarlari",
+      "eklenme": "2026-12-16T04:26:05+03:00",
+      "sharpe": 0.3045
+    },
+    {
+      "id": "g-20261216041639-aa6390",
+      "durum": "golge",
+      "kaynak": "formul",
+      "aciklama": "yeni degisken: f_730e55f8 = oran(ema(getiri(kapanis, 1), 10), std(getiri(kapanis, 1), 120)) | f_751d4143 = zskor(oran(std(getiri(kapanis, 1), 20), std(getiri(kapanis, 1), 60)), 120)",
+      "eklenme": "2026-12-16T04:26:05+03:00",
+      "sharpe": 0.3055
+    },
+    {
+      "id": "g-20261216041639-9eae6f",
+      "durum": "golge",
+      "kaynak": "formul",
+      "aciklama": "yeni degisken: f_cfcf70ca = oran(kapanis - enkucuk(kapanis, 120), enbuyuk(kapanis, 120) - enkucuk(kapanis, 120)) | f_a8af5831 = zskor(oran(std(getiri(kapanis, 1), 3), std(getiri(kapanis, 1), 40)), 120)",
+      "eklenme": "2026-12-16T04:26:05+03:00",
+      "sharpe": 0.3045
+    },
+    {
+      "id": "g-20261216041655-b72078",
+      "durum": "golge",
+      "kaynak": "evren",
+      "aciklama": "evrene eklenen: EKGYO, KRDMD",
+      "eklenme": "2026-12-16T04:26:05+03:00",
+      "sharpe": 0.279
+    },
+    {
+      "id": "g-20261216041655-c4ab02",
+      "durum": "golge",
+      "kaynak": "mutasyon",
+      "aciklama": "agirlik.tek_degisken_max: 0.15 -> 0.1363; degerlendirme.istikrar_oran: 0.5 -> 0.445",
+      "eklenme": "2026-12-16T04:26:05+03:00",
+      "sharpe": 0.2705
+    },
+    {
+      "id": "g-20261216041655-ba28fa",
+      "durum": "golge",
+      "kaynak": "mutasyon",
+      "aciklama": "degerlendirme.ufuk: 5 -> 10; backtest.max_tutma_gun: 20 -> 10",
+      "eklenme": "2026-12-16T04:26:05+03:00",
+      "sharpe": 0.3138
+    },
+    {
+      "id": "g-20261216041655-55d305",
+      "durum": "onceki_sampiyon",
+      "kaynak": "mutasyon",
+      "aciklama": "degerlendirme.istikrar_oran: 0.5 -> 0.5401; degerlendirme.ufuk: 5 -> 10; sinyal.zarar_kes_atr: 2.0 -> 2.4227",
+      "eklenme": "2026-12-16T04:26:05+03:00",
+      "sharpe": 0.5486
+    },
+    {
+      "id": "g-20261216041655-d959cc",
+      "durum": "golge",
+      "kaynak": "mutasyon",
+      "aciklama": "degerlendirme.korelasyon_esik: 0.8 -> 0.7746; backtest.max_tutma_gun: 20 -> 16; agirlik.tek_degisken_max: 0.15 -> 0.1311",
+      "eklenme": "2026-12-16T04:26:05+03:00",
+      "sharpe": 0.2192
+    },
+    {
+      "id": "g-20261216041655-1df8a9",
+      "durum": "golge",
+      "kaynak": "mutasyon",
+      "aciklama": "sinyal.tuzak_z: -1.0 -> -1.227",
+      "eklenme": "2026-12-16T04:26:05+03:00",
+      "sharpe": 0.1857
+    },
+    {
+      "id": "g-20261216041655-f4f7a6",
+      "durum": "golge",
+      "kaynak": "mutasyon",
+      "aciklama": "sinyal.uyum_min: 0.6 -> 0.6121; backtest.max_tutma_gun: 20 -> 18; degerlendirme.q_esik: 0.01 -> 0.011",
+      "eklenme": "2026-12-16T04:26:05+03:00",
+      "sharpe": 0.3169
+    },
+    {
+      "id": "g-20261216041655-3c34d5",
+      "durum": "golge",
+      "kaynak": "mutasyon",
+      "aciklama": "sinyal.haber_veto_z: -1.0 -> -0.8774; sinyal.esik: 0.5 -> 0.5416; degerlendirme.isaret_tutarlilik: 0.65 -> 0.5917",
+      "eklenme": "2026-12-16T04:26:05+03:00",
+      "sharpe": 0.0045
+    },
+    {
+      "id": "g-20261218223916-c5f77d",
+      "durum": "golge",
+      "kaynak": "yapay_zeka",
+      "aciklama": "yeni degisken: f_gunici_baski_orani = ort(oran(kapanis - acilis, yuksek - dusuk), 10) | f_hacim_etkili_momentum = zskor(hacim, 20) * getiri(kapanis, 1)",
+      "eklenme": "2026-12-18T22:51:01+03:00",
+      "sharpe": 0.5803
+    },
+    {
+      "id": "g-20261218223916-fe5234",
+      "durum": "golge",
+      "kaynak": "yapay_zeka",
+      "aciklama": "yeni degisken: f_volatilite_sikismasi_20_60 = oran(std(getiri(kapanis, 1), 10), std(getiri(kapanis, 1), 60)) | f_altin_bazli_goreli_getiri = getiri(kapanis, 20) - (getiri(altin, 20) + getiri(usdtry, 20))",
+      "eklenme": "2026-12-18T22:51:01+03:00",
+      "sharpe": 0.3918
+    },
+    {
+      "id": "g-20261218223930-54b11d",
+      "durum": "onceki_sampiyon",
+      "kaynak": "evren",
+      "aciklama": "evrene eklenen: EKGYO, KRDMD",
+      "eklenme": "2026-12-18T22:51:01+03:00",
+      "sharpe": 0.9194
+    },
+    {
+      "id": "g-20261218223930-1c9ffc",
+      "durum": "golge",
+      "kaynak": "caprazlama",
+      "aciklama": "g-20261216041655-55d305 x g-20261216041655-3c34d5",
+      "eklenme": "2026-12-18T22:51:01+03:00",
+      "sharpe": 0.4039
+    },
+    {
+      "id": "g-20261218223930-cb09f7",
+      "durum": "golge",
+      "kaynak": "temizlik",
+      "aciklama": "cikarilan: z_sapma_60, z_sapma_250, hacim_oran, vix_seviye, vix_5g, dxy_20g, abd10y_20g, brent_1h, altin_1h, beta_60, adx_yon, atr_oran, sma_50_200, defter_piyasa, roe, kar_buyume, sektor_momentum_60g, fin_net_faiz_marji, fin_usdtry_20g, hold_banka_20g, ulas_brent_20g, ulas_usdtry_20g, enerji_crack_20g, enerji_brent_20g, metal_hrc_20g, imalat_eurtry_20g, imalat_gaz_20g, savunma_kuresel_20g, insaat_brent_20g, usdtry_20g, takvim_tatil, rastgele_kontrol",
+      "eklenme": "2026-12-18T22:51:01+03:00",
+      "sharpe": 0.4643
+    },
+    {
+      "id": "g-20261218223930-ba9861",
+      "durum": "golge",
+      "kaynak": "mutasyon",
+      "aciklama": "sinyal.xu100_sok: -0.05 -> -0.0595; sinyal.uyum_min: 0.6 -> 0.6382; sinyal.zarar_kes_atr: 2.4227 -> 2.7901",
+      "eklenme": "2026-12-18T22:51:01+03:00",
+      "sharpe": 0.7802
+    },
+    {
+      "id": "g-20261218223930-24748e",
+      "durum": "golge",
+      "kaynak": "mutasyon",
+      "aciklama": "sinyal.tuzak_z: -1.0 -> -1.209; sinyal.uyum_min: 0.6 -> 0.6564",
+      "eklenme": "2026-12-18T22:51:01+03:00",
+      "sharpe": 0.5604
+    },
+    {
+      "id": "g-20261218223930-d9f470",
+      "durum": "golge",
+      "kaynak": "mutasyon",
+      "aciklama": "sinyal.uyum_min: 0.6 -> 0.571; backtest.max_tutma_gun: 20 -> 16; sinyal.xu100_sok: -0.05 -> -0.056",
+      "eklenme": "2026-12-18T22:51:01+03:00",
+      "sharpe": 0.5405
+    },
+    {
+      "id": "g-20261218223930-a219ee",
+      "durum": "golge",
+      "kaynak": "mutasyon",
+      "aciklama": "sinyal.vix_rejim: 30 -> 31.9121",
+      "eklenme": "2026-12-18T22:51:01+03:00",
+      "sharpe": 0.5577
+    },
+    {
+      "id": "g-20261218223930-0793ff",
+      "durum": "golge",
+      "kaynak": "mutasyon",
+      "aciklama": "degerlendirme.q_izleme: 0.05 -> 0.037; sinyal.zarar_kes_atr: 2.4227 -> 2.4062; backtest.max_tutma_gun: 20 -> 20",
+      "eklenme": "2026-12-18T22:51:01+03:00",
+      "sharpe": 0.5608
+    },
+    {
+      "id": "g-20261219152111-d53aba",
+      "durum": "golge",
+      "kaynak": "yapay_zeka",
+      "aciklama": "yeni degisken: f_gunici_baski_5g = oran(ort(kapanis - acilis, 5), ort(yuksek - dusuk, 5)) | f_vol_sikisma_orani = oran(std(getiri(kapanis, 1), 10), std(getiri(kapanis, 1), 60))",
+      "eklenme": "2026-12-19T15:31:54+03:00",
+      "sharpe": 0.6176
+    },
+    {
+      "id": "g-20261219152111-8fe2b2",
+      "durum": "golge",
+      "kaynak": "yapay_zeka",
+      "aciklama": "yeni degisken: f_hacimli_rsi_uyumsuzluk = rsi(kapanis, 14) - rsi(hacim, 14) | f_altin_goreli_guc_10g = getiri(kapanis, 10) - getiri(altin, 10)",
+      "eklenme": "2026-12-19T15:31:54+03:00",
+      "sharpe": 0.9111
+    },
+    {
+      "id": "g-20261219152125-de607d",
+      "durum": "golge",
+      "kaynak": "evren",
+      "aciklama": "evrene eklenen: MGROS, VAKBN",
+      "eklenme": "2026-12-19T15:31:54+03:00",
+      "sharpe": 1.0111
+    },
+    {
+      "id": "g-20261219152125-63e7cd",
+      "durum": "golge",
+      "kaynak": "caprazlama",
+      "aciklama": "g-20261218223930-54b11d x g-20261216041655-3c34d5",
+      "eklenme": "2026-12-19T15:31:54+03:00",
+      "sharpe": 0.3639
+    },
+    {
+      "id": "g-20261219152125-22f392",
+      "durum": "golge",
+      "kaynak": "temizlik",
+      "aciklama": "cikarilan: z_sapma_60, z_sapma_250, rsi_14, hacim_oran, vix_seviye, vix_5g, dxy_20g, abd10y_20g, brent_1h, altin_1h, beta_60, adx_yon, atr_oran, sma_50_200, defter_piyasa, roe, kar_buyume, sektor_momentum_60g, fin_net_faiz_marji, fin_usdtry_20g, hold_banka_20g, ulas_brent_20g, ulas_usdtry_20g, enerji_crack_20g, enerji_brent_20g, metal_hrc_20g, imalat_eurtry_20g, imalat_gaz_20g, savunma_kuresel_20g, tuketim_guven_deg, iletisim_tufe_deg, insaat_brent_20g, politika_faizi_deg, reel_faiz, tufe_deg, usdtry_20g, takvim_tatil, tuketici_guven, rastgele_kontrol",
+      "eklenme": "2026-12-19T15:31:54+03:00",
+      "sharpe": 0.6904
+    },
+    {
+      "id": "g-20261219152125-5d55b0",
+      "durum": "golge",
+      "kaynak": "mutasyon",
+      "aciklama": "sinyal.xu100_sok: -0.05 -> -0.0595; sinyal.uyum_min: 0.6 -> 0.6382; sinyal.zarar_kes_atr: 2.4227 -> 2.7901",
+      "eklenme": "2026-12-19T15:31:54+03:00",
+      "sharpe": 0.9738
+    },
+    {
+      "id": "g-20261219152125-3f4789",
+      "durum": "sampiyon",
+      "kaynak": "mutasyon",
+      "aciklama": "sinyal.tuzak_z: -1.0 -> -1.209; sinyal.uyum_min: 0.6 -> 0.6564",
+      "eklenme": "2026-12-19T15:31:54+03:00",
+      "sharpe": 1.0325
+    },
+    {
+      "id": "g-20261219152125-d07b72",
+      "durum": "golge",
+      "kaynak": "mutasyon",
+      "aciklama": "sinyal.uyum_min: 0.6 -> 0.571; backtest.max_tutma_gun: 20 -> 16; sinyal.xu100_sok: -0.05 -> -0.056",
+      "eklenme": "2026-12-19T15:31:54+03:00",
+      "sharpe": 0.9909
+    },
+    {
+      "id": "g-20261219152125-617f03",
+      "durum": "golge",
+      "kaynak": "mutasyon",
+      "aciklama": "sinyal.vix_rejim: 30 -> 31.9121",
+      "eklenme": "2026-12-19T15:31:54+03:00",
+      "sharpe": 0.9214
+    },
+    {
+      "id": "g-20261219152125-7e88a5",
+      "durum": "golge",
+      "kaynak": "mutasyon",
+      "aciklama": "degerlendirme.q_izleme: 0.05 -> 0.037; sinyal.zarar_kes_atr: 2.4227 -> 2.4062; backtest.max_tutma_gun: 20 -> 20",
+      "eklenme": "2026-12-19T15:31:54+03:00",
+      "sharpe": 0.9216
+    }
+  ],
+  "gecmis": [
+    {
+      "tarih": "2026-12-16",
+      "olay": "yeni_sampiyon",
+      "yeni": "g-20261216041655-55d305",
+      "eski": "taban",
+      "bilesik": 1.5886,
+      "aciklama": "degerlendirme.istikrar_oran: 0.5 -> 0.5401; degerlendirme.ufuk: 5 -> 10; sinyal.zarar_kes_atr: 2.0 -> 2.4227"
+    },
+    {
+      "tarih": "2026-12-18",
+      "olay": "yeni_sampiyon",
+      "yeni": "g-20261218223930-54b11d",
+      "eski": "g-20261216041655-55d305",
+      "bilesik": 1.8222,
+      "aciklama": "evrene eklenen: EKGYO, KRDMD"
+    },
+    {
+      "tarih": "2026-12-19",
+      "olay": "yeni_sampiyon",
+      "yeni": "g-20261219152125-3f4789",
+      "eski": "g-20261218223930-54b11d",
+      "bilesik": 0.7362,
+      "aciklama": "sinyal.tuzak_z: -1.0 -> -1.209; sinyal.uyum_min: 0.6 -> 0.6564"
+    }
+  ],
+  "sampiyon_dosyasi": "sampiyon.yaml"
+}

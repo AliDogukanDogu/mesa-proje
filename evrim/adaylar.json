@@ -1,0 +1,486 @@
+{
+  "tarih": "2026-12-19",
+  "sampiyon": {
+    "id": "g-20261218223930-54b11d",
+    "ebeveyn": [
+      "g-20261216041655-55d305"
+    ],
+    "kaynak": "evren",
+    "aciklama": "evrene eklenen: EKGYO, KRDMD",
+    "ayarlar": {
+      "degerlendirme": {
+        "istikrar_oran": 0.5401,
+        "ufuk": 10
+      },
+      "sinyal": {
+        "zarar_kes_atr": 2.4227
+      }
+    },
+    "ek_degiskenler": [],
+    "cikarilan_degiskenler": [],
+    "ek_hisseler": [
+      {
+        "kod": "EKGYO",
+        "ad": "Emlak Konut GYO",
+        "sektor": "Gayrimenkul",
+        "kategori": "insaat"
+      },
+      {
+        "kod": "KRDMD",
+        "ad": "Kardemir (D)",
+        "sektor": "Demir-celik",
+        "kategori": "metal"
+      }
+    ]
+  },
+  "adaylar": [
+    {
+      "id": "g-20261219152111-d53aba",
+      "ebeveyn": [
+        "g-20261218223930-54b11d"
+      ],
+      "kaynak": "yapay_zeka",
+      "aciklama": "yeni degisken: f_gunici_baski_5g = oran(ort(kapanis - acilis, 5), ort(yuksek - dusuk, 5)) | f_vol_sikisma_orani = oran(std(getiri(kapanis, 1), 10), std(getiri(kapanis, 1), 60))",
+      "ayarlar": {
+        "degerlendirme": {
+          "istikrar_oran": 0.5401,
+          "ufuk": 10
+        },
+        "sinyal": {
+          "zarar_kes_atr": 2.4227
+        }
+      },
+      "ek_degiskenler": [
+        {
+          "id": "f_gunici_baski_5g",
+          "formul": "oran(ort(kapanis - acilis, 5), ort(yuksek - dusuk, 5))",
+          "grup": 9,
+          "beklenen_yon": "pozitif",
+          "hesap": "Son 5 gunluk govde hareketinin toplam dalgalanma boyuna orani, gun ici alici baskisinin gucunu makro ve faiz dinamiklerinden bagimsiz mikro yapida yakalar.",
+          "kaynak": "formul",
+          "dalga": 1,
+          "durum": "aday",
+          "olcum": "kesitsel"
+        },
+        {
+          "id": "f_vol_sikisma_orani",
+          "formul": "oran(std(getiri(kapanis, 1), 10), std(getiri(kapanis, 1), 60))",
+          "grup": 9,
+          "beklenen_yon": "negatif",
+          "hesap": "Kisa vadeli oynakligin uzun vadeli tarihsel oynakliga gore sikismasi, BIST hisselerinde yonlu sert hareketler oncesi olusan dusuk volatilite anomalisini gosterir.",
+          "kaynak": "formul",
+          "dalga": 1,
+          "durum": "aday",
+          "olcum": "kesitsel"
+        }
+      ],
+      "cikarilan_degiskenler": [],
+      "ek_hisseler": [
+        {
+          "kod": "EKGYO",
+          "ad": "Emlak Konut GYO",
+          "sektor": "Gayrimenkul",
+          "kategori": "insaat"
+        },
+        {
+          "kod": "KRDMD",
+          "ad": "Kardemir (D)",
+          "sektor": "Demir-celik",
+          "kategori": "metal"
+        }
+      ]
+    },
+    {
+      "id": "g-20261219152111-8fe2b2",
+      "ebeveyn": [
+        "g-20261218223930-54b11d"
+      ],
+      "kaynak": "yapay_zeka",
+      "aciklama": "yeni degisken: f_hacimli_rsi_uyumsuzluk = rsi(kapanis, 14) - rsi(hacim, 14) | f_altin_goreli_guc_10g = getiri(kapanis, 10) - getiri(altin, 10)",
+      "ayarlar": {
+        "degerlendirme": {
+          "istikrar_oran": 0.5401,
+          "ufuk": 10
+        },
+        "sinyal": {
+          "zarar_kes_atr": 2.4227
+        }
+      },
+      "ek_degiskenler": [
+        {
+          "id": "f_hacimli_rsi_uyumsuzluk",
+          "formul": "rsi(kapanis, 14) - rsi(hacim, 14)",
+          "grup": 9,
+          "beklenen_yon": "pozitif",
+          "hesap": "Hacim gostergesine gore fiyatin goreceli olarak guclenmesi, likidite kurakliginda gerceklesen sessiz akilli para birikimlerini tespit eder.",
+          "kaynak": "formul",
+          "dalga": 1,
+          "durum": "aday",
+          "olcum": "kesitsel"
+        },
+        {
+          "id": "f_altin_goreli_guc_10g",
+          "formul": "getiri(kapanis, 10) - getiri(altin, 10)",
+          "grup": 9,
+          "beklenen_yon": "pozitif",
+          "hesap": "Guvenli liman altina kiyasla hissenin kisa vadeli getiri ustunlugu, yerel risk istahinin hisse ozelinde makro korunma ihtiyacini astigina isaret eder.",
+          "kaynak": "formul",
+          "dalga": 1,
+          "durum": "aday",
+          "olcum": "kesitsel"
+        }
+      ],
+      "cikarilan_degiskenler": [],
+      "ek_hisseler": [
+        {
+          "kod": "EKGYO",
+          "ad": "Emlak Konut GYO",
+          "sektor": "Gayrimenkul",
+          "kategori": "insaat"
+        },
+        {
+          "kod": "KRDMD",
+          "ad": "Kardemir (D)",
+          "sektor": "Demir-celik",
+          "kategori": "metal"
+        }
+      ]
+    },
+    {
+      "id": "g-20261219152125-de607d",
+      "ebeveyn": [
+        "g-20261218223930-54b11d"
+      ],
+      "kaynak": "evren",
+      "aciklama": "evrene eklenen: MGROS, VAKBN",
+      "ayarlar": {
+        "degerlendirme": {
+          "istikrar_oran": 0.5401,
+          "ufuk": 10
+        },
+        "sinyal": {
+          "zarar_kes_atr": 2.4227
+        }
+      },
+      "ek_degiskenler": [],
+      "cikarilan_degiskenler": [],
+      "ek_hisseler": [
+        {
+          "kod": "EKGYO",
+          "ad": "Emlak Konut GYO",
+          "sektor": "Gayrimenkul",
+          "kategori": "insaat"
+        },
+        {
+          "kod": "KRDMD",
+          "ad": "Kardemir (D)",
+          "sektor": "Demir-celik",
+          "kategori": "metal"
+        },
+        {
+          "kod": "MGROS",
+          "ad": "Migros",
+          "sektor": "Perakende",
+          "kategori": "tuketim"
+        },
+        {
+          "kod": "VAKBN",
+          "ad": "Vakifbank",
+          "sektor": "Bankacilik",
+          "kategori": "finans"
+        }
+      ]
+    },
+    {
+      "id": "g-20261219152125-63e7cd",
+      "ebeveyn": [
+        "g-20261218223930-54b11d",
+        "g-20261216041655-3c34d5"
+      ],
+      "kaynak": "caprazlama",
+      "aciklama": "g-20261218223930-54b11d x g-20261216041655-3c34d5",
+      "ayarlar": {
+        "degerlendirme": {
+          "istikrar_oran": 0.5401,
+          "isaret_tutarlilik": 0.5917,
+          "ufuk": 10
+        },
+        "sinyal": {
+          "esik": 0.5416,
+          "zarar_kes_atr": 2.4227
+        }
+      },
+      "ek_degiskenler": [],
+      "cikarilan_degiskenler": [],
+      "ek_hisseler": [
+        {
+          "kod": "EKGYO",
+          "ad": "Emlak Konut GYO",
+          "sektor": "Gayrimenkul",
+          "kategori": "insaat"
+        },
+        {
+          "kod": "KRDMD",
+          "ad": "Kardemir (D)",
+          "sektor": "Demir-celik",
+          "kategori": "metal"
+        }
+      ]
+    },
+    {
+      "id": "g-20261219152125-22f392",
+      "ebeveyn": [
+        "g-20261218223930-54b11d"
+      ],
+      "kaynak": "temizlik",
+      "aciklama": "cikarilan: z_sapma_60, z_sapma_250, rsi_14, hacim_oran, vix_seviye, vix_5g, dxy_20g, abd10y_20g, brent_1h, altin_1h, beta_60, adx_yon, atr_oran, sma_50_200, defter_piyasa, roe, kar_buyume, sektor_momentum_60g, fin_net_faiz_marji, fin_usdtry_20g, hold_banka_20g, ulas_brent_20g, ulas_usdtry_20g, enerji_crack_20g, enerji_brent_20g, metal_hrc_20g, imalat_eurtry_20g, imalat_gaz_20g, savunma_kuresel_20g, tuketim_guven_deg, iletisim_tufe_deg, insaat_brent_20g, politika_faizi_deg, reel_faiz, tufe_deg, usdtry_20g, takvim_tatil, tuketici_guven, rastgele_kontrol",
+      "ayarlar": {
+        "degerlendirme": {
+          "istikrar_oran": 0.5401,
+          "ufuk": 10
+        },
+        "sinyal": {
+          "zarar_kes_atr": 2.4227
+        }
+      },
+      "ek_degiskenler": [],
+      "cikarilan_degiskenler": [
+        "abd10y_20g",
+        "adx_yon",
+        "altin_1h",
+        "atr_oran",
+        "beta_60",
+        "brent_1h",
+        "defter_piyasa",
+        "dxy_20g",
+        "enerji_brent_20g",
+        "enerji_crack_20g",
+        "fin_net_faiz_marji",
+        "fin_usdtry_20g",
+        "hacim_oran",
+        "hold_banka_20g",
+        "iletisim_tufe_deg",
+        "imalat_eurtry_20g",
+        "imalat_gaz_20g",
+        "insaat_brent_20g",
+        "kar_buyume",
+        "metal_hrc_20g",
+        "politika_faizi_deg",
+        "rastgele_kontrol",
+        "reel_faiz",
+        "roe",
+        "rsi_14",
+        "savunma_kuresel_20g",
+        "sektor_momentum_60g",
+        "sma_50_200",
+        "takvim_tatil",
+        "tufe_deg",
+        "tuketici_guven",
+        "tuketim_guven_deg",
+        "ulas_brent_20g",
+        "ulas_usdtry_20g",
+        "usdtry_20g",
+        "vix_5g",
+        "vix_seviye",
+        "z_sapma_250",
+        "z_sapma_60"
+      ],
+      "ek_hisseler": [
+        {
+          "kod": "EKGYO",
+          "ad": "Emlak Konut GYO",
+          "sektor": "Gayrimenkul",
+          "kategori": "insaat"
+        },
+        {
+          "kod": "KRDMD",
+          "ad": "Kardemir (D)",
+          "sektor": "Demir-celik",
+          "kategori": "metal"
+        }
+      ]
+    },
+    {
+      "id": "g-20261219152125-5d55b0",
+      "ebeveyn": [
+        "g-20261218223930-54b11d"
+      ],
+      "kaynak": "mutasyon",
+      "aciklama": "sinyal.xu100_sok: -0.05 -> -0.0595; sinyal.uyum_min: 0.6 -> 0.6382; sinyal.zarar_kes_atr: 2.4227 -> 2.7901",
+      "ayarlar": {
+        "degerlendirme": {
+          "istikrar_oran": 0.5401,
+          "ufuk": 10
+        },
+        "sinyal": {
+          "uyum_min": 0.6382,
+          "zarar_kes_atr": 2.7901,
+          "xu100_sok": -0.0595
+        }
+      },
+      "ek_degiskenler": [],
+      "cikarilan_degiskenler": [],
+      "ek_hisseler": [
+        {
+          "kod": "EKGYO",
+          "ad": "Emlak Konut GYO",
+          "sektor": "Gayrimenkul",
+          "kategori": "insaat"
+        },
+        {
+          "kod": "KRDMD",
+          "ad": "Kardemir (D)",
+          "sektor": "Demir-celik",
+          "kategori": "metal"
+        }
+      ]
+    },
+    {
+      "id": "g-20261219152125-3f4789",
+      "ebeveyn": [
+        "g-20261218223930-54b11d"
+      ],
+      "kaynak": "mutasyon",
+      "aciklama": "sinyal.tuzak_z: -1.0 -> -1.209; sinyal.uyum_min: 0.6 -> 0.6564",
+      "ayarlar": {
+        "degerlendirme": {
+          "istikrar_oran": 0.5401,
+          "ufuk": 10
+        },
+        "sinyal": {
+          "uyum_min": 0.6564,
+          "tuzak_z": -1.209,
+          "zarar_kes_atr": 2.4227
+        }
+      },
+      "ek_degiskenler": [],
+      "cikarilan_degiskenler": [],
+      "ek_hisseler": [
+        {
+          "kod": "EKGYO",
+          "ad": "Emlak Konut GYO",
+          "sektor": "Gayrimenkul",
+          "kategori": "insaat"
+        },
+        {
+          "kod": "KRDMD",
+          "ad": "Kardemir (D)",
+          "sektor": "Demir-celik",
+          "kategori": "metal"
+        }
+      ]
+    },
+    {
+      "id": "g-20261219152125-d07b72",
+      "ebeveyn": [
+        "g-20261218223930-54b11d"
+      ],
+      "kaynak": "mutasyon",
+      "aciklama": "sinyal.uyum_min: 0.6 -> 0.571; backtest.max_tutma_gun: 20 -> 16; sinyal.xu100_sok: -0.05 -> -0.056",
+      "ayarlar": {
+        "degerlendirme": {
+          "istikrar_oran": 0.5401,
+          "ufuk": 10
+        },
+        "sinyal": {
+          "uyum_min": 0.571,
+          "zarar_kes_atr": 2.4227,
+          "xu100_sok": -0.056
+        },
+        "backtest": {
+          "max_tutma_gun": 16
+        }
+      },
+      "ek_degiskenler": [],
+      "cikarilan_degiskenler": [],
+      "ek_hisseler": [
+        {
+          "kod": "EKGYO",
+          "ad": "Emlak Konut GYO",
+          "sektor": "Gayrimenkul",
+          "kategori": "insaat"
+        },
+        {
+          "kod": "KRDMD",
+          "ad": "Kardemir (D)",
+          "sektor": "Demir-celik",
+          "kategori": "metal"
+        }
+      ]
+    },
+    {
+      "id": "g-20261219152125-617f03",
+      "ebeveyn": [
+        "g-20261218223930-54b11d"
+      ],
+      "kaynak": "mutasyon",
+      "aciklama": "sinyal.vix_rejim: 30 -> 31.9121",
+      "ayarlar": {
+        "degerlendirme": {
+          "istikrar_oran": 0.5401,
+          "ufuk": 10
+        },
+        "sinyal": {
+          "zarar_kes_atr": 2.4227,
+          "vix_rejim": 31.9121
+        }
+      },
+      "ek_degiskenler": [],
+      "cikarilan_degiskenler": [],
+      "ek_hisseler": [
+        {
+          "kod": "EKGYO",
+          "ad": "Emlak Konut GYO",
+          "sektor": "Gayrimenkul",
+          "kategori": "insaat"
+        },
+        {
+          "kod": "KRDMD",
+          "ad": "Kardemir (D)",
+          "sektor": "Demir-celik",
+          "kategori": "metal"
+        }
+      ]
+    },
+    {
+      "id": "g-20261219152125-7e88a5",
+      "ebeveyn": [
+        "g-20261218223930-54b11d"
+      ],
+      "kaynak": "mutasyon",
+      "aciklama": "degerlendirme.q_izleme: 0.05 -> 0.037; sinyal.zarar_kes_atr: 2.4227 -> 2.4062; backtest.max_tutma_gun: 20 -> 20",
+      "ayarlar": {
+        "degerlendirme": {
+          "q_izleme": 0.037,
+          "istikrar_oran": 0.5401,
+          "ufuk": 10
+        },
+        "sinyal": {
+          "zarar_kes_atr": 2.4062
+        },
+        "backtest": {
+          "max_tutma_gun": 20
+        }
+      },
+      "ek_degiskenler": [],
+      "cikarilan_degiskenler": [],
+      "ek_hisseler": [
+        {
+          "kod": "EKGYO",
+          "ad": "Emlak Konut GYO",
+          "sektor": "Gayrimenkul",
+          "kategori": "insaat"
+        },
+        {
+          "kod": "KRDMD",
+          "ad": "Kardemir (D)",
+          "sektor": "Demir-celik",
+          "kategori": "metal"
+        }
+      ]
+    }
+  ],
+  "notlar": {
+    "formul_kaynagi": "gemini"
+  }
+}
