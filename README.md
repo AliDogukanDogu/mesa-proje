@@ -74,6 +74,11 @@ GitHub Actions (veri.yml, her iş günü 19:00)          Streamlit Community Clo
 
 ## Ölçüm yöntemi ve gölge mod (Aralık 2026)
 
+> **Güncel durum (19 Aralık 2026):** Canlı sinyali faktör modeli üretir (`config/ayarlar.yaml →
+> sinyal.model: faktor`): sabit ağırlıkla momentum ½, değer ½; hisseler sıralanır, üst %20 AL, alt
+> %20 SAT, kalanı BEKLE. Bu bölümdeki 7 testlik günlük model (`kanit`) arşivdedir ve canlı sinyali
+> etkilemez.
+
 - **Kesitsel IC** (`config/ayarlar.yaml → degerlendirme.ic_yontemi: kesitsel`): fiyat tabanlı
   değişkenler her gün hisseler kendi aralarında sıralanarak ölçülür; piyasanın ortak hareketi
   sinyali boğmaz. Piyasa geneli seriler (VIX, DXY, faiz, takvim) kayıttaki `kaynak` alanına göre
@@ -84,7 +89,7 @@ GitHub Actions (veri.yml, her iş günü 19:00)          Streamlit Community Clo
 - **Bozulma tespiti:** karnede `son_ic` (son 252 işlem günü) ve `bozulma` bayrağı.
 - Gerçek veriyle (hold-out öncesi) sonuç: `getiri_5g` ve `z_sapma_5` Test 1-6'yı geçti, Test 7'yi
   geçemedi; kısa vadeli dönüş etkisi 2014-2019'da güçlü, 2021 sonrası zayıfladı. Aktif değişken
-  yok, bu yüzden resmi sinyal BEKLE; bu bir hata değil, tasarım ilkesidir.
+  yok, bu yüzden eski günlük model BEKLE verir; bu bir hata değil, tasarım ilkesidir.
 - Bilinen eksik: `config/makro.csv` yok ve `EVDS_API_KEY` tanımlı değil; 4 makro değişken bu
   yüzden veri yokluğundan eleniyor (B planı). EVDS anahtarı GitHub Secrets'a eklenmeli.
 
@@ -154,7 +159,7 @@ durumda risksiz getiriye göre hesaplanır. Rastgele stratejiler aynı kuralla k
 **Teknik analiz** (`mesa/teknik.py`) mevcut ücretsiz fiyat verisinden hesaplanır; ek API
 gerekmez. Yeni aday değişkenler: `macd_hist`, `stokastik_k`, `adx_yon`, `atr_oran`,
 `sma_50_200`. Hisse detayı sayfası RSI, Stokastik, MACD, ADX, SMA50/200, Bollinger ve ATR için
-güncel değer ve kısa yorum gösterir (bilgi amaçlı; sinyale yalnız 7 testten geçen girer).
+güncel değer ve kısa yorum gösterir (bilgi amaçlı; canlı sinyale girmez).
 
 **Temel analiz** (`mesa/temel.py`, `mesa temel-guncelle`): İş Yatırım'ın MaliTablo servisinden
 (ücretsiz, anahtarsız; resmi API değil, nazik kullanılır) 2013'ten bu yana çeyreklik bilanço ve
