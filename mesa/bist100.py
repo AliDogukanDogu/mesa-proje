@@ -472,17 +472,17 @@ def nabiz(gen: pd.DataFrame, piyasa: dict[str, pd.Series]) -> dict:
     if gen.empty:
         return {}
     s = gen.iloc[-1]
-    b: dict[str, float] = {"50 günlük ortalamanın üstündeki hisse": s["sma50_ustu"] * 100,
-                           "200 günlük ortalamanın üstündeki hisse": s["sma200_ustu"] * 100,
-                           "Zirvedeki / dipteki hisse dengesi": 50 + 50 * (s["zirvede"] - s["dipte"]) / max(s["zirvede"] + s["dipte"], 0.05),
-                           "Ortalama RSI": float(np.clip((s["ort_rsi"] - 30) / 40 * 100, 0, 100))}
+    b: dict[str, float] = {"50 gün üstü": s["sma50_ustu"] * 100,
+                           "200 gün üstü": s["sma200_ustu"] * 100,
+                           "Zirve / dip": 50 + 50 * (s["zirvede"] - s["dipte"]) / max(s["zirvede"] + s["dipte"], 0.05),
+                           "RSI": float(np.clip((s["ort_rsi"] - 30) / 40 * 100, 0, 100))}
     x = piyasa.get("XU100")
     if x is not None and len(x) > 260:
         fark = (x / x.rolling(125).mean() - 1).dropna().tail(252)
-        b["BIST 100'ün 125 günlük ortalamaya uzaklığı"] = float(fark.rank(pct=True).iloc[-1] * 100)
+        b["Endeks eğilimi"] = float(fark.rank(pct=True).iloc[-1] * 100)
     v = piyasa.get("VIX")
     if v is not None and len(v) > 60:
-        b["Küresel korku (VIX, ters)"] = float(100 - v.tail(252).rank(pct=True).iloc[-1] * 100)
+        b["VIX (ters)"] = float(100 - v.tail(252).rank(pct=True).iloc[-1] * 100)
     b = {k: float(v) for k, v in b.items() if np.isfinite(v)}
     deger = float(np.mean(list(b.values())))
     ad = ("aşırı korku" if deger < 20 else "korku" if deger < 40 else "nötr" if deger < 60
@@ -685,11 +685,11 @@ def calistir(dilim: str | None = None, agir: bool | None = None) -> dict:
         s["seviyeler"] = json.dumps(gosterge.seviyeler(f))
         satir[kod] = s
     tablo = pd.DataFrame(satir).T.infer_objects()
-    tablo = tablo.join(haber_degiskenleri(haberler))
+    tablo = tablo.join(haber_degiskenleri(haberler)).copy()
     tablo["ad"] = [bilgi[k]["ad"] for k in tablo.index]
     tablo["sektor"] = [bilgi[k]["sektor"] for k in tablo.index]
-    for a in KAYIT:
-        tablo[a] = pd.to_numeric(tablo[a], errors="coerce") if a in tablo else np.nan
+    tablo = pd.concat([tablo.drop(columns=list(KAYIT), errors="ignore"),
+                       tablo.reindex(columns=list(KAYIT)).apply(pd.to_numeric, errors="coerce")], axis=1)
     ortanca = tablo.groupby("sektor")["fk"].transform("median")
     tablo["sektor_fk"] = (tablo["fk"] / ortanca - 1).where(tablo.groupby("sektor")["fk"].transform("count") >= 3)
 

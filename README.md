@@ -200,3 +200,31 @@ sıklığı, seans içi güncellenip güncellenmediği, ölçüm yöntemi).
 
 **Düzeltme:** `takvim_bayram` artık Ramazan ve Kurban bayramlarını da içerir (`holidays`
 paketi); önceki sürüm yalnız sabit tarihli resmi tatilleri görüyordu.
+
+## BIST 100 sayfası (Aralık 2026)
+
+Sitenin ikinci sayfası (`/bist100`), 20 hisselik pilottan bağımsız çalışır; pilotun modeli, testi ve sayfaları değişmedi.
+
+| Dosya | Görev |
+|---|---|
+| `config/bist100.yaml` | Endeks listesi, grup ağırlıkları, güncelleme saatleri |
+| `mesa/gosterge.py` | Değişken kaydı ve fiyattan hesaplanan göstergeler |
+| `mesa/sahiplik.py` | Yabancı payı, ortaklık yapısı, KAP bildirimleri |
+| `mesa/bist100.py` | İndirme, puan, karar, geçmiş sınavı, yayın |
+| `mesa/bist100_takvim.py` | "Sıradaki güncelleme yapıldı mı?" kararı |
+| `pages/8_BIST100.py`, `mesa/bist100_grafik.py` | Arayüz ve grafikler |
+
+- **Günde üç güncelleme:** en erken 10:30, 14:00 ve 18:45. GitHub'ın ücretsiz zamanlayıcısı gecikebildiği için iş
+  gün içinde birçok kez uyanır; o saatin yayını yapılmışsa bir şey yapmadan çıkar. Bilanço, analist, ortaklık ve
+  KAP yalnız akşam yenilenir.
+- **Yayın:** çıktı `veri-bist100` dalına yazılır; `veri` dalına dokunulmaz.
+- **Elle çalıştırma:** GitHub → Actions → "BIST 100" → Run workflow ya da `mesa bist100 --dilim aksam --agir`.
+- **Endeks listesi:** Borsa İstanbul üç ayda bir değiştirir. Resmî dosya okunamazsa `config/bist100.yaml` kullanılır;
+  yeni dönemden önce `giren`/`cikan` kodlarını oraya ekleyin.
+- **Puan:** her değişken hisseler arasında sıralanır, grup ortalamaları sabit ağırlıklarla birleşir. Ağırlıklar
+  geçmişe bakılarak seçilmedi. Geçmiş sınavı bugünkü endeks listesini kullandığı için iyimserdir ve kilitli test
+  dönemine (2025-11 sonrası) dokunmaz.
+- **Eklenemeyenler:** aracı kurum dağılımı (AKD), emir defteri derinliği ve hesap bazında takas. Bunlar Borsa
+  İstanbul/MKK lisansı ister; ücretsiz ve izinli bir kaynağı yok. Para akışı göstergeleri fiyat ve hacimden
+  tahmindir, kimin aldığını göstermez.
+- Yabancı payı ve ortaklık verisi `sahiplik.acik: false` ile kapatılabilir.
