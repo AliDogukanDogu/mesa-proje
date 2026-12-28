@@ -314,11 +314,34 @@ def yahoo_ayikla(i: dict, fiyat: float | None) -> dict[str, float]:
     return {k: v for k, v in d.items() if v is not None}
 
 
+def butce(ad: str):
+    """Kaynagin sure butcesi (config: sure_butcesi_dk). Donen fonksiyon sure bitince True verir; kalan
+    hisseler eski degeriyle durur ve sonraki aksam tamamlanir. Is, sinirina carpip yayinsiz kalmaz."""
+    son = time.monotonic() + 60 * float(ayar()["sure_butcesi_dk"][ad])
+    return lambda: time.monotonic() > son
+
+
+def bilanco_guncelle(kodlar: list[str], temel) -> None:
+    """Eksigi olan hisseler once; butce bitene kadar parca parca (her parca veritabanina yazilir)."""
+    bitti, n, hata, islenen = butce("bilanco"), 0, 0, 0
+    sira = sorted(kodlar, key=lambda k: len(temel._kayitli_donemler(k)))
+    for i in range(0, len(sira), 18):
+        if bitti():
+            break
+        r = temel.temel_guncelle(sira[i:i + 18], son_donem_tekrar=1)
+        n, hata, islenen = n + sum(r["donem"].values()), hata + len(r["hatalar"]), min(i + 18, len(sira))
+    print(f"  bilanco: {islenen}/{len(sira)} hisse, {n} hisse-donem, {hata} hata")
+
+
 def yahoo_bilgi(kodlar: list[str], fiyatlar: dict[str, float], eski: dict) -> dict:
     import yfinance as yf
 
+    bitti = butce("yahoo")
+
     def tek(kod):
         for deneme in range(2):
+            if bitti():
+                break
             try:
                 bilgi = yf.Ticker(f"{kod}.IS").info or {}
                 d = yahoo_ayikla(bilgi, fiyatlar.get(kod))
@@ -335,6 +358,25 @@ def yahoo_bilgi(kodlar: list[str], fiyatlar: dict[str, float], eski: dict) -> di
 
 
 # ---------------------------------------------------------------- haber
+
+def haberleri_siniflandir(basliklar: list[dict], zincir) -> list:
+    """Yapay zeka yalniz en yeni basliklara bakar (ucretsiz kotalar pilotla ortaktir), kalani sozluk
+    siniflandirir. Iki kez cevap vermeyen servis bu calismada bir daha denenmez."""
+    from collections import Counter
+
+    from mesa import llm
+
+    boy, bitti = int(llm.ayar().get("paket_boyu", 20)), butce("haber")
+    sinir, hatalar, sonuc = int(ayar()["yapay_zeka_baslik"]), Counter(), []
+    for i in range(0, min(sinir, len(basliklar)), boy):
+        if bitti():
+            break
+        zincir.gunluk.hata.clear()
+        sonuc += zincir.siniflandir(basliklar[i:min(i + boy, sinir)])
+        hatalar.update(zincir.gunluk.hata.keys())
+        zincir.sira = [a for a in zincir.sira if hatalar[a] < 2]
+    return sonuc + [llm.sozluk_siniflandir(b["baslik"]) for b in basliklar[len(sonuc):]]
+
 
 def haberleri_topla(hisseler: list[dict], eski: pd.DataFrame, zincir=None, gun: int = 10) -> pd.DataFrame:
     """Her hisse icin Google News basliklari; yalniz yeni basliklar siniflandirilir."""
@@ -364,9 +406,9 @@ def haberleri_topla(hisseler: list[dict], eski: pd.DataFrame, zincir=None, gun: 
     eski = eski if eski is not None and not eski.empty else pd.DataFrame(columns=sutun)
     var = set(zip(eski["kod"], eski["baslik"]))
     yeni = list({(o["kod"], o["baslik"]): o for o in ham if (o["kod"], o["baslik"]) not in var}.values())
+    yeni.sort(key=lambda o: o["zaman"], reverse=True)
     if yeni:
-        zincir = zincir or llm.Zincir()
-        for o, s in zip(yeni, zincir.siniflandir(yeni)):
+        for o, s in zip(yeni, haberleri_siniflandir(yeni, zincir or llm.Zincir())):
             o.update(yon=s.yon, siddet=s.siddet, olay=s.olay, ilgili=bool(s.ilgili), saglayici=s.saglayici)
         parca = pd.DataFrame(yeni)[sutun]
         eski = parca if eski.empty else pd.concat([eski, parca], ignore_index=True)
@@ -640,8 +682,7 @@ def calistir(dilim: str | None = None, agir: bool | None = None) -> dict:
     son_fiyat = {k: float(f["kapanis"].iloc[-1]) for k, f in fiyat.items()}
     if agir:
         try:
-            r = temel.temel_guncelle(list(fiyat), son_donem_tekrar=1)
-            print(f"  bilanco: {sum(r['donem'].values())} hisse-donem, {len(r['hatalar'])} hata")
+            bilanco_guncelle(list(fiyat), temel)
         except Exception as e:
             uyarilar.append(f"Bilanço güncellenemedi ({type(e).__name__})")
         yahoo = yahoo_bilgi(list(fiyat), son_fiyat, yahoo)
@@ -781,8 +822,10 @@ def sahiplik_guncelle(sahip: dict, kodlar: list[str], agir: bool, uyarilar: list
     eski = sahip.get("ortaklik_tarihi")
     if not eski or (bugun() - date.fromisoformat(eski)).days >= int(c["ortaklik_yenileme_gun"]) \
             or set(kodlar) - set(sahip["ortaklar"]):
-        hata = 0
-        for k in kodlar:
+        hata, bitti = 0, butce("ortaklik")
+        for k in sorted(kodlar, key=lambda k: k in sahip["ortaklar"]):      # eksik olanlar once
+            if bitti():
+                break
             try:
                 o = kaynak.ortaklar(k, oturum)
                 if o:
@@ -797,8 +840,10 @@ def sahiplik_guncelle(sahip: dict, kodlar: list[str], agir: bool, uyarilar: list
         print(f"  ortaklik yapisi: {len(sahip['ortaklar'])} hisse, {hata} hata")
     try:
         uyeler = kaynak.kap_uyeleri(oturum)
-        hata, yeni = 0, {}
-        for k in kodlar:
+        hata, yeni, bitti = 0, {}, butce("kap")
+        for k in sorted(kodlar, key=lambda k: k in sahip["kap"]):
+            if bitti():
+                break
             if k not in uyeler:
                 continue
             try:

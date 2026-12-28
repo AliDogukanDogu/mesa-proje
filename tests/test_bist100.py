@@ -1,6 +1,7 @@
 """BIST 100 motoru, takvimi, sahiplik ayristirmasi ve sayfasi. SORUMLU: A."""
 
 import json
+import time
 from datetime import date, datetime
 from pathlib import Path
 from types import SimpleNamespace
@@ -189,6 +190,31 @@ def test_haber_degiskenleri():
     assert s["haber_sayisi"] == 2 and s["haber_skoru"] == 0.5 and s["haber_degisim"] == 2
 
 
+def test_cevap_vermeyen_servis_iki_kez_denenir_kalani_sozluk(monkeypatch):
+    from mesa import llm
+    z, denenen = llm.Zincir(sira=["bozuk", "saglam"]), []
+
+    def dene(ad, b):
+        denenen.append((ad, len(b)))
+        if ad == "bozuk":
+            raise llm.SaglayiciHatasi("yok")
+        return [llm.Sonuc(0.5, 2, "diger", True, ad)] * len(b)
+
+    monkeypatch.setattr(z, "_dene", dene)
+    s = bist100.haberleri_siniflandir([{"kod": "A", "ad": "A", "baslik": f"b{i}"} for i in range(300)], z)
+    assert len(s) == 300 and [x.saglayici for x in s].count("saglam") == 120
+    assert sum(ad == "bozuk" for ad, _ in denenen) == 2 and s[-1].saglayici == "sozluk"
+
+
+def test_bilanco_butcesi_bitince_durur_eksik_hisse_once(monkeypatch):
+    cagri = []
+    sahte = SimpleNamespace(_kayitli_donemler=lambda k: {"d"} if k < "H50" else set(),
+                            temel_guncelle=lambda k, son_donem_tekrar: cagri.append(k) or {"donem": {}, "hatalar": {}})
+    monkeypatch.setattr(bist100, "butce", lambda ad: lambda: len(cagri) >= 2)
+    bist100.bilanco_guncelle([f"H{i:02d}" for i in range(100)], sahte)
+    assert len(cagri) == 2 and all(k >= "H50" for p in cagri for k in p)
+
+
 # ---------------------------------------------------------------- uctan uca
 
 @pytest.fixture
@@ -228,7 +254,7 @@ def yayin(tmp_path, monkeypatch):
     monkeypatch.setattr(sahiplik, "kap_uyeleri", lambda o: {"AKBNK": "x"})
     monkeypatch.setattr(sahiplik, "kap_bildirimleri", lambda u, g, o: [
         {"zaman": "2026-12-24T18:00", "no": 1, "baslik": "Pay geri alımı", "tur": "geri_alim", "url": "https://kap.org.tr/1"}])
-    monkeypatch.setattr(bist100, "time", SimpleNamespace(sleep=lambda s: None))
+    monkeypatch.setattr(bist100, "time", SimpleNamespace(sleep=lambda s: None, monotonic=time.monotonic))
     monkeypatch.setattr(bist100, "haberleri_topla", lambda h, e: pd.DataFrame({
         "kod": ["AKBNK"], "zaman": [pd.Timestamp.now(tz=IST).isoformat()], "baslik": ["Akbank rekor"], "kaynak": ["AA"],
         "url": ["https://a"], "yon": [0.8], "siddet": [3], "olay": ["diger"], "ilgili": [True], "saglayici": ["sozluk"]}))

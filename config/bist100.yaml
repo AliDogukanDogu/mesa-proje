@@ -161,6 +161,9 @@ grup_agirliklari:
 en_az_grup: 4             # bundan az grubu dolu hisse puanlanmaz (yeni halka arzlar)
 
 gecmis_baslangic: "2015-01-01"   # aylik sinav icin
+# Kaynak basina en uzun sure (dakika). Kalan hisseler sonraki aksam tamamlanir.
+sure_butcesi_dk: {bilanco: 12, yahoo: 5, ortaklik: 4, kap: 4, haber: 4}
+yapay_zeka_baslik: 120        # calisma basina yapay zekaya giden en yeni baslik; kalani sozluk
 yayin_gun: 500                   # sayfada gosterilen gunluk mum sayisi
 en_az_kapsam: 0.80               # hisselerin bu orani inmezse eski yayin yerinde kalir
 sinav_yenileme_gun: 28
