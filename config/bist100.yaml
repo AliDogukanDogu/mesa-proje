@@ -1,0 +1,179 @@
+# BIST 100 sayfasi ayarlari. SORUMLU: A. Kod: mesa/bist100.py, mesa/gosterge.py
+#
+# Liste: 27 Aralik 2026'da BIST 100'de olan 100 pay + 1 Ocak 2027'de girecek 9 pay. Uc ayda bir
+# degisir; `degisiklikler` altina tarihli satir eklemek yeter. Hat, Borsa Istanbul'un endeks
+# dosyasina ulasabilirse onu esas alir ve farki rapora yazar.
+hisseler:
+  - {kod: AKBNK, ad: "Akbank", sektor: "Bankacılık"}
+  - {kod: ALBRK, ad: "Albaraka Türk", sektor: "Bankacılık"}
+  - {kod: GARAN, ad: "Garanti BBVA", sektor: "Bankacılık"}
+  - {kod: HALKB, ad: "Halkbank", sektor: "Bankacılık"}
+  - {kod: ISCTR, ad: "İş Bankası (C)", sektor: "Bankacılık"}
+  - {kod: TSKB, ad: "TSKB", sektor: "Bankacılık"}
+  - {kod: VAKBN, ad: "VakıfBank", sektor: "Bankacılık"}
+  - {kod: YKBNK, ad: "Yapı Kredi", sektor: "Bankacılık"}
+  - {kod: SKBNK, ad: "Şekerbank", sektor: "Bankacılık"}
+  - {kod: ANHYT, ad: "Anadolu Hayat Emeklilik", sektor: "Sigorta ve aracı kurum"}
+  - {kod: ANSGR, ad: "Anadolu Sigorta", sektor: "Sigorta ve aracı kurum"}
+  - {kod: TURSG, ad: "Türkiye Sigorta", sektor: "Sigorta ve aracı kurum"}
+  - {kod: ISMEN, ad: "İş Yatırım", sektor: "Sigorta ve aracı kurum"}
+  - {kod: AGHOL, ad: "Anadolu Grubu Holding", sektor: "Holding"}
+  - {kod: ALARK, ad: "Alarko Holding", sektor: "Holding"}
+  - {kod: BERA, ad: "Bera Holding", sektor: "Holding"}
+  - {kod: BINHO, ad: "1000 Yatırımlar Holding", sektor: "Holding"}
+  - {kod: BRYAT, ad: "Borusan Yatırım", sektor: "Holding"}
+  - {kod: DOHOL, ad: "Doğan Holding", sektor: "Holding"}
+  - {kod: ECZYT, ad: "Eczacıbaşı Yatırım", sektor: "Holding"}
+  - {kod: GLYHO, ad: "Global Yatırım Holding", sektor: "Holding"}
+  - {kod: KCHOL, ad: "Koç Holding", sektor: "Holding"}
+  - {kod: PAHOL, ad: "Pasifik Holding", sektor: "Holding"}
+  - {kod: SAHOL, ad: "Sabancı Holding", sektor: "Holding"}
+  - {kod: TKFEN, ad: "Tekfen Holding", sektor: "Holding"}
+  - {kod: AHGAZ, ad: "Ahlatcı Doğal Gaz", sektor: "Enerji"}
+  - {kod: AKFYE, ad: "Akfen Yenilenebilir Enerji", sektor: "Enerji"}
+  - {kod: AKSEN, ad: "Aksa Enerji", sektor: "Enerji"}
+  - {kod: AYGAZ, ad: "Aygaz", sektor: "Enerji"}
+  - {kod: CANTE, ad: "Çan2 Termik", sektor: "Enerji"}
+  - {kod: CWENE, ad: "CW Enerji", sektor: "Enerji"}
+  - {kod: ENERY, ad: "Enerya Enerji", sektor: "Enerji"}
+  - {kod: ENJSA, ad: "Enerjisa", sektor: "Enerji"}
+  - {kod: ENTRA, ad: "IC Enterra Yenilenebilir Enerji", sektor: "Enerji"}
+  - {kod: GWIND, ad: "Galata Wind", sektor: "Enerji"}
+  - {kod: ODAS, ad: "Odaş Elektrik", sektor: "Enerji"}
+  - {kod: TRENJ, ad: "TR Doğal Enerji", sektor: "Enerji"}
+  - {kod: TUPRS, ad: "Tüpraş", sektor: "Enerji"}
+  - {kod: ZOREN, ad: "Zorlu Enerji", sektor: "Enerji"}
+  - {kod: SMRTG, ad: "Smart Güneş", sektor: "Enerji"}
+  - {kod: YEOTK, ad: "Yeo Teknoloji", sektor: "Enerji"}
+  - {kod: AKSA, ad: "Aksa Akrilik", sektor: "Kimya ve gübre"}
+  - {kod: EGGUB, ad: "Ege Gübre", sektor: "Kimya ve gübre"}
+  - {kod: EUREN, ad: "Europen Endüstri", sektor: "Kimya ve gübre"}
+  - {kod: GUBRF, ad: "Gübre Fabrikaları", sektor: "Kimya ve gübre"}
+  - {kod: HEKTS, ad: "Hektaş", sektor: "Kimya ve gübre"}
+  - {kod: PETKM, ad: "Petkim", sektor: "Kimya ve gübre"}
+  - {kod: SASA, ad: "Sasa Polyester", sektor: "Kimya ve gübre"}
+  - {kod: KORDS, ad: "Kordsa", sektor: "Kimya ve gübre"}
+  - {kod: BRSAN, ad: "Borusan Boru", sektor: "Metal ve madencilik"}
+  - {kod: CVKMD, ad: "CVK Maden", sektor: "Metal ve madencilik"}
+  - {kod: EREGL, ad: "Ereğli Demir Çelik", sektor: "Metal ve madencilik"}
+  - {kod: ISDMR, ad: "İskenderun Demir Çelik", sektor: "Metal ve madencilik"}
+  - {kod: KCAER, ad: "Kocaer Çelik", sektor: "Metal ve madencilik"}
+  - {kod: KRDMD, ad: "Kardemir (D)", sektor: "Metal ve madencilik"}
+  - {kod: TCKRC, ad: "Kıraç Galvaniz", sektor: "Metal ve madencilik"}
+  - {kod: TRALT, ad: "Türk Altın İşletmeleri", sektor: "Metal ve madencilik"}
+  - {kod: TRMET, ad: "TR Anadolu Metal", sektor: "Metal ve madencilik"}
+  - {kod: SARKY, ad: "Sarkuysan", sektor: "Metal ve madencilik"}
+  - {kod: AKCNS, ad: "Akçansa", sektor: "Çimento, cam ve inşaat"}
+  - {kod: BTCIM, ad: "Batıçim", sektor: "Çimento, cam ve inşaat"}
+  - {kod: CIMSA, ad: "Çimsa", sektor: "Çimento, cam ve inşaat"}
+  - {kod: LMKDC, ad: "Limak Doğu Anadolu Çimento", sektor: "Çimento, cam ve inşaat"}
+  - {kod: OYAKC, ad: "Oyak Çimento", sektor: "Çimento, cam ve inşaat"}
+  - {kod: SISE, ad: "Şişecam", sektor: "Çimento, cam ve inşaat"}
+  - {kod: ENKAI, ad: "Enka İnşaat", sektor: "Çimento, cam ve inşaat"}
+  - {kod: GLRMK, ad: "Gülermak", sektor: "Çimento, cam ve inşaat"}
+  - {kod: EKGYO, ad: "Emlak Konut GYO", sektor: "Gayrimenkul"}
+  - {kod: RGYAS, ad: "Rönesans Gayrimenkul", sektor: "Gayrimenkul"}
+  - {kod: SNGYO, ad: "Sinpaş GYO", sektor: "Gayrimenkul"}
+  - {kod: TRGYO, ad: "Torunlar GYO", sektor: "Gayrimenkul"}
+  - {kod: RYGYO, ad: "Reysaş GYO", sektor: "Gayrimenkul"}
+  - {kod: DOAS, ad: "Doğuş Otomotiv", sektor: "Otomotiv ve makine"}
+  - {kod: EGEEN, ad: "Ege Endüstri", sektor: "Otomotiv ve makine"}
+  - {kod: FROTO, ad: "Ford Otosan", sektor: "Otomotiv ve makine"}
+  - {kod: KARSN, ad: "Karsan", sektor: "Otomotiv ve makine"}
+  - {kod: TOASO, ad: "Tofaş", sektor: "Otomotiv ve makine"}
+  - {kod: TTRAK, ad: "Türk Traktör", sektor: "Otomotiv ve makine"}
+  - {kod: ASTOR, ad: "Astor Enerji", sektor: "Otomotiv ve makine"}
+  - {kod: ARCLK, ad: "Arçelik", sektor: "Dayanıklı tüketim"}
+  - {kod: VESTL, ad: "Vestel", sektor: "Dayanıklı tüketim"}
+  - {kod: ALTNY, ad: "Altınay Savunma", sektor: "Savunma"}
+  - {kod: ASELS, ad: "Aselsan", sektor: "Savunma"}
+  - {kod: KATMR, ad: "Katmerciler", sektor: "Savunma"}
+  - {kod: OTKAR, ad: "Otokar", sektor: "Savunma"}
+  - {kod: AEFES, ad: "Anadolu Efes", sektor: "Gıda ve içecek"}
+  - {kod: CCOLA, ad: "Coca-Cola İçecek", sektor: "Gıda ve içecek"}
+  - {kod: OBAMS, ad: "Oba Makarna", sektor: "Gıda ve içecek"}
+  - {kod: TABGD, ad: "TAB Gıda", sektor: "Gıda ve içecek"}
+  - {kod: TUKAS, ad: "Tukaş", sektor: "Gıda ve içecek"}
+  - {kod: ULKER, ad: "Ülker", sektor: "Gıda ve içecek"}
+  - {kod: BIMAS, ad: "BİM", sektor: "Perakende ve giyim"}
+  - {kod: MAVI, ad: "Mavi Giyim", sektor: "Perakende ve giyim"}
+  - {kod: MGROS, ad: "Migros", sektor: "Perakende ve giyim"}
+  - {kod: SOKM, ad: "Şok Marketler", sektor: "Perakende ve giyim"}
+  - {kod: GRSEL, ad: "Gür-Sel Turizm", sektor: "Ulaştırma"}
+  - {kod: PGSUS, ad: "Pegasus", sektor: "Ulaştırma"}
+  - {kod: RYSAS, ad: "Reysaş Lojistik", sektor: "Ulaştırma"}
+  - {kod: TAVHL, ad: "TAV Havalimanları", sektor: "Ulaştırma"}
+  - {kod: THYAO, ad: "Türk Hava Yolları", sektor: "Ulaştırma"}
+  - {kod: TCELL, ad: "Turkcell", sektor: "İletişim ve teknoloji"}
+  - {kod: TTKOM, ad: "Türk Telekom", sektor: "İletişim ve teknoloji"}
+  - {kod: ARDYZ, ad: "ARD Bilişim", sektor: "İletişim ve teknoloji"}
+  - {kod: ATATP, ad: "ATP Yazılım", sektor: "İletişim ve teknoloji"}
+  - {kod: ECILC, ad: "EİS Eczacıbaşı İlaç", sektor: "Sağlık"}
+  - {kod: MPARK, ad: "MLP Sağlık", sektor: "Sağlık"}
+  - {kod: ORZAX, ad: "Orzaks İlaç", sektor: "Sağlık"}
+  - {kod: FENER, ad: "Fenerbahçe Futbol", sektor: "Spor"}
+  - {kod: GSRAY, ad: "Galatasaray Sportif", sektor: "Spor"}
+
+# Kaynak: Borsa Istanbul'un 2027 ilk ceyrek endeks duyurusu (KAP, 19 Aralik 2026)
+degisiklikler:
+  - tarih: "2027-01-01"
+    giren: [ARDYZ, ATATP, GSRAY, ORZAX, RYGYO, SARKY, SKBNK, SMRTG, YEOTK]
+    cikan: [AKCNS, ASTOR, BTCIM, ECZYT, EGEEN, ISDMR, KATMR, OTKAR, VESTL]
+
+endeks_dosyasi: "https://www.borsaistanbul.com/datum/hisse_endeks_ds.csv"
+
+# Bankalar ve sigortalar deger olculerinde kendi aralarinda siralanir (kaldirac farki)
+finans_sektorleri: ["Bankacılık", "Sigorta ve aracı kurum"]
+
+# Piyasa seridi ve duyarlilik (beta) hesaplari: ad -> [Yahoo kodu, ekrandaki ad]
+piyasa:
+  XU100: [XU100.IS, "BIST 100"]
+  XU030: [XU030.IS, "BIST 30"]
+  XBANK: [XBANK.IS, "BIST Banka"]
+  XUSIN: [XUSIN.IS, "BIST Sınai"]
+  USDTRY: [TRY=X, "Dolar / TL"]
+  EURTRY: [EURTRY=X, "Euro / TL"]
+  ALTIN: [GC=F, "Altın (ons, $)"]
+  GUMUS: [SI=F, "Gümüş (ons, $)"]
+  BRENT: [BZ=F, "Brent petrol ($)"]
+  BAKIR: [HG=F, "Bakır ($)"]
+  VIX: [^VIX, "VIX (korku endeksi)"]
+  DXY: [DX-Y.NYB, "Dolar endeksi"]
+  ABD10Y: [^TNX, "ABD 10 yıllık faiz"]
+  SP500: [^GSPC, "S&P 500"]
+  EEM: [EEM, "Gelişen piyasalar ETF"]
+  TUR: [TUR, "Türkiye ETF ($)"]
+  BTC: [BTC-USD, "Bitcoin ($)"]
+
+# Grup agirliklari ONCEDEN sabitlendi; gecmis sonuca bakilarak ayarlanmadi. Momentum ve deger
+# literaturde BIST icin raporlanan iki iliski oldugundan en yuksek payi alir.
+grup_agirliklari:
+  trend: 0.10
+  momentum: 0.20
+  hacim: 0.10
+  sahiplik: 0.05
+  risk: 0.10
+  deger: 0.20
+  kalite: 0.10
+  buyume: 0.05
+  analist: 0.05
+  haber: 0.05
+en_az_grup: 4             # bundan az grubu dolu hisse puanlanmaz (yeni halka arzlar)
+
+gecmis_baslangic: "2015-01-01"   # aylik sinav icin
+yayin_gun: 420                   # sayfada gosterilen gunluk mum sayisi
+en_az_kapsam: 0.80               # hisselerin bu orani inmezse eski yayin yerinde kalir
+sinav_yenileme_gun: 28
+
+# Istanbul saatiyle gunluk uc guncelleme. Saat, o guncellemenin en erken baslayabilecegi andir.
+guncellemeler: {sabah: "10:30", ogle: "14:00", aksam: "18:45"}
+
+yayin_url: "https://raw.githubusercontent.com/AliDogukanDogu/mesa-proje/veri-bist100/yayin"
+
+# Ortaklik verisi (kimde, kim aliyor). Hepsi herkese acik sayfalardan, gunde bir kez, tek tek ve
+# beklemeli okunur. Araci kurum dagilimi (AKD), hesap bazli takas ve emir defteri LISANSLI
+# veridir (Borsa Istanbul / MKK); bu yuzden bilerek yoktur. Kapatmak icin: acik: false
+sahiplik:
+  acik: true
+  ortaklik_yenileme_gun: 7
+  kap_gun: 30

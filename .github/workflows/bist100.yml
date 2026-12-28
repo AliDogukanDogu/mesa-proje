@@ -1,0 +1,104 @@
+# BIST 100 sayfasi: is gunleri gunde uc guncelleme (sabah 10:30, ogle 14:00, aksam 18:45 Istanbul).
+# SORUMLU: A. Pilot hattan (veri.yml, canli.yml) bagimsizdir; "veri-bist100" dalina yazar.
+#
+# Neden cok sayida cron? GitHub zamanlanmis isleri saatlerce geciktirebiliyor ya da atliyor. Her
+# pencerede birkac deneme vardir; "sira" isi siradaki yayin yapilmissa birkac saniyede bitirir.
+# Pilot hatlarin bitisi de (workflow_run) ek bir deneme sayilir.
+name: BIST 100
+on:
+  schedule:
+    - cron: "33,53 7-9 * * 1-5"       # sabah yayini
+    - cron: "3,23,43 11-13 * * 1-5"   # ogle yayini
+    - cron: "47 15 * * 1-5"           # aksam yayini
+    - cron: "7,27,47 16-20 * * 1-5"
+  workflow_run:
+    workflows: ["Veri ve sinyal", "Canli on sinyal"]
+    types: [completed]
+  push:
+    branches: [main, bist100-sayfasi]
+    paths:
+      - "config/bist100.yaml"
+      - "mesa/bist100.py"
+      - "mesa/gosterge.py"
+      - "mesa/sahiplik.py"
+      - ".github/workflows/bist100.yml"
+  workflow_dispatch:
+    inputs:
+      agir:
+        description: "Bilanco, ortaklik ve KAP'i da simdi indir"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bist100
+  cancel-in-progress: false
+
+jobs:
+  sira:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      dilim: ${{ steps.s.outputs.dilim }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: s
+        env:
+          ZORLA: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' }}
+        run: |
+          if git fetch -q --depth=1 origin veri-bist100; then
+            git show FETCH_HEAD:yayin/meta.json > /tmp/meta.json || true
+          fi
+          [ "$ZORLA" = "true" ] && rm -f /tmp/meta.json
+          dilim=$(python3 mesa/bist100_takvim.py /tmp/meta.json)
+          echo "siradaki yayin: ${dilim:-yok}"
+          echo "dilim=$dilim" >> "$GITHUB_OUTPUT"
+
+  guncelle:
+    needs: sira
+    if: needs.sira.outputs.dilim != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt && pip install -e .
+
+      - name: Onceki yayini al
+        run: |
+          mkdir -p data/bist100
+          if git fetch -q --depth=1 origin veri-bist100; then
+            git archive FETCH_HEAD | tar -x -C data/bist100
+          fi
+          # Politika faizi ve TUFE pilot hattin EVDS tablosundan okunur (yoksa sayfada gosterilmez)
+          if git fetch -q --depth=1 origin veri; then
+            git show FETCH_HEAD:mesa.db > data/bist100/pilot.db || rm -f data/bist100/pilot.db
+          fi
+
+      - name: Guncelle
+        run: mesa bist100 --dilim "${{ needs.sira.outputs.dilim }}" ${{ inputs.agir && '--agir' || '' }}
+
+      - name: veri-bist100 dalina yaz
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd data/bist100
+          rm -f pilot.db
+          git init -q -b veri-bist100
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          printf '# MESA BIST 100 veri dali\n\nGitHub Actions (bist100.yml) uretir. Elle degistirmeyin.\n' > README.md
+          git add -A
+          git commit -qm "BIST 100: $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" veri-bist100
