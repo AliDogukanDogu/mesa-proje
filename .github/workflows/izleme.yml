@@ -4,7 +4,7 @@
 name: Izleme
 on:
   workflow_run:
-    workflows: ["Veri ve sinyal", "Canli on sinyal", "Evrim (haftalik)"]
+    workflows: ["Veri ve sinyal", "Canli on sinyal", "Evrim (haftalik)", "BIST 100"]
     types: [completed]
 
 permissions:

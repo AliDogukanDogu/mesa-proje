@@ -166,6 +166,18 @@ def canli(haber: bool = True) -> None:
         typer.echo(f"  gun ici fiyati gelmeyen: {', '.join(ozet['eksik_hisse'])}")
 
 
+@app.command("bist100")
+def bist100_komutu(dilim: str = typer.Option("", help="sabah | ogle | aksam (bos: saate gore)"),
+                   agir: bool = typer.Option(False, help="Bilanco, ortaklik ve KAP'i da simdi indir")) -> None:
+    """BIST 100 sayfasini gunceller (gunde uc kez; pilot hattan bagimsiz)."""
+    from mesa import bist100
+
+    m = bist100.calistir(dilim or None, True if agir else None)
+    typer.echo(f"✓ BIST 100 ({m['dilim']}): {m['puanlanan']}/{m['hisse']} hisse puanlandi, son gun {m['son_gun']}")
+    for u in m["uyarilar"]:
+        typer.echo(f"  uyari: {u}")
+
+
 @app.command("temel-guncelle")
 def temel_guncelle() -> None:
     """Is Yatirim MaliTablo'dan bilanco/gelir tablosu kalemlerini indirir (eksik donemler)."""
