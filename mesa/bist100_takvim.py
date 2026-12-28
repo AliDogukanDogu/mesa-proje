@@ -5,7 +5,9 @@ GitHub'in zamanlayicisi isleri saatlerce geciktirebiliyor ya da atlayabiliyor (A
 tetiklenir; bu modul "siradaki yayin yapildi mi?" diye bakar, yapildiysa is hemen biter.
 Yalniz standart kitapligi kullanir: is akisi paketleri kurmadan once calistirir.
 
-Kullanim: python mesa/bist100_takvim.py <meta.json>   -> gerekli yayinin adi ya da bos satir
+Kullanim: python mesa/bist100_takvim.py <meta.json> [en_fazla_dk]   -> gerekli yayinin adi ya da bos satir
+en_fazla_dk: dilim acilali bundan uzun sure gectiyse bos doner (saat.yml, bozuk bir hatti sonsuza
+kadar yeniden baslatmasin diye).
 """
 
 from __future__ import annotations
@@ -37,10 +39,12 @@ def son_yayin_dilimi(simdi: datetime, saatler: dict[str, str] | None = None) -> 
         gun -= timedelta(days=1)
 
 
-def gerekli_dilim(meta: dict | None, simdi: datetime | None = None) -> str | None:
+def gerekli_dilim(meta: dict | None, simdi: datetime | None = None, en_fazla_dk: int | None = None) -> str | None:
     """Son dilim henuz yayinlanmadiysa adi, yayinlandiysa None."""
     simdi = simdi or datetime.now(tz=ISTANBUL)
     gun, ad = son_yayin_dilimi(simdi)
+    if en_fazla_dk is not None and simdi - _an(gun, SAATLER[ad]) > timedelta(minutes=en_fazla_dk):
+        return None
     yapilan = ((meta or {}).get("dilimler") or {}).get(ad)
     return None if yapilan and yapilan >= gun.isoformat() else ad
 
@@ -51,4 +55,4 @@ if __name__ == "__main__":
             okunan = json.load(f)
     except (IndexError, OSError, ValueError):
         okunan = None
-    print(gerekli_dilim(okunan) or "")
+    print(gerekli_dilim(okunan, en_fazla_dk=int(sys.argv[2]) if len(sys.argv) > 2 else None) or "")
