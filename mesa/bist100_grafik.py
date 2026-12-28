@@ -15,13 +15,14 @@ from mesa import gosterge, teknik
 from mesa.gosterge import GRUPLAR, KAYIT
 from mesa.tipler import Sonuc
 
-SERI = ["#257de0", "#f47230", "#00b894", "#f2a600"]
-YUKARI, ASAGI, NOTR = "#1a7f37", "#c62828", "#8b8f98"
-MUREKKEP, IZGARA = "#0F1B2D", "#DDD7C8"
+# Aydinlik, serin zemin (#F7FAFD, .streamlit/config.toml) icin; istah acan sicak renkler bilerek yok
+SERI = ["#1f6fd6", "#009e86", "#7a5be0", "#d6498f"]
+YUKARI, ASAGI, NOTR = "#0a7d57", "#b8235f", "#5b6b80"
+MUREKKEP, IZGARA = "#12263F", "#D8E3EF"
 IKON = {Sonuc.GUCLU_AL.value: "▲▲", Sonuc.TEMKINLI_AL.value: "▲", Sonuc.BEKLE.value: "■",
         Sonuc.SAT.value: "▼", Sonuc.DEVRE_DISI.value: "⏸", "Veri yetersiz": "–"}
-KARAR_RENK = {Sonuc.GUCLU_AL.value: YUKARI, Sonuc.TEMKINLI_AL.value: "#3f8a55", Sonuc.BEKLE.value: "#6b7280",
-              Sonuc.SAT.value: ASAGI, Sonuc.DEVRE_DISI.value: "#7c2d12", "Veri yetersiz": "#6b7280"}
+KARAR_RENK = {Sonuc.GUCLU_AL.value: YUKARI, Sonuc.TEMKINLI_AL.value: "#2c7f66", Sonuc.BEKLE.value: NOTR,
+              Sonuc.SAT.value: ASAGI, Sonuc.DEVRE_DISI.value: "#5b3fc4", "Veri yetersiz": NOTR}
 
 
 # ---------------------------------------------------------------- bicim
@@ -114,8 +115,8 @@ def isi_haritasi(t: pd.DataFrame, alan: str, sinir: float) -> go.Figure:
         parents=[""] + ["kok"] * len(sektor) + [f"s:{s}" for s in d["sektor"]],
         values=[sektor["boy"].sum()] + list(sektor["boy"]) + list(d["boy"]), branchvalues="total",
         marker={"colors": [0] + list(ort.reindex(sektor.index).fillna(0)) + list(renk.fillna(0)),
-                "colorscale": [[0, "#b3261e"], [0.5, "#e8e6e1"], [1, "#1a7f37"]],
-                "cmin": -sinir, "cmax": sinir, "line": {"width": 2, "color": "#F5F2EA"}},
+                "colorscale": [[0, "#c23a72"], [0.5, "#e6edf5"], [1, "#1b9a72"]],
+                "cmin": -sinir, "cmax": sinir, "line": {"width": 2, "color": "#F7FAFD"}},
         customdata=[["BIST 100", ""]] + [[s, ""] for s in sektor.index] + [[f"{a} ({k})", y] for k, a, y in zip(d.index, d["ad"], yazi)],
         texttemplate="<b>%{label}</b><br>%{customdata[1]}",
         hovertemplate="<b>%{customdata[0]}</b><br>%{customdata[1]}<extra></extra>",
@@ -180,19 +181,19 @@ def mum_grafigi(df: pd.DataFrame, katmanlar: list[str], paneller: list[str], gun
         cizgi(ust, ad, renk, legendgroup=ad, cizgi={"width": 1})
         cizgi(alt, ad, renk, legendgroup=ad, showlegend=False, fill="tonexty", fillcolor=dolgu, cizgi={"width": 1})
 
-    for ad, renk, k in (("SMA 20", SERI[0], 20), ("SMA 50", SERI[1], 50), ("SMA 200", "#6a4ce2", 200)):
+    for ad, renk, k in (("SMA 20", SERI[0], 20), ("SMA 50", SERI[1], 50), ("SMA 200", SERI[2], 200)):
         if ad in katmanlar:
             cizgi(c.rolling(k, min_periods=k).mean(), ad, renk)
     if "Bollinger" in katmanlar:
         o, s = c.rolling(20).mean(), c.rolling(20).std()
-        bant(o + 2 * s, o - 2 * s, "Bollinger", "#8b8f98", "rgba(139,143,152,0.12)")
+        bant(o + 2 * s, o - 2 * s, "Bollinger", NOTR, "rgba(91,107,128,0.10)")
     if "Donchian 20" in katmanlar:
         bant(df["yuksek"].rolling(20).max(), df["dusuk"].rolling(20).min(), "Donchian 20", SERI[3],
-             "rgba(242,166,0,0.08)")
+             "rgba(214,73,143,0.08)")
     if "Ichimoku" in katmanlar:
         i = gosterge.ichimoku(df)
-        bant(i["bulut_a"], i["bulut_b"], "Ichimoku bulutu", SERI[2], "rgba(0,184,148,0.15)")
-        cizgi(i["kijun"], "Kijun", SERI[1], cizgi={"dash": "dot"})
+        bant(i["bulut_a"], i["bulut_b"], "Ichimoku bulutu", SERI[1], "rgba(0,158,134,0.14)")
+        cizgi(i["kijun"], "Kijun", SERI[2], cizgi={"dash": "dot"})
     if "Supertrend" in katmanlar:
         s = gosterge.supertrend(df)
         cizgi(s["cizgi"].where(s["yon"] > 0), "Supertrend (yukarı)", YUKARI)
@@ -202,7 +203,7 @@ def mum_grafigi(df: pd.DataFrame, katmanlar: list[str], paneller: list[str], gun
                                  marker={"size": 4, "color": MUREKKEP}), row=1, col=1)
     if "VWAP 20" in katmanlar:
         tp = (df["yuksek"] + df["dusuk"] + c) / 3 * df["hacim"]
-        cizgi(tp.rolling(20).sum() / df["hacim"].rolling(20).sum(), "VWAP 20", "#ee7fac")
+        cizgi(tp.rolling(20).sum() / df["hacim"].rolling(20).sum(), "VWAP 20", SERI[3])
     if "Destek / direnç" in katmanlar and seviye:
         for ad, etiket in (("destek1", "Destek 1"), ("destek2", "Destek 2"), ("direnc1", "Direnç 1"),
                            ("direnc2", "Direnç 2")):
@@ -279,7 +280,7 @@ def hacim_profili(df: pd.DataFrame, kutu: int = 24) -> tuple[pd.DataFrame, float
 
 def profil_grafigi(p: pd.DataFrame, poc: float, son: float) -> go.Figure:
     fig = go.Figure(go.Bar(y=p["fiyat"], x=p["tl"], orientation="h", showlegend=False,
-                           marker_color=[SERI[0] if f == poc else "#9dc8f7" for f in p["fiyat"]],
+                           marker_color=[SERI[0] if f == poc else "#a9cbf3" for f in p["fiyat"]],
                            customdata=[buyuk(v) for v in p["tl"]],
                            hovertemplate="%{y:.2f} TL: %{customdata}<extra></extra>"))
     fig.add_hline(y=son, line_width=2, line_color=MUREKKEP, annotation_text=f"son {sayi(son)}",
@@ -335,7 +336,7 @@ def goreli_grafik(kapanis: pd.DataFrame, adlar: dict[str, str] | None = None) ->
 
 def korelasyon_haritasi(k: pd.DataFrame) -> go.Figure:
     fig = go.Figure(go.Heatmap(z=k.to_numpy(), x=list(k), y=list(k.index), zmin=-1, zmax=1, xgap=2, ygap=2,
-                               colorscale=[[0, "#c62828"], [0.5, "#efefef"], [1, "#1b64be"]],
+                               colorscale=[[0, "#c23a72"], [0.5, "#e6edf5"], [1, "#1f6fd6"]],
                                text=[[sayi(v) for v in r] for r in k.to_numpy()], texttemplate="%{text}",
                                hovertemplate="%{x} – %{y}: %{text}<extra></extra>", showscale=False))
     fig.update_yaxes(autorange="reversed")

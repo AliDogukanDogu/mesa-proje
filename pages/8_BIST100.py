@@ -337,7 +337,7 @@ def hisse(t: pd.DataFrame, meta: dict) -> None:
     sev = json.loads(s["seviyeler"]) if isinstance(s["seviyeler"], str) else {}
     df = mumlar(kod)
 
-    k = st.columns([1.3, 1, 1, 1, 1, 1])
+    k = st.columns([1.2, 0.8, 0.9, 0.9, 1.2, 1.4])
     k[0].metric("Fiyat (TL)", gr.sayi(s["fiyat"]), fark(s["getiri_1g"]))
     k[1].metric("Puan", gr.sayi(s["puan"], 0), gr.sayi(s["puan_degisim"], 1, True).replace("−", "-") if pd.notna(s["puan_degisim"]) else None)
     k[2].metric("F/K", gr.deger("fk", s["fk"]))
@@ -345,7 +345,7 @@ def hisse(t: pd.DataFrame, meta: dict) -> None:
     k[4].metric("Yabancı payı", gr.deger("yabanci_oran", s["yabanci_oran"]),
                 gr.deger("yabanci_1h", s["yabanci_1h"]).replace("−", "-") + " / hf" if pd.notna(s["yabanci_1h"]) else None)
     k[5].metric("Net para akışı", gr.buyuk(s["para_gun_tl"], True), help="Bugün, TL, 5 dakikalık mumlardan tahmin")
-    renk = gr.KARAR_RENK.get(s["karar"], "#6b7280")
+    renk = gr.KARAR_RENK.get(s["karar"], gr.NOTR)
     st.markdown(f"<span style='color:{renk};font-weight:700;font-size:1.25rem'>{gr.karar_metni(s['karar'])}</span>"
                 f" &nbsp; {s['sektor']}", unsafe_allow_html=True)
     if s["olay_listesi"]:

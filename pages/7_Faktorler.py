@@ -8,7 +8,7 @@ from mesa import YASAL_UYARI, servis, yayin
 from mesa.adlar import okunur_ad
 from mesa.ayarlar import ayarlar
 
-RENK = {"momentum": "#2563eb", "deger_defter": "#16a34a", "deger_kar": "#84cc16"}
+RENK = {"momentum": "#1f6fd6", "deger_defter": "#009e86", "deger_kar": "#7a5be0"}
 NEDEN = {
     "momentum": "Son bir yılda (son ay hariç) en çok kazanan hisseler bir süre daha kazanmaya devam "
                 "etme eğilimindedir.",
@@ -17,7 +17,7 @@ NEDEN = {
     "deger_kar": "Kârına göre ucuz hisseler (F/K'si düşük) aynı nedenle öne çıkar. Bankalar kendi "
                  "aralarında sıralanır.",
 }
-KARAR_IKON = {"destekleniyor": "✅ destekleniyor", "zayıf destek": "🟡 zayıf destek"}
+KARAR_IKON = {"destekleniyor": "✅ destekleniyor", "zayıf destek": "🔹 zayıf destek"}
 
 
 def agirlik_tablosu(agirlik: dict[str, float]) -> pd.DataFrame:
@@ -40,7 +40,7 @@ def katki_grafigi(sinyaller) -> go.Figure | None:
         fig.add_trace(go.Bar(y=df["kod"], x=df[f].fillna(0), name=okunur_ad(f), orientation="h",
                              marker_color=RENK.get(f)))
     fig.add_trace(go.Scatter(y=df["kod"], x=df["skor"], mode="markers", name="Toplam skor",
-                             marker={"color": "#111827", "size": 9, "symbol": "diamond"}))
+                             marker={"color": "#12263f", "size": 9, "symbol": "diamond"}))
     fig.update_layout(barmode="relative", height=40 + 28 * len(df), xaxis_title="Skora katkı",
                       margin={"l": 10, "r": 10, "t": 10, "b": 10}, legend={"orientation": "h", "y": -0.08})
     return fig
