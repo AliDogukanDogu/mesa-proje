@@ -15,7 +15,7 @@ on:
     workflows: ["Veri ve sinyal", "Canli on sinyal"]
     types: [completed]
   push:
-    branches: [main, bist100-sayfasi]
+    branches: [main]
     paths:
       - "config/bist100.yaml"
       - "mesa/bist100.py"
