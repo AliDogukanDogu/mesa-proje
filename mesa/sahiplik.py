@@ -26,7 +26,8 @@ KART = f"{IS}/tr-tr/analiz/hisse/Sayfalar/sirket-karti.aspx"
 KAP_SIRKETLER = "https://www.kap.org.tr/tr/bist-sirketler"
 KAP_BILDIRIM = "https://www.kap.org.tr/tr/bildirim-sorgu-sonuc"
 UA = {"User-Agent": "Mozilla/5.0 (MESA ders projesi)", "Accept-Language": "tr-TR,tr;q=0.9"}
-# Is Yatirim olcut no -> alan. 44/45 baz puan olarak gelir (100 baz = 1 yuzde puan).
+# Is Yatirim olcut no -> alan. 44/45 kaynakta "baz" diye etiketli, ama gelen degerler yuzde puan
+# (28 Aralik 2026: 100 hissede haftalik -1,7 .. +2,8). Kendi gecmisimizle denetim: `birim_denetle`.
 OLCUT = {"40": "yabanci_oran", "44": "yabanci_1h", "45": "yabanci_1a", "11": "halka_acik"}
 
 
@@ -46,10 +47,25 @@ def arama_coz(satirlar: list[dict]) -> dict[str, dict[str, float]]:
         for no, alan in OLCUT.items():
             v = _sayi(s.get(no))
             if v is not None:
-                d[alan] = v / 100
+                d[alan] = v if alan in ("yabanci_1h", "yabanci_1a") else v / 100
         if kod and d:
             sonuc[kod] = d
     return sonuc
+
+
+def birim_denetle(gecmis: dict[str, dict[str, float]], oranlar: dict[str, dict], gun: str) -> str | None:
+    """Kaynagin haftalik degisimi, sakladigimiz gunluk paylarla ayni buyuklukte mi? Degilse uyari metni."""
+    hedef = (datetime.fromisoformat(gun) - timedelta(days=7)).date().isoformat()
+    kaynak, bizim = [], []
+    for k, d in oranlar.items():
+        eski = {g: v for g, v in gecmis.get(k, {}).items() if g <= hedef}
+        if eski and "yabanci_1h" in d and "yabanci_oran" in d:
+            kaynak.append(abs(d["yabanci_1h"]))
+            bizim.append(abs(d["yabanci_oran"] - eski[max(eski)]) * 100)
+    if len(bizim) < 50 or not sum(bizim):
+        return None
+    kat = sum(kaynak) / sum(bizim)
+    return None if 0.2 < kat < 5 else f"Yabancı payı değişiminin birimi şüpheli (kaynak / bizim ölçüm = {kat:.2g})"
 
 
 def yabanci_oranlari(oturum: requests.Session | None = None) -> dict[str, dict[str, float]]:

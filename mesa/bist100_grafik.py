@@ -349,7 +349,7 @@ def sinav_grafigi(aylik: pd.DataFrame) -> go.Figure:
                                  ("usd", "Dolar")), SERI):
         fig.add_trace(go.Scatter(x=aylik["ay"], y=(1 + aylik[alan].fillna(0)).cumprod(), name=ad, mode="lines",
                                  line={"width": 2, "color": renk}, hovertemplate="%{y:.1f} kat"))
-    fig.update_yaxes(type="log", title_text="1 TL kaç TL oldu (log)")
+    fig.update_yaxes(type="log", tickvals=[0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500], title_text="1 TL kaç TL oldu (log)")
     return _duzen(fig, 400, hovermode="x unified")
 
 

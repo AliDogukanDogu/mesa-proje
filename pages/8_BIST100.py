@@ -81,7 +81,7 @@ def kart_satiri(meta: dict) -> None:
     one_cikan, kalan = ogeler[:6], ogeler[6:]
     if "politika_faizi" in makro:
         kalan.append(("Politika faizi", "%" + gr.sayi(makro["politika_faizi"]["deger"], 1), None))
-    if "tufe" in makro:
+    if "tufe" in makro and (pd.Timestamp.now() - pd.Timestamp(makro["tufe"]["tarih"])).days < 120:
         kalan.append((f"Yıllık enflasyon ({makro['tufe']['tarih'][:7]})", "%" + gr.sayi(makro["tufe"]["deger"], 1), None))
     for kol, (ad, son, d) in zip(st.columns(6), one_cikan):
         kol.metric(ad, son, fark(d))
@@ -262,8 +262,8 @@ def tarayici(t: pd.DataFrame, meta: dict) -> None:
     if d.empty:
         st.info("Bu koşullara uyan hisse yok. Filtrelerden birini gevşet.")
         return
-    tablo = pd.DataFrame({"Hisse": d.index, "Ad": d["ad"], "Sektör": d["sektor"], "Karar": d["karar"].map(gr.karar_metni),
-                          "Puan": d["puan"].astype(float), "Δ": d["puan_degisim"].astype(float),
+    tablo = pd.DataFrame({"Hisse": d.index, "Karar": d["karar"].map(gr.karar_metni), "Puan": d["puan"].astype(float),
+                          "Δ": d["puan_degisim"].astype(float), "Ad": d["ad"], "Sektör": d["sektor"],
                           "Fiyat": d["fiyat"].astype(float)}, index=d.index)
     if tablo["Δ"].isna().all():         # ilk gun ya da kendi agirligi: karsilastirilacak onceki puan yok
         tablo = tablo.drop(columns="Δ")
@@ -354,7 +354,7 @@ def hisse(t: pd.DataFrame, meta: dict) -> None:
     if df.empty:
         st.info("Bu hissenin fiyat grafiği henüz yayınlanmadı.")
     else:
-        a, b, c = st.columns([1.7, 2, 2])
+        a, b, c = st.columns([2.3, 2, 2])
         sure = {"1 ay": 22, "3 ay": 63, "6 ay": 126, "1 yıl": 252, "Hepsi": len(df)}
         gun = sure[a.segmented_control("Süre", list(sure), default="6 ay", key="sure") or "6 ay"]
         kat = b.multiselect("Grafiğin üstüne", gr.KATMANLAR, default=["SMA 20", "SMA 50"], key="katman")
@@ -527,7 +527,8 @@ def kimde_sayfasi(t: pd.DataFrame, meta: dict) -> None:
     if ort:
         st.subheader("Ortak ara")
         ara = st.text_input("Kişi, holding ya da fon adı", placeholder="Örneğin Koç, Sabancı, Varlık Fonu")
-        satir = [{"Hisse": k, "Ad": t.at[k, "ad"], "Ortak": o["ad"], "Pay": o["pay"] * 100} for k, v in ort.items() for o in v]
+        satir = [{"Hisse": k, "Ad": t.at[k, "ad"], "Ortak": o["ad"], "Pay": o["pay"] * 100} for k, v in ort.items() for o in v
+                 if o["ad"].casefold() != "diğer"]
         d = pd.DataFrame(satir).sort_values("Pay", ascending=False)
         if ara:
             sade = _sade(ara)
@@ -600,7 +601,8 @@ def sinav_sayfasi(meta: dict) -> None:
                                             "Bu fark istatistiksel olarak **anlamlı değil**; şansla açıklanabilir."))
     st.warning("Sonuç iyimserdir: sınavda **bugünkü** BIST 100 listesi kullanıldı. Bu şirketler endekse büyüdükleri "
                "için girdi; geçmişte batan ya da endeksten düşenler listede yok (hayatta kalma yanlılığı). BIST 100 ile "
-               f"kıyas bu yüzden yanıltıcıdır. Dönem: {o['bas']} – {o['bit']}; son dönem pilot modelin kilitli testi için ayrıldı. "
+               "kıyas bu yüzden yanıltıcıdır; ucuz görünüp batan şirketler listede olmadığı için eşit sepete göre fark da "
+               f"şişmiş olabilir. Dönem: {o['bas']} – {o['bit']}; son dönem pilot modelin kilitli testi için ayrıldı. "
                "Haber, analist, sahiplik ve gün içi değişkenlerin geçmişi olmadığı için sınava girmedi.")
     st.subheader("Hangi değişken gerçekten işe yaramış?")
     d = pd.DataFrame(r["degiskenler"])
@@ -638,6 +640,8 @@ def rehber(meta: dict) -> None:
                                 "Ne yenilenir?": "Fiyat, gösterge, haber, yabancı payı" + (
                                     ", bilanço, analist, ortaklık ve KAP" if a == "aksam" else "")}
                                for a, saat in bist100.ayar()["guncellemeler"].items()]), hide_index=True, width="stretch")
+    for u in meta.get("uyarilar") or []:
+        st.warning(u)
     st.caption("GitHub'ın ücretsiz zamanlayıcısı güncellemeyi geciktirebilir; kaçan güncelleme sonraki denemede yapılır. "
                "Fiyatlar en az 15 dakika gecikmelidir.")
     st.markdown("#### Kaynaklar\n"

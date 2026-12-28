@@ -141,7 +141,7 @@ def test_deger_finans_icinde_ayri_siralanir():
 # ---------------------------------------------------------------- veri kaynaklari
 
 def test_bilanco_yayin_tarihinden_once_kullanilmaz():
-    idx = pd.bdate_range("2025-01-01", periods=300, name="tarih")
+    idx = pd.bdate_range("2025-01-01", periods=200, name="tarih")
     t = pd.DataFrame({"net_kar_ttm": [100.0, 200.0], "ozkaynak": [1000.0, 1000.0], "odenmis_sermaye": [100.0, 100.0],
                       "satis_ttm": [1000.0, 1000.0], "toplam_varlik": [2000.0, 2000.0]},
                      index=pd.DatetimeIndex(["2025-02-03", "2025-06-02"], name="tarih"))
@@ -149,6 +149,14 @@ def test_bilanco_yayin_tarihinden_once_kullanilmaz():
     assert f["fk"].loc[:"2025-01-31"].isna().all()
     assert f.at[pd.Timestamp("2025-05-30"), "fk"] == 10 and f.at[pd.Timestamp("2025-06-02"), "fk"] == 5
     assert f["roe"].iloc[-1] == pytest.approx(0.2) and f["pd_dd"].iloc[-1] == 1
+
+
+def test_yarim_kalmis_eski_bilancodan_carpan_cikmaz():
+    idx = pd.bdate_range("2026-01-01", periods=60, name="tarih")
+    t = pd.DataFrame({"net_kar_ttm": [1.0], "ozkaynak": [10.0], "odenmis_sermaye": [1.0]},
+                     index=pd.DatetimeIndex(["2020-03-16"], name="tarih"))
+    f = bist100.bilanco_degiskenleri(t, pd.Series(10.0, index=idx), pay=500.0)
+    assert f["fk"].isna().all() and f["piyasa_degeri"].iloc[-1] == 5000
 
 
 def test_para_akisi_ve_bugunun_mumu():
@@ -171,7 +179,7 @@ def test_yahoo_dovizli_tabloda_carpan_alinmaz():
 
 
 def test_sahiplik_ayristirma():
-    r = sahiplik.arama_coz([{"Hisse": "THYAO - Türk Hava Yolları", "40": "35.5", "44": "-20", "45": "150", "11": "50.4"}])
+    r = sahiplik.arama_coz([{"Hisse": "THYAO - Türk Hava Yolları", "40": "35.5", "44": "-0.2", "45": "1.5", "11": "50.4"}])
     assert r["THYAO"] == {"yabanci_oran": 0.355, "yabanci_1h": -0.2, "yabanci_1a": 1.5, "halka_acik": pytest.approx(0.504)}
     o = sahiplik.ortaklik_coz("var OrtaklikYapisidata = [{name: 'Diğer', y: 50.88},{name: 'T&#252;rkiye Varl&#305;k Fonu', y: 49.12}];")
     assert o[1] == {"ad": "Türkiye Varlık Fonu", "pay": pytest.approx(0.4912)}
@@ -180,6 +188,15 @@ def test_sahiplik_ayristirma():
     assert uye == {"GARAN": "abc", "TGB": "abc"}
     b = sahiplik.kap_coz(r'{\"publishDate\":\"25.12.2026 18:10:11\",\"disclosureIndex\":123,\"title\":\"Payların Geri Alınmasına İlişkin Bildirim\"}')
     assert b[0]["tur"] == "geri_alim" and b[0]["url"].endswith("/123") and b[0]["zaman"] == "2026-12-25T18:10"
+
+
+def test_yabanci_degisim_birimi_denetlenir():
+    oran = {f"H{i}": {"yabanci_oran": 0.31, "yabanci_1h": 1.0} for i in range(60)}
+    gecmis = {k: {"2026-12-20": 0.30} for k in oran}
+    assert sahiplik.birim_denetle(gecmis, oran, "2026-12-28") is None
+    assert sahiplik.birim_denetle({}, oran, "2026-12-28") is None
+    baz = {k: {**d, "yabanci_1h": 100.0} for k, d in oran.items()}
+    assert "şüpheli" in sahiplik.birim_denetle(gecmis, baz, "2026-12-28")
 
 
 def test_haber_degiskenleri():
@@ -213,6 +230,13 @@ def test_bilanco_butcesi_bitince_durur_eksik_hisse_once(monkeypatch):
     monkeypatch.setattr(bist100, "butce", lambda ad: lambda: len(cagri) >= 2)
     bist100.bilanco_guncelle([f"H{i:02d}" for i in range(100)], sahte)
     assert len(cagri) == 2 and all(k >= "H50" for p in cagri for k in p)
+    # hata alan hisse ayni calismada bir kez daha denenir, sonsuza kadar degil
+    cagri.clear()
+    monkeypatch.setattr(bist100, "butce", lambda ad: lambda: False)
+    sahte.temel_guncelle = lambda k, son_donem_tekrar: cagri.append(k) or {
+        "donem": {}, "hatalar": {x: "ConnectionError" for x in k if x == "H07"}}
+    bist100.bilanco_guncelle([f"H{i:02d}" for i in range(20)], sahte)
+    assert sum("H07" in p for p in cagri) == 2
 
 
 # ---------------------------------------------------------------- uctan uca

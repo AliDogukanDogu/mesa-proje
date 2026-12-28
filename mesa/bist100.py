@@ -242,8 +242,10 @@ def bilanco_degiskenleri(t: pd.DataFrame | None, kapanis: pd.Series, pay: float 
     from mesa.faktor import _temel_hizala, t_son
 
     f = pd.DataFrame(np.nan, index=kapanis.index, columns=BILANCO)
-    if t is None or t.empty:
-        return f
+    if t is None or t.empty or (kapanis.index[-1] - pd.DatetimeIndex(t.index)[-1]).days > 240:
+        # Tablo yok ya da indirme yarim kalmis: yillar onceki sermayeyle carpan hesaplanmaz
+        f["piyasa_degeri"] = kapanis * pay if pay else np.nan
+        return f.astype(float)
     t = t.copy()
 
     def al(ad):
@@ -322,15 +324,17 @@ def butce(ad: str):
 
 
 def bilanco_guncelle(kodlar: list[str], temel) -> None:
-    """Eksigi olan hisseler once; butce bitene kadar parca parca (her parca veritabanina yazilir)."""
-    bitti, n, hata, islenen = butce("bilanco"), 0, 0, 0
+    """Eksigi olan hisseler once; butce bitene kadar parca parca (her parca veritabanina yazilir).
+    Baglanti hatasi alan hisse sona eklenip bir kez daha denenir."""
+    bitti, n, hatali = butce("bilanco"), 0, set()
     sira = sorted(kodlar, key=lambda k: len(temel._kayitli_donemler(k)))
-    for i in range(0, len(sira), 18):
-        if bitti():
-            break
-        r = temel.temel_guncelle(sira[i:i + 18], son_donem_tekrar=1)
-        n, hata, islenen = n + sum(r["donem"].values()), hata + len(r["hatalar"]), min(i + 18, len(sira))
-    print(f"  bilanco: {islenen}/{len(sira)} hisse, {n} hisse-donem, {hata} hata")
+    while sira and not bitti():
+        parca, sira = sira[:18], sira[18:]
+        r = temel.temel_guncelle(parca, son_donem_tekrar=1)
+        n += sum(r["donem"].values())
+        sira += [k for k in r["hatalar"] if k not in hatali]
+        hatali = (hatali | set(r["hatalar"])) - (set(parca) - set(r["hatalar"]))
+    print(f"  bilanco: {n} hisse-donem; islenmeyen {len(sira)}, hatali {sorted(hatali)}")
 
 
 def yahoo_bilgi(kodlar: list[str], fiyatlar: dict[str, float], eski: dict) -> dict:
@@ -811,6 +815,9 @@ def sahiplik_guncelle(sahip: dict, kodlar: list[str], agir: bool, uyarilar: list
                 if "yabanci_oran" in d:
                     seri = {**sahip["gecmis"].get(k, {}), gun: round(d["yabanci_oran"], 5)}
                     sahip["gecmis"][k] = dict(sorted(seri.items())[-260:])
+            birim = kaynak.birim_denetle(sahip["gecmis"], oran, gun)
+            if birim:
+                uyarilar.append(birim)
         else:
             uyarilar.append(f"Yabancı payı yalnız {len(oran)} hisse için okundu; eski değerler duruyor")
     except hatalar as e:
