@@ -58,6 +58,11 @@ def test_yayinlanmis_dilim_tekrar_calismaz():
     assert bist100_takvim.gerekli_dilim({"dilimler": {"ogle": "2026-12-28"}}, an) is None
 
 
+def test_saat_eski_dilimi_yeniden_baslatmaz():
+    assert bist100_takvim.gerekli_dilim(None, datetime(2026, 12, 28, 16, 59, tzinfo=IST), 180) == "ogle"
+    assert bist100_takvim.gerekli_dilim(None, datetime(2026, 12, 28, 17, 1, tzinfo=IST), 180) is None
+
+
 def test_takvim_saatleri_config_ile_ayni():
     assert bist100.ayar()["guncellemeler"] == bist100_takvim.SAATLER
 

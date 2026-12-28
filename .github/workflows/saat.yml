@@ -1,0 +1,56 @@
+# BIST 100 saati. SORUMLU: A.
+# GitHub'in ucretsiz zamanlayicisi bu depoda gunde 1-2 kez, hep ogleden sonra uyaniyor (Aralik 2026).
+# Bu is kendi kendini kurar: "bekle" ortaminin bekleme suresi (30 dk) dolunca siradaki yayin eksikse
+# "BIST 100" isini baslatir ve kendini yeniden kurar. Bekleyen is makine kullanmaz.
+#
+# Bir kerelik ayar: Settings > Environments > bekle > Wait timer = 30. Ayar yoksa ortam hic
+# beklemez; o durumda is kendini yeniden KURMAZ (durmadan donmesin diye).
+name: BIST 100 saati
+on:
+  workflow_dispatch:
+  workflow_run:                      # zincir kopmussa gunluk hatlar yeniden baslatir
+    workflows: ["Veri ve sinyal", "Canli on sinyal"]
+    types: [completed]
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: bist100-saat                # tek zincir: yeni baslayan bekleyeni degistirir
+  cancel-in-progress: true
+
+jobs:
+  saat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: bekle
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bekleme suresi gercekten isledi mi?
+        id: ayar
+        run: |
+          kuruldu=$(gh api "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID" --jq .created_at)
+          gecen=$(( ($(date +%s) - $(date -d "$kuruldu" +%s)) / 60 ))
+          echo "beklenen sure: $gecen dk"
+          if [ "$gecen" -ge 10 ]; then
+            echo "tamam=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::'bekle' ortaminda Wait timer ayarli degil; saat yeniden kurulmadi."
+          fi
+      - name: Siradaki yayin eksikse baslat
+        run: |
+          git fetch -q --depth=1 origin veri-bist100
+          git show FETCH_HEAD:yayin/meta.json > /tmp/meta.json
+          dilim=$(python3 mesa/bist100_takvim.py /tmp/meta.json 180)
+          suren=$(gh run list --workflow bist100.yml --limit 10 --json status --jq 'map(select(.status != "completed")) | length')
+          echo "eksik yayin: ${dilim:-yok}, suren is: $suren"
+          if [ -n "$dilim" ] && [ "$suren" = "0" ]; then
+            gh workflow run bist100.yml --ref main
+          fi
+      - name: Saati yeniden kur
+        if: always() && steps.ayar.outputs.tamam == '1'
+        run: gh workflow run saat.yml --ref main

@@ -215,7 +215,8 @@ Sitenin ikinci sayfası (`/bist100`), 20 hisselik pilottan bağımsız çalış�
 | `pages/8_BIST100.py`, `mesa/bist100_grafik.py` | Arayüz ve grafikler |
 
 - **Günde üç güncelleme:** en erken 10:30, 14:00 ve 18:45. GitHub'ın ücretsiz zamanlayıcısı gecikebildiği için iş
-  gün içinde birçok kez uyanır; o saatin yayını yapılmışsa bir şey yapmadan çıkar. Bilanço, analist, ortaklık ve
+  gün içinde birçok kez uyanır; o saatin yayını yapılmışsa bir şey yapmadan çıkar. Asıl güvence `saat.yml`'dir:
+  30 dakikada bir kendini yeniden kurar. Bir kerelik ayarı: Settings → Environments → `bekle` → Wait timer = 30. Bilanço, analist, ortaklık ve
   KAP yalnız akşam yenilenir.
 - **Yayın:** çıktı `veri-bist100` dalına yazılır; `veri` dalına dokunulmaz.
 - **Elle çalıştırma:** GitHub → Actions → "BIST 100" → Run workflow ya da `mesa bist100 --dilim aksam --agir`.
