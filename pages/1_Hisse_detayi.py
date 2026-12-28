@@ -71,7 +71,7 @@ def plotly_fiyat_grafigi(fiyat: pd.DataFrame, gecmis: pd.DataFrame, kod: str) ->
             y=fiyat["kapanis"],
             mode="lines",
             name="Kapanış Fiyatı",
-            line={"color": "#2563eb", "width": 2},
+            line={"color": "#1f6fd6", "width": 2},
         )
     )
 
@@ -103,7 +103,7 @@ def plotly_fiyat_grafigi(fiyat: pd.DataFrame, gecmis: pd.DataFrame, kod: str) ->
                             y=y_kaynak[al_mask],
                             mode="markers",
                             name="AL Sinyali",
-                            marker={"symbol": "triangle-up", "size": 12, "color": "#16a34a"},
+                            marker={"symbol": "triangle-up", "size": 12, "color": "#0a7d57"},
                         )
                     )
                 if sat_mask.any():
@@ -113,7 +113,7 @@ def plotly_fiyat_grafigi(fiyat: pd.DataFrame, gecmis: pd.DataFrame, kod: str) ->
                             y=y_kaynak[sat_mask],
                             mode="markers",
                             name="SAT Sinyali",
-                            marker={"symbol": "triangle-down", "size": 12, "color": "#dc2626"},
+                            marker={"symbol": "triangle-down", "size": 12, "color": "#b8235f"},
                         )
                     )
 
@@ -150,7 +150,7 @@ def plotly_skor_grafigi(gecmis: pd.DataFrame, kod: str) -> go.Figure:
             y=gecmis[skor_kol],
             mode="lines+markers",
             name="Skor",
-            line={"color": "#7c3aed", "width": 2},
+            line={"color": "#7a5be0", "width": 2},
         )
     )
     fig.add_hline(y=0, line_dash="dash", line_color="gray", opacity=0.6)

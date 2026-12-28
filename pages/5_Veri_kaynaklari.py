@@ -69,7 +69,7 @@ if haberler is not None and not haberler.empty:
     kodlar = ["Tümü"] + sorted(haberler["kod"].unique())
     secim = st.selectbox("Hisse", kodlar)
     tablo = haberler if secim == "Tümü" else haberler[haberler["kod"] == secim]
-    tablo = tablo.assign(Yön=tablo["yon"].map(lambda v: "🟢" if v > 0.15 else ("🔴" if v < -0.15 else "⚪")))
+    tablo = tablo.assign(Yön=tablo["yon"].map(lambda v: "▲" if v > 0.15 else ("▼" if v < -0.15 else "■")))
     st.dataframe(
         tablo[["yayin_zamani", "kod", "Yön", "yon", "siddet", "olay", "baslik", "kaynak",
                "saglayici", "url"]].rename(columns={
