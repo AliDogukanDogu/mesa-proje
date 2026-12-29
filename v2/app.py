@@ -1,24 +1,34 @@
-"""BIST 100: sitenin ikinci sayfasi. SORUMLU: A (motor), D (arayuz).
+"""MESA v2 (BIST 100): kendi basina ayri uygulama. SORUMLU: A (motor), D (arayuz).
+
+Calistir (depo kokunden): streamlit run v2/app.py. Temasi v2/.streamlit/config.toml dosyasindadir;
+kokteki app.py (MESA, 20 hisse) bu uygulamadan habersizdir ve kendi temasini kullanir.
 
 Veri: mesa/bist100.py gunde uc kez "veri-bist100" dalina yazar; bu sayfa yalniz okur. Pilot modelin
 sayfalarindan (Pano, Faktorler, Backtest) bagimsizdir.
 """
 
+import html
 import json
+import sys
 from datetime import datetime
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import streamlit as st
 
-from mesa import YASAL_UYARI, bist100, gosterge
-from mesa import bist100_grafik as gr
-from mesa.ayarlar import ISTANBUL
-from mesa.gosterge import GRUPLAR, KAYIT
-from mesa.tipler import Sonuc
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))     # mesa paketi depo kokunde
+
+from mesa import YASAL_UYARI, bist100, gosterge  # noqa: E402
+from mesa import bist100_grafik as gr  # noqa: E402
+from mesa.ayarlar import ISTANBUL  # noqa: E402
+from mesa.gosterge import GRUPLAR, KAYIT  # noqa: E402
+from mesa.tipler import Sonuc  # noqa: E402
+
+st.set_page_config(page_title="MESA v2", page_icon="🏛️", layout="wide")
 
 AL = (Sonuc.GUCLU_AL.value, Sonuc.TEMKINLI_AL.value)
-BOLUMLER = ["Genel bakış", "Tarayıcı", "Hisse", "Kimde, kim alıyor?", "Karşılaştır", "Geçmiş sınavı", "Rehber"]
+BOLUMLER = ["Sinyaller", "Genel bakış", "Tarayıcı", "Hisse", "Kimde, kim alıyor?", "Karşılaştır", "Geçmiş sınavı", "Rehber"]
 DILIM = {"sabah": "Sabah", "ogle": "Öğle", "aksam": "Akşam"}
 AYLAR = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"]
 
@@ -72,19 +82,121 @@ def secilen(olay, kodlar: list[str], anahtar: str) -> None:
         hisseye_git(kodlar[satir[0]])
 
 
+# ================================================================ gorunus
+
+STIL = """<style>
+.block-container{padding-top:1.2rem;max-width:1200px}
+.v2-ust{background:linear-gradient(120deg,#1d62c4 0%,#1487b8 60%,#0a9a8c 100%);color:#fff;border-radius:18px;
+  padding:1.3rem 1.4rem}
+.v2-ust h1{color:#fff;font-size:1.9rem;line-height:1.15;margin:0;padding:0}
+.v2-ust p{color:#fff;margin:.35rem 0 0;font-size:.92rem}
+.v2-serit{display:flex;gap:.6rem;overflow-x:auto;padding:.1rem 0 .5rem}
+.v2-serit div{flex:0 0 auto;background:#fff;border:1px solid #cddbea;border-radius:12px;padding:.5rem .8rem;font-size:.8rem}
+.v2-serit b{display:block;font-size:1.02rem}
+.v2-sayac{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem}
+.v2-sayac div{border-radius:14px;padding:.7rem .5rem;text-align:center;font-size:.82rem;font-weight:600}
+.v2-sayac b{display:block;font-size:1.8rem;line-height:1.1}
+.v2-kartlar{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:.7rem}
+.v2-kart{background:#fff;border:1px solid #cddbea;border-top:5px solid;border-radius:14px;padding:.7rem .8rem;font-size:.8rem;
+  color:#12263f;min-width:0}
+.v2-kart .kod{font-size:1.1rem;font-weight:700}
+.v2-kart .ad{color:#4a5b70;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v2-kart .karar{display:inline-block;border-radius:99px;padding:.12rem .6rem;margin:.4rem 0;font-weight:700}
+.v2-kart .cubuk{background:#e3ecf6;border-radius:9px;height:6px;margin:.3rem 0 .45rem}
+.v2-kart .cubuk i{display:block;height:6px;border-radius:9px}
+@media(max-width:480px){.v2-sayac{grid-template-columns:repeat(2,1fr)}.v2-kartlar{grid-template-columns:repeat(2,1fr)}}
+</style>"""
+# karar -> (yazi rengi, zemin)
+KARAR_RENK = {
+    Sonuc.GUCLU_AL.value: ("#ffffff", "#0a7d57"),
+    Sonuc.TEMKINLI_AL.value: ("#0a6b4b", "#ddf3ea"),
+    Sonuc.BEKLE.value: ("#3d4f66", "#e3ecf6"),
+    Sonuc.SAT.value: ("#a01c50", "#fbe6ef"),
+}
+
+
+def ust_bant(alt_satir: str) -> None:
+    st.html(f'{STIL}<div class="v2-ust"><h1>MESA v2</h1><p><b>BIST 100 sinyal merkezi</b></p>'
+            f'<p>{html.escape(alt_satir)}</p></div>')
+
+
+def piyasa_seridi(meta: dict) -> None:
+    parca = []
+    for k in (meta.get("piyasa") or [])[:8]:
+        renk = gr.YUKARI if (k["g1"] or 0) >= 0 else gr.ASAGI
+        parca.append(f'<div>{html.escape(k["ad"])}<b>{gr.sayi(k["son"], 0 if k["son"] >= 5000 else 2)}</b>'
+                     f'<span style="color:{renk}">{gr.yuzde(k["g1"], 2)}</span></div>')
+    if parca:
+        st.html(f'<div class="v2-serit">{"".join(parca)}</div>')
+
+
+# ================================================================ sinyaller
+
+def gerekce(satir: pd.Series) -> str:
+    """Karari en cok destekleyen iki degisken grubu (grup puani 0-100, 50 = orta)."""
+    g = satir[[f"g_{x}" for x in GRUPLAR]].astype(float).dropna().sort_values()
+    if g.empty:
+        return ""
+    # risk grubunda yuksek puan dusuk risk demektir; "Güçlü: Risk" ters anlasilir
+    zayif = ["Yüksek risk" if x == "g_risk" else GRUPLAR[x[2:]] for x in g.index]
+    guclu = ["Düşük risk" if x == "g_risk" else GRUPLAR[x[2:]] for x in g.index[::-1]]
+    if satir["karar"] in AL:
+        return "Güçlü: " + ", ".join(guclu[:2])
+    if satir["karar"] == Sonuc.SAT.value:
+        return "Zayıf: " + ", ".join(zayif[:2])
+    return f"Güçlü: {guclu[0]} · Zayıf: {zayif[0]}"
+
+
+def sinyal_karti(kod: str, h: pd.Series) -> str:
+    yazi, zemin = KARAR_RENK.get(h["karar"], KARAR_RENK[Sonuc.BEKLE.value])
+    serit = zemin if h["karar"] == Sonuc.GUCLU_AL.value else yazi
+    g1 = h["getiri_1g"]
+    renk = gr.YUKARI if pd.notna(g1) and g1 >= 0 else gr.ASAGI
+    puan = float(h["puan"])
+    return (f'<div class="v2-kart" style="border-top-color:{serit}"><div class="kod">{html.escape(kod)}</div>'
+            f'<div class="ad">{html.escape(str(h["ad"]))}</div>'
+            f'<span class="karar" style="color:{yazi};background:{zemin}">{html.escape(gr.karar_metni(h["karar"]))}</span>'
+            f'<div>{gr.sayi(h["fiyat"])} TL <span style="color:{renk}">{gr.yuzde(g1, 2) if pd.notna(g1) else ""}</span></div>'
+            f'<div>Puan {puan:.0f}</div><div class="cubuk"><i style="width:{puan:.0f}%;background:{serit}"></i></div>'
+            f'<div>{html.escape(gerekce(h))}</div></div>')
+
+
+def sinyaller(t: pd.DataFrame, meta: dict) -> None:
+    p = t.dropna(subset=["puan"]).sort_values("puan", ascending=False)
+    sayi = p["karar"].value_counts()
+    st.subheader(f"{len(p)} hissenin bugünkü sinyali")
+    st.html('<div class="v2-sayac">' + "".join(
+        f'<div style="color:{y};background:{z}"><b>{int(sayi.get(k, 0))}</b>{html.escape(k)}</div>'
+        for k, (y, z) in KARAR_RENK.items()) + "</div>")
+    secenek = {"AL": AL, "SAT": (Sonuc.SAT.value,), "BEKLE": (Sonuc.BEKLE.value,), "Hepsi": tuple(sayi.index)}
+    sec = st.segmented_control("Sinyal", list(secenek), default="AL", key="sinyal", label_visibility="collapsed") or "AL"
+    d = p[p["karar"].isin(secenek[sec])]
+    if sec == "SAT":
+        d = d.iloc[::-1]
+    if d.empty:
+        st.info("Bugün bu sinyali alan hisse yok.")
+        return
+    st.html('<div class="v2-kartlar">' + "".join(sinyal_karti(k, h) for k, h in d.iterrows()) + "</div>")
+    kod = st.selectbox("Bir hissenin ayrıntısını aç", list(d.index), index=None, placeholder="Hisse seç",
+                       format_func=lambda k: f"{k} · {d.at[k, 'ad']}", key="sinyal_hisse")
+    if kod:
+        hisseye_git(kod)
+    st.caption("Sinyal, hisseyi diğer 99 hisseyle karşılaştırır: en yüksek puanlı %10 Güçlü AL, sonraki %10 Temkinli AL, "
+               "en düşük %20 SAT / azalt, kalanı BEKLE. Bu yüzden her gün benzer sayıda AL ve SAT çıkar; "
+               "AL, fiyatın yükseleceği anlamına gelmez.")
+
+
 # ================================================================ genel bakis
 
 def kart_satiri(meta: dict) -> None:
     kartlar = meta.get("piyasa") or []
     makro = meta.get("makro") or {}
     ogeler = [(k["ad"], gr.sayi(k["son"], 0 if k["son"] >= 5000 else 2), k["g1"]) for k in kartlar]
-    one_cikan, kalan = ogeler[:6], ogeler[6:]
+    kalan = ogeler[8:]         # ilk sekizi ustteki seritte
     if "politika_faizi" in makro:
         kalan.append(("Politika faizi", "%" + gr.sayi(makro["politika_faizi"]["deger"], 1), None))
     if "tufe" in makro and (pd.Timestamp.now() - pd.Timestamp(makro["tufe"]["tarih"])).days < 120:
         kalan.append((f"Yıllık enflasyon ({makro['tufe']['tarih'][:7]})", "%" + gr.sayi(makro["tufe"]["deger"], 1), None))
-    for kol, (ad, son, d) in zip(st.columns(6), one_cikan):
-        kol.metric(ad, son, fark(d))
     with st.expander("Emtia, dünya piyasaları ve faiz"):
         for i in range(0, len(kalan), 6):
             for kol, (ad, son, d) in zip(st.columns(6), kalan[i:i + 6]):
@@ -657,9 +769,9 @@ def rehber(meta: dict) -> None:
 # ================================================================ sayfa
 
 def sayfa() -> None:
-    st.title("BIST 100")
     meta, t = oku("meta.json"), oku("tablo.parquet")
     if not meta or t is None or t.empty:
+        ust_bant("Veri bekleniyor")
         st.info("BIST 100 verisi henüz yayınlanmadı. İlk güncelleme tamamlanınca sayfa kendiliğinden dolar.")
         return
     t = t.set_index("kod")
@@ -673,8 +785,9 @@ def sayfa() -> None:
 
     fz = meta.get("fiyat_zamani") or meta["son_gun"]
     gecikme = datetime.now(tz=ISTANBUL) - pd.Timestamp(meta["guncelleme"])
-    st.caption(f"{meta['hisse']} hisse · {len(KAYIT)} değişken · fiyatlar {tarih_yaz(fz)} itibarıyla · "
+    ust_bant(f"{meta['hisse']} hisse · {len(KAYIT)} değişken · fiyatlar {tarih_yaz(fz)} itibarıyla · "
                f"{DILIM.get(meta['dilim'], '')} güncellemesi {tarih_yaz(pd.Timestamp(meta['guncelleme']).tz_convert(ISTANBUL).tz_localize(None))}")
+    piyasa_seridi(meta)
     if gecikme.days >= 4:
         st.warning(f"Veri {gecikme.days} gündür yenilenmedi; aşağıdakiler eski olabilir.")
     if meta.get("rejim"):
@@ -683,10 +796,10 @@ def sayfa() -> None:
         st.info("Seans sürüyor: bugünün mumu ve hacmi henüz tamamlanmadı, kararlar akşam değişebilir.")
 
     bolum = st.segmented_control("Bölüm", BOLUMLER, key="bolum", label_visibility="collapsed") or BOLUMLER[0]
-    {"Genel bakış": genel_bakis, "Tarayıcı": tarayici, "Hisse": hisse, "Kimde, kim alıyor?": kimde_sayfasi,
+    {"Sinyaller": sinyaller, "Genel bakış": genel_bakis, "Tarayıcı": tarayici, "Hisse": hisse, "Kimde, kim alıyor?": kimde_sayfasi,
      "Karşılaştır": karsilastir, "Geçmiş sınavı": lambda _, m: sinav_sayfasi(m), "Rehber": lambda _, m: rehber(m)}[bolum](t, meta)
 
-    st.caption("Bu sayfadaki puan, Pano'daki 20 hisselik pilot modelden ayrıdır; aynı hisse için farklı karar çıkabilir. "
+    st.caption("Bu sayfadaki puan, ilk MESA'daki 20 hisselik pilot modelden ayrıdır; aynı hisse için farklı karar çıkabilir. "
                + YASAL_UYARI)
 
 

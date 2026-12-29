@@ -2,7 +2,7 @@
 
 Pilot modelden (20 hisse, momentum + deger) bagimsizdir; onun dosyalarina ve "veri" dalina dokunmaz.
 Gunde uc kez calisir (.github/workflows/bist100.yml), sonucu "veri-bist100" dalina yazar; sayfa
-(pages/8_BIST100.py) oradan okur.
+(v2/app.py) oradan okur.
 
 Puan nasil olusur?
   1. Her degisken BIST 100 icinde siralanir (0-100). "Dusuk iyi" degiskenlerde sira ters cevrilir.

@@ -17,9 +17,6 @@ sayfalar = {
         st.Page("pages/5_Veri_kaynaklari.py", url_path="veri", title="Veri ve haberler", icon="📰"),
         st.Page("pages/4_Hakkinda.py", url_path="hakkinda", title="Hakkında", icon="ℹ️"),
     ],
-    "BIST 100": [
-        st.Page("pages/8_BIST100.py", url_path="bist100", title="BIST 100", icon="🏛️"),
-    ],
     "Eski günlük model (arşiv)": [
         st.Page("pages/2_Karneler.py", url_path="degisken-testleri", title="Değişken testleri", icon="🗂️"),
         st.Page("pages/6_Evrim.py", url_path="evrim", title="Evrim denemesi", icon="🧬"),

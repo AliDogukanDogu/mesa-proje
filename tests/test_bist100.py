@@ -17,7 +17,7 @@ from mesa import bist100, bist100_takvim, gosterge, sahiplik
 from mesa import bist100_grafik as gr
 from mesa.gosterge import GRUPLAR, KAYIT
 
-SAYFA = str(Path(__file__).resolve().parents[1] / "pages" / "8_BIST100.py")
+SAYFA = str(Path(__file__).resolve().parents[1] / "v2" / "app.py")
 IST = bist100_takvim.ISTANBUL
 
 
@@ -303,7 +303,12 @@ def test_hat_ve_sayfanin_butun_bolumleri(yayin):
 
     at = AppTest.from_file(SAYFA, default_timeout=60).run()
     assert not at.exception
-    bolumler = ["Tarayıcı", "Hisse", "Kimde, kim alıyor?", "Karşılaştır", "Geçmiş sınavı", "Rehber"]
+    # acilis: sinyaller sayiyla ve kartla gorunur, secilen hisse acilir
+    kart = " ".join(str(h.proto.body) for h in at.get("html"))
+    assert kart.count('class="v2-kart"') == (t["karar"].isin(["Güçlü AL", "Temkinli AL"])).sum() and "MESA v2" in kart
+    at.selectbox(key="sinyal_hisse").select_index(1).run()
+    assert not at.exception and at.session_state["bolum"] == "Hisse"
+    bolumler = ["Genel bakış", "Tarayıcı", "Hisse", "Kimde, kim alıyor?", "Karşılaştır", "Geçmiş sınavı", "Rehber"]
     for b in bolumler:
         at.session_state["bolum"] = b
         at.run()

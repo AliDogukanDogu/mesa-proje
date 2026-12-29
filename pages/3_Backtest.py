@@ -58,7 +58,7 @@ def xu100_karsilastirma_grafigi(egri: pd.DataFrame | pd.Series, m: object) -> go
             y=norm_strateji,
             mode="lines",
             name="MESA Stratejisi (Baz=100)",
-            line={"color": "#0a7d57", "width": 2.5},
+            line={"color": "#16a34a", "width": 2.5},
         )
     )
     fig.add_trace(
@@ -67,7 +67,7 @@ def xu100_karsilastirma_grafigi(egri: pd.DataFrame | pd.Series, m: object) -> go
             y=norm_xu100,
             mode="lines",
             name="XU100 Endeksi (Baz=100)",
-            line={"color": "#5b6b80", "width": 2, "dash": "dash"},
+            line={"color": "#64748b", "width": 2, "dash": "dash"},
         )
     )
 
@@ -109,9 +109,8 @@ def faktor_bolumu() -> bool:
     fig = go.Figure()
     adlar = {"al": "AL sepeti (üst %20)", "evren": "Tüm hisseler eşit ağırlık", "xu100": "XU100",
              "usd": "Dolar/TL", "sat": "SAT sepeti (alt %20)"}
-    renkler = {"al": "#1f6fd6", "evren": "#009e86", "xu100": "#7a5be0", "usd": "#5b6b80", "sat": "#d6498f"}
     for k, ad in adlar.items():
-        fig.add_trace(go.Scatter(x=birikim.index, y=birikim[k], name=ad, mode="lines", line={"color": renkler[k]}))
+        fig.add_trace(go.Scatter(x=birikim.index, y=birikim[k], name=ad, mode="lines"))
     tik = [v for v in (0.5, 1, 2, 3, 5, 10, 20, 30, 50, 100) if v <= float(birikim.max().max()) * 1.5]
     fig.update_layout(title="1 TL kaç TL oldu? (logaritmik eksen)", yaxis_type="log",
                       yaxis={"tickvals": tik, "ticktext": [f"{v:g} TL" for v in tik]},
