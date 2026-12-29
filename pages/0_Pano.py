@@ -14,17 +14,17 @@ from mesa.tipler import Sonuc
 
 # Karar -> (ikon, renk). Renk tek basina bilgi tasimaz; ikon ve metin her zaman birlikte gosterilir.
 GORUNUM = {
-    Sonuc.GUCLU_AL.value: ("▲▲", "#0a7d57"),
-    Sonuc.TEMKINLI_AL.value: ("▲", "#2c7f66"),
-    Sonuc.BEKLE.value: ("■", "#5b6b80"),
-    Sonuc.TUZAK.value: ("⚠", "#5b3fc4"),
-    Sonuc.SAT.value: ("▼", "#b8235f"),
-    Sonuc.DEVRE_DISI.value: ("⏸", "#5b3fc4"),
+    Sonuc.GUCLU_AL.value: ("▲▲", "#1a7f37"),
+    Sonuc.TEMKINLI_AL.value: ("▲", "#4d9f62"),
+    Sonuc.BEKLE.value: ("■", "#6b7280"),
+    Sonuc.TUZAK.value: ("⚠", "#b45309"),
+    Sonuc.SAT.value: ("▼", "#c62828"),
+    Sonuc.DEVRE_DISI.value: ("⏸", "#7c2d12"),
 }
 
 
 def karar_metni(sonuc: str) -> str:
-    ikon, _ = GORUNUM.get(sonuc, ("•", "#5b6b80"))
+    ikon, _ = GORUNUM.get(sonuc, ("•", "#374151"))
     return f"{ikon} {sonuc}"
 
 

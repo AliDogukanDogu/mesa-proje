@@ -82,11 +82,11 @@ def karar_satir_rengi(satir: pd.Series) -> list[str]:
     """Karar kolonuna gore tum satira renk stili uygular."""
     karar = str(satir.get("Karar", "")).strip().upper()
     if any(k in karar for k in ("KABUL", "GEÇ", "GEC", "AKTİF", "AKTIF", "ONAY")):
-        stil = "background-color: rgba(10, 125, 87, 0.12); color: #0a7d57; font-weight: 600;"
+        stil = "background-color: rgba(34, 197, 94, 0.16); color: #15803d; font-weight: 600;"
     elif any(k in karar for k in ("RED", "ELEN", "PASİF", "PASIF", "İPTAL", "IPTAL")):
-        stil = "background-color: rgba(184, 35, 95, 0.09); color: #b8235f; font-weight: 600;"
+        stil = "background-color: rgba(239, 68, 68, 0.16); color: #b91c1c; font-weight: 600;"
     elif any(k in karar for k in ("ŞART", "SART", "İZLE", "IZLE", "BEKLE")):
-        stil = "background-color: rgba(91, 63, 196, 0.11); color: #4a3aa8; font-weight: 600;"
+        stil = "background-color: rgba(234, 179, 8, 0.16); color: #a16207; font-weight: 600;"
     else:
         stil = ""
     return [stil] * len(satir)

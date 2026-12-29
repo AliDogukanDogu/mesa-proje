@@ -67,8 +67,8 @@ def test_karar_satir_rengi_stilleri():
     stil_red = modul.karar_satir_rengi(satir_red)
 
     assert len(stil_kabul) == 3
-    assert "#0a7d57" in stil_kabul[0]
-    assert "#b8235f" in stil_red[0]
+    assert "#15803d" in stil_kabul[0]
+    assert "#b91c1c" in stil_red[0]
 
 
 def test_ic_bozunma_grafigi_olusturma():

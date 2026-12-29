@@ -201,9 +201,10 @@ sıklığı, seans içi güncellenip güncellenmediği, ölçüm yöntemi).
 **Düzeltme:** `takvim_bayram` artık Ramazan ve Kurban bayramlarını da içerir (`holidays`
 paketi); önceki sürüm yalnız sabit tarihli resmi tatilleri görüyordu.
 
-## BIST 100 sayfası (Aralık 2026)
+## MESA v2: BIST 100 (Aralık 2026)
 
-Sitenin ikinci sayfası (`/bist100`), 20 hisselik pilottan bağımsız çalışır; pilotun modeli, testi ve sayfaları değişmedi.
+İlk MESA'dan (`app.py`) tamamen ayrı bir uygulamadır: `streamlit run v2/app.py`. Teması `v2/.streamlit/config.toml`
+dosyasındadır. İlk MESA'nın modeli, sayfaları ve teması değişmedi.
 
 | Dosya | Görev |
 |---|---|
@@ -212,7 +213,7 @@ Sitenin ikinci sayfası (`/bist100`), 20 hisselik pilottan bağımsız çalış�
 | `mesa/sahiplik.py` | Yabancı payı, ortaklık yapısı, KAP bildirimleri |
 | `mesa/bist100.py` | İndirme, puan, karar, geçmiş sınavı, yayın |
 | `mesa/bist100_takvim.py` | "Sıradaki güncelleme yapıldı mı?" kararı |
-| `pages/8_BIST100.py`, `mesa/bist100_grafik.py` | Arayüz ve grafikler |
+| `v2/app.py`, `mesa/bist100_grafik.py` | Arayüz ve grafikler |
 
 - **Günde üç güncelleme:** en erken 10:30, 14:00 ve 18:45. GitHub'ın ücretsiz zamanlayıcısı gecikebildiği için iş
   gün içinde birçok kez uyanır; o saatin yayını yapılmışsa bir şey yapmadan çıkar. Asıl güvence `saat.yml`'dir:

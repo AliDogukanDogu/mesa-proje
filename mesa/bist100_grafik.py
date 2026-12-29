@@ -15,7 +15,7 @@ from mesa import gosterge, teknik
 from mesa.gosterge import GRUPLAR, KAYIT
 from mesa.tipler import Sonuc
 
-# Aydinlik, serin zemin (#F7FAFD, .streamlit/config.toml) icin; istah acan sicak renkler bilerek yok
+# Aydinlik, serin zemin (#F7FAFD, v2/.streamlit/config.toml) icin; istah acan sicak renkler bilerek yok
 SERI = ["#1f6fd6", "#009e86", "#7a5be0", "#d6498f"]
 YUKARI, ASAGI, NOTR = "#0a7d57", "#b8235f", "#5b6b80"
 MUREKKEP, IZGARA = "#12263F", "#D8E3EF"

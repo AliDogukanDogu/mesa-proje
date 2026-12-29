@@ -1,36 +1,9 @@
-# Aydinlik ve serin tema. Renklerin pazarlamadaki etkileri gozetildi: mavi guven ve sakinlik verir; istah
-# acan kirmizi, turuncu ve sari bilerek kullanilmaz; kasvetli gorunmemesi icin zemin aydinliktir.
-# Grafik renkleri ayni zemine gore mesa/bist100_grafik.py'dadir.
 [theme]
 base = "light"
-primaryColor = "#1D62C4"
-backgroundColor = "#F7FAFD"
-secondaryBackgroundColor = "#E8F0F9"
-textColor = "#12263F"
-borderColor = "#CDDBEA"
-linkColor = "#1D62C4"
-greenColor = "#0A7D57"
-greenBackgroundColor = "#DDF3EA"
-greenTextColor = "#0A7D57"
-redColor = "#B8235F"
-redBackgroundColor = "#FBE6EF"
-redTextColor = "#B8235F"
-yellowColor = "#5B3FC4"
-yellowBackgroundColor = "#ECE8FB"
-yellowTextColor = "#4A3AA8"
-orangeColor = "#5B3FC4"
-orangeBackgroundColor = "#ECE8FB"
-orangeTextColor = "#4A3AA8"
-baseRadius = "0.5rem"
-metricValueFontSize = "1.6rem"      # siteye gomulu dar alanda rakamlar kesilmesin
-font = "'IBM Plex Sans':https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap, sans-serif"
-headingFontWeights = [700, 600, 600]
-dataframeHeaderBackgroundColor = "#E8F0F9"
-chartCategoricalColors = ["#1f6fd6", "#009e86", "#7a5be0", "#d6498f"]
-
-[theme.sidebar]
-backgroundColor = "#E3EDF8"
-secondaryBackgroundColor = "#CFE0F3"
+primaryColor = "#146B64"
+backgroundColor = "#F5F2EA"
+secondaryBackgroundColor = "#ECE7DA"
+textColor = "#0F1B2D"
 
 [server]
 headless = true
