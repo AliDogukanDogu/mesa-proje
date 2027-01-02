@@ -1,0 +1,167 @@
+{
+  "id": "g-20261218223930-cb09f7",
+  "metrikler": {
+    "sharpe": 0.4643,
+    "kar_faktoru": 1.4134,
+    "isabet": 0.5725,
+    "max_dusus": -0.2372,
+    "islem_sayisi": 1034,
+    "toplam_getiri": 2.970786,
+    "rastgele_yuzdelik": 1.0,
+    "istikrar": 0.2135,
+    "yari1_getiri": 0.083691,
+    "yari2_getiri": 2.664131,
+    "yuksek_maliyet_getiri": 0.988543,
+    "yuksek_maliyet_kf": 1.3078,
+    "aktif_degisken": 1,
+    "hisse_sayisi": 20,
+    "degisken_sayisi": 23,
+    "agirlik_kaynagi": "pencere"
+  },
+  "agirliklar": {
+    "fin_faiz_deg": 1.0
+  },
+  "isaretler": {
+    "fin_faiz_deg": 1
+  },
+  "karne_ozet": [
+    {
+      "id": "z_sapma_20",
+      "karar": "RED",
+      "ic": -0.025,
+      "q": 0.0551
+    },
+    {
+      "id": "z_sapma_5",
+      "karar": "IZLEME",
+      "ic": -0.0406,
+      "q": 0.0115
+    },
+    {
+      "id": "getiri_5g",
+      "karar": "IZLEME",
+      "ic": -0.0372,
+      "q": 0.0115
+    },
+    {
+      "id": "momentum_12_1",
+      "karar": "RED",
+      "ic": 0.0263,
+      "q": 0.1111
+    },
+    {
+      "id": "rsi_14",
+      "karar": "IZLEME",
+      "ic": -0.0263,
+      "q": 0.0402
+    },
+    {
+      "id": "bollinger_konum",
+      "karar": "RED",
+      "ic": -0.025,
+      "q": 0.0551
+    },
+    {
+      "id": "bakir_1h",
+      "karar": "RED",
+      "ic": 0.0426,
+      "q": 0.1379
+    },
+    {
+      "id": "macd_hist",
+      "karar": "IZLEME",
+      "ic": -0.0332,
+      "q": 0.0328
+    },
+    {
+      "id": "stokastik_k",
+      "karar": "RED",
+      "ic": -0.0257,
+      "q": 0.0287
+    },
+    {
+      "id": "kar_getirisi",
+      "karar": "RED",
+      "ic": 0.0286,
+      "q": 0.071
+    },
+    {
+      "id": "satis_buyume",
+      "karar": "IZLEME",
+      "ic": 0.0427,
+      "q": 0.0287
+    },
+    {
+      "id": "sektor_goreli_20g",
+      "karar": "IZLEME",
+      "ic": -0.0424,
+      "q": 0.0328
+    },
+    {
+      "id": "fin_faiz_deg",
+      "karar": "INCELEME",
+      "ic": 0.2773,
+      "q": 0.0328
+    },
+    {
+      "id": "tuketim_guven_deg",
+      "karar": "RED",
+      "ic": -0.0446,
+      "q": 0.434
+    },
+    {
+      "id": "iletisim_tufe_deg",
+      "karar": "RED",
+      "ic": -0.0263,
+      "q": 0.6537
+    },
+    {
+      "id": "politika_faizi_deg",
+      "karar": "RED",
+      "ic": 0.0836,
+      "q": 0.2313
+    },
+    {
+      "id": "reel_faiz",
+      "karar": "RED",
+      "ic": 0.088,
+      "q": 0.3389
+    },
+    {
+      "id": "tufe_deg",
+      "karar": "RED",
+      "ic": 0.0295,
+      "q": 0.4632
+    },
+    {
+      "id": "haber_skoru",
+      "karar": "VERI BEKLENIYOR",
+      "ic": 0.0,
+      "q": 1.0
+    },
+    {
+      "id": "haber_hacmi",
+      "karar": "VERI BEKLENIYOR",
+      "ic": 0.0,
+      "q": 1.0
+    },
+    {
+      "id": "haber_ton",
+      "karar": "VERI BEKLENIYOR",
+      "ic": 0.0,
+      "q": 1.0
+    },
+    {
+      "id": "takvim_bayram",
+      "karar": "RED",
+      "ic": 0.0598,
+      "q": 0.1184
+    },
+    {
+      "id": "tuketici_guven",
+      "karar": "RED",
+      "ic": -0.0357,
+      "q": 0.3825
+    }
+  ]
+}

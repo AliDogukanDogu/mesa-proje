@@ -1,0 +1,115 @@
+{
+  "id": "g-20261226161656-6ee667",
+  "metrikler": {
+    "sharpe": 0.6885,
+    "kar_faktoru": 1.4148,
+    "isabet": 0.5838,
+    "max_dusus": -0.3002,
+    "islem_sayisi": 1355,
+    "toplam_getiri": 5.022497,
+    "rastgele_yuzdelik": 1.0,
+    "istikrar": 0.5033,
+    "yari1_getiri": 0.287212,
+    "yari2_getiri": 3.678716,
+    "yuksek_maliyet_getiri": 2.12997,
+    "yuksek_maliyet_kf": 1.3136,
+    "aktif_degisken": 2,
+    "hisse_sayisi": 22,
+    "degisken_sayisi": 14,
+    "agirlik_kaynagi": "pencere"
+  },
+  "agirliklar": {
+    "fin_faiz_deg": 0.5,
+    "kar_getirisi": 0.5
+  },
+  "isaretler": {
+    "kar_getirisi": 1,
+    "fin_faiz_deg": 1
+  },
+  "karne_ozet": [
+    {
+      "id": "z_sapma_20",
+      "karar": "RED",
+      "ic": -0.0192,
+      "q": 0.1049
+    },
+    {
+      "id": "z_sapma_5",
+      "karar": "IZLEME",
+      "ic": -0.0362,
+      "q": 0.014
+    },
+    {
+      "id": "getiri_5g",
+      "karar": "IZLEME",
+      "ic": -0.031,
+      "q": 0.0168
+    },
+    {
+      "id": "momentum_12_1",
+      "karar": "IZLEME",
+      "ic": 0.0382,
+      "q": 0.0168
+    },
+    {
+      "id": "bollinger_konum",
+      "karar": "RED",
+      "ic": -0.0192,
+      "q": 0.0917
+    },
+    {
+      "id": "bakir_1h",
+      "karar": "RED",
+      "ic": 0.0409,
+      "q": 0.1065
+    },
+    {
+      "id": "macd_hist",
+      "karar": "IZLEME",
+      "ic": -0.0308,
+      "q": 0.02
+    },
+    {
+      "id": "stokastik_k",
+      "karar": "RED",
+      "ic": -0.0169,
+      "q": 0.1049
+    },
+    {
+      "id": "kar_getirisi",
+      "karar": "RED",
+      "ic": 0.0238,
+      "q": 0.1049
+    },
+    {
+      "id": "satis_buyume",
+      "karar": "IZLEME",
+      "ic": 0.0436,
+      "q": 0.0168
+    },
+    {
+      "id": "sektor_goreli_20g",
+      "karar": "IZLEME",
+      "ic": -0.0424,
+      "q": 0.0168
+    },
+    {
+      "id": "fin_faiz_deg",
+      "karar": "INCELEME",
+      "ic": 0.2773,
+      "q": 0.02
+    },
+    {
+      "id": "haber_ton",
+      "karar": "VERI BEKLENIYOR",
+      "ic": 0.0,
+      "q": 1.0
+    },
+    {
+      "id": "takvim_bayram",
+      "karar": "RED",
+      "ic": 0.0636,
+      "q": 0.0917
+    }
+  ]
+}

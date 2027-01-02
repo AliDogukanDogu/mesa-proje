@@ -1,0 +1,49 @@
+id: g-20270102165113-d0ce63
+ebeveyn:
+- g-20261226161644-86dfc6
+kaynak: mutasyon
+aciklama: 'agirlik.tek_grup_max: 0.35 -> 0.2656; degerlendirme.q_esik: 0.01 -> 0.005;
+  degerlendirme.ic_esik: 0.03 -> 0.0407'
+ayarlar:
+  degerlendirme:
+    ic_esik: 0.0407
+    q_esik: 0.005
+    istikrar_oran: 0.5401
+    ufuk: 10
+  agirlik:
+    tek_grup_max: 0.2656
+  sinyal:
+    uyum_min: 0.6564
+    tuzak_z: -1.209
+    zarar_kes_atr: 2.4227
+ek_degiskenler:
+- id: f_oynaklik_sikismasi
+  formul: zskor(oran(yuksek - dusuk, kapanis), 40)
+  grup: 9
+  beklenen_yon: negatif
+  hesap: Gun ici fiyat oynakliginin tarihsel ortalamasina gore sikismasi kisa vadeli
+    pozitif kirilim habercisidir.
+  kaynak: formul
+  dalga: 1
+  durum: aday
+  olcum: kesitsel
+- id: f_doviz_bazli_rsi
+  formul: rsi(oran(kapanis, usdtry), 14)
+  grup: 9
+  beklenen_yon: pozitif
+  hesap: Dolar bazli goreli guc endeksi, yerel kur etkisinden arindirilmis gercek
+    teknik toparlanma ivmesini yansitir.
+  kaynak: formul
+  dalga: 1
+  durum: aday
+  olcum: kesitsel
+cikarilan_degiskenler: []
+ek_hisseler:
+- kod: EKGYO
+  ad: Emlak Konut GYO
+  sektor: Gayrimenkul
+  kategori: insaat
+- kod: KRDMD
+  ad: Kardemir (D)
+  sektor: Demir-celik
+  kategori: metal

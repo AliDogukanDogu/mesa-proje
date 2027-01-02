@@ -1,0 +1,377 @@
+{
+  "id": "g-20261218223930-54b11d",
+  "metrikler": {
+    "sharpe": 0.9194,
+    "kar_faktoru": 2.0353,
+    "isabet": 0.5652,
+    "max_dusus": -0.085,
+    "islem_sayisi": 276,
+    "toplam_getiri": 4.485752,
+    "rastgele_yuzdelik": 1.0,
+    "istikrar": 1.135,
+    "yari1_getiri": 0.437758,
+    "yari2_getiri": 2.815491,
+    "yuksek_maliyet_getiri": 1.489481,
+    "yuksek_maliyet_kf": 1.9255,
+    "aktif_degisken": 10,
+    "hisse_sayisi": 22,
+    "degisken_sayisi": 55,
+    "agirlik_kaynagi": "pencere"
+  },
+  "agirliklar": {
+    "fin_faiz_deg": 0.13523930728220945,
+    "ulas_usdtry_20g": 0.13523930728220945,
+    "fin_usdtry_20g": 0.07952138543558107,
+    "sma_50_200": 0.09926121479094607,
+    "altin_1h": 0.11176544466413141,
+    "atr_oran": 0.13897334054492252,
+    "kar_getirisi": 0.07887112720926782,
+    "roe": 0.05677442202201133,
+    "kar_buyume": 0.04724803198948698,
+    "usdtry_20g": 0.11710641877923388
+  },
+  "isaretler": {
+    "altin_1h": -1,
+    "atr_oran": -1,
+    "sma_50_200": -1,
+    "kar_getirisi": 1,
+    "roe": 1,
+    "kar_buyume": 1,
+    "fin_faiz_deg": 1,
+    "fin_usdtry_20g": 1,
+    "ulas_usdtry_20g": 1,
+    "usdtry_20g": 1
+  },
+  "karne_ozet": [
+    {
+      "id": "z_sapma_20",
+      "karar": "RED",
+      "ic": -0.0192,
+      "q": 0.4196
+    },
+    {
+      "id": "z_sapma_5",
+      "karar": "IZLEME",
+      "ic": -0.0362,
+      "q": 0.0366
+    },
+    {
+      "id": "z_sapma_60",
+      "karar": "RED",
+      "ic": -0.0095,
+      "q": 0.7284
+    },
+    {
+      "id": "getiri_5g",
+      "karar": "IZLEME",
+      "ic": -0.031,
+      "q": 0.0366
+    },
+    {
+      "id": "momentum_12_1",
+      "karar": "RED",
+      "ic": 0.0382,
+      "q": 0.0785
+    },
+    {
+      "id": "z_sapma_250",
+      "karar": "RED",
+      "ic": 0.0009,
+      "q": 1.0
+    },
+    {
+      "id": "rsi_14",
+      "karar": "RED",
+      "ic": -0.0173,
+      "q": 0.5372
+    },
+    {
+      "id": "bollinger_konum",
+      "karar": "RED",
+      "ic": -0.0192,
+      "q": 0.3846
+    },
+    {
+      "id": "hacim_oran",
+      "karar": "RED",
+      "ic": -0.0093,
+      "q": 0.5372
+    },
+    {
+      "id": "vix_seviye",
+      "karar": "RED",
+      "ic": -0.0272,
+      "q": 0.7284
+    },
+    {
+      "id": "vix_5g",
+      "karar": "RED",
+      "ic": -0.0094,
+      "q": 0.9231
+    },
+    {
+      "id": "dxy_20g",
+      "karar": "RED",
+      "ic": -0.0408,
+      "q": 0.6676
+    },
+    {
+      "id": "abd10y_20g",
+      "karar": "RED",
+      "ic": -0.0322,
+      "q": 0.7265
+    },
+    {
+      "id": "brent_1h",
+      "karar": "RED",
+      "ic": -0.008,
+      "q": 0.9231
+    },
+    {
+      "id": "altin_1h",
+      "karar": "RED",
+      "ic": -0.0181,
+      "q": 0.7284
+    },
+    {
+      "id": "bakir_1h",
+      "karar": "RED",
+      "ic": 0.0409,
+      "q": 0.4734
+    },
+    {
+      "id": "beta_60",
+      "karar": "RED",
+      "ic": 0.0162,
+      "q": 0.6449
+    },
+    {
+      "id": "macd_hist",
+      "karar": "RED",
+      "ic": -0.0308,
+      "q": 0.0659
+    },
+    {
+      "id": "stokastik_k",
+      "karar": "RED",
+      "ic": -0.0169,
+      "q": 0.467
+    },
+    {
+      "id": "adx_yon",
+      "karar": "RED",
+      "ic": -0.0081,
+      "q": 0.7351
+    },
+    {
+      "id": "atr_oran",
+      "karar": "RED",
+      "ic": -0.0125,
+      "q": 0.7265
+    },
+    {
+      "id": "sma_50_200",
+      "karar": "RED",
+      "ic": 0.0042,
+      "q": 0.9329
+    },
+    {
+      "id": "kar_getirisi",
+      "karar": "RED",
+      "ic": 0.0238,
+      "q": 0.3956
+    },
+    {
+      "id": "defter_piyasa",
+      "karar": "RED",
+      "ic": -0.0107,
+      "q": 0.7284
+    },
+    {
+      "id": "roe",
+      "karar": "RED",
+      "ic": 0.0169,
+      "q": 0.5372
+    },
+    {
+      "id": "kar_buyume",
+      "karar": "RED",
+      "ic": 0.015,
+      "q": 0.7038
+    },
+    {
+      "id": "satis_buyume",
+      "karar": "IZLEME",
+      "ic": 0.0436,
+      "q": 0.0366
+    },
+    {
+      "id": "sektor_goreli_20g",
+      "karar": "RED",
+      "ic": -0.0424,
+      "q": 0.0659
+    },
+    {
+      "id": "sektor_momentum_60g",
+      "karar": "RED",
+      "ic": 0.0007,
+      "q": 1.0
+    },
+    {
+      "id": "fin_faiz_deg",
+      "karar": "RED",
+      "ic": 0.2773,
+      "q": 0.0785
+    },
+    {
+      "id": "fin_net_faiz_marji",
+      "karar": "RED",
+      "ic": -0.0375,
+      "q": 0.7265
+    },
+    {
+      "id": "fin_usdtry_20g",
+      "karar": "RED",
+      "ic": -0.0017,
+      "q": 1.0
+    },
+    {
+      "id": "hold_banka_20g",
+      "karar": "RED",
+      "ic": 0.002,
+      "q": 1.0
+    },
+    {
+      "id": "ulas_brent_20g",
+      "karar": "RED",
+      "ic": 0.0032,
+      "q": 1.0
+    },
+    {
+      "id": "ulas_usdtry_20g",
+      "karar": "RED",
+      "ic": 0.0241,
+      "q": 0.8324
+    },
+    {
+      "id": "enerji_crack_20g",
+      "karar": "RED",
+      "ic": -0.0338,
+      "q": 0.7284
+    },
+    {
+      "id": "enerji_brent_20g",
+      "karar": "RED",
+      "ic": 0.004,
+      "q": 1.0
+    },
+    {
+      "id": "metal_hrc_20g",
+      "karar": "RED",
+      "ic": 0.0358,
+      "q": 0.7284
+    },
+    {
+      "id": "imalat_eurtry_20g",
+      "karar": "RED",
+      "ic": 0.0384,
+      "q": 0.7265
+    },
+    {
+      "id": "imalat_gaz_20g",
+      "karar": "RED",
+      "ic": -0.0251,
+      "q": 0.8324
+    },
+    {
+      "id": "savunma_kuresel_20g",
+      "karar": "RED",
+      "ic": -0.0151,
+      "q": 0.9231
+    },
+    {
+      "id": "tuketim_guven_deg",
+      "karar": "RED",
+      "ic": -0.0446,
+      "q": 0.7265
+    },
+    {
+      "id": "iletisim_tufe_deg",
+      "karar": "RED",
+      "ic": -0.0263,
+      "q": 0.8324
+    },
+    {
+      "id": "insaat_brent_20g",
+      "karar": "RED",
+      "ic": 0.013,
+      "q": 0.9231
+    },
+    {
+      "id": "politika_faizi_deg",
+      "karar": "RED",
+      "ic": 0.0854,
+      "q": 0.5372
+    },
+    {
+      "id": "reel_faiz",
+      "karar": "RED",
+      "ic": 0.0902,
+      "q": 0.5372
+    },
+    {
+      "id": "tufe_deg",
+      "karar": "RED",
+      "ic": 0.0291,
+      "q": 0.7284
+    },
+    {
+      "id": "usdtry_20g",
+      "karar": "RED",
+      "ic": 0.0239,
+      "q": 0.7351
+    },
+    {
+      "id": "haber_skoru",
+      "karar": "RED",
+      "ic": 0.0,
+      "q": 1.0
+    },
+    {
+      "id": "haber_hacmi",
+      "karar": "RED",
+      "ic": 0.0,
+      "q": 1.0
+    },
+    {
+      "id": "haber_ton",
+      "karar": "VERI BEKLENIYOR",
+      "ic": 0.0,
+      "q": 1.0
+    },
+    {
+      "id": "takvim_bayram",
+      "karar": "RED",
+      "ic": 0.0636,
+      "q": 0.3709
+    },
+    {
+      "id": "takvim_tatil",
+      "karar": "RED",
+      "ic": 0.014,
+      "q": 0.9231
+    },
+    {
+      "id": "tuketici_guven",
+      "karar": "RED",
+      "ic": -0.0349,
+      "q": 0.7265
+    },
+    {
+      "id": "rastgele_kontrol",
+      "karar": "RED",
+      "ic": -0.0031,
+      "q": 0.7284
+    }
+  ]
+}

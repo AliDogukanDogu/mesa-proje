@@ -1,0 +1,767 @@
+{
+  "tarih": "2027-01-02",
+  "sampiyon": {
+    "id": "g-20261226161644-86dfc6",
+    "ebeveyn": [
+      "g-20261219152125-3f4789"
+    ],
+    "kaynak": "yapay_zeka",
+    "aciklama": "yeni degisken: f_oynaklik_sikismasi = zskor(oran(yuksek - dusuk, kapanis), 40) | f_doviz_bazli_rsi = rsi(oran(kapanis, usdtry), 14)",
+    "ayarlar": {
+      "degerlendirme": {
+        "istikrar_oran": 0.5401,
+        "ufuk": 10
+      },
+      "sinyal": {
+        "uyum_min": 0.6564,
+        "tuzak_z": -1.209,
+        "zarar_kes_atr": 2.4227
+      }
+    },
+    "ek_degiskenler": [
+      {
+        "id": "f_oynaklik_sikismasi",
+        "formul": "zskor(oran(yuksek - dusuk, kapanis), 40)",
+        "grup": 9,
+        "beklenen_yon": "negatif",
+        "hesap": "Gun ici fiyat oynakliginin tarihsel ortalamasina gore sikismasi kisa vadeli pozitif kirilim habercisidir.",
+        "kaynak": "formul",
+        "dalga": 1,
+        "durum": "aday",
+        "olcum": "kesitsel"
+      },
+      {
+        "id": "f_doviz_bazli_rsi",
+        "formul": "rsi(oran(kapanis, usdtry), 14)",
+        "grup": 9,
+        "beklenen_yon": "pozitif",
+        "hesap": "Dolar bazli goreli guc endeksi, yerel kur etkisinden arindirilmis gercek teknik toparlanma ivmesini yansitir.",
+        "kaynak": "formul",
+        "dalga": 1,
+        "durum": "aday",
+        "olcum": "kesitsel"
+      }
+    ],
+    "cikarilan_degiskenler": [],
+    "ek_hisseler": [
+      {
+        "kod": "EKGYO",
+        "ad": "Emlak Konut GYO",
+        "sektor": "Gayrimenkul",
+        "kategori": "insaat"
+      },
+      {
+        "kod": "KRDMD",
+        "ad": "Kardemir (D)",
+        "sektor": "Demir-celik",
+        "kategori": "metal"
+      }
+    ]
+  },
+  "adaylar": [
+    {
+      "id": "g-20270102165101-35df31",
+      "ebeveyn": [
+        "g-20261226161644-86dfc6"
+      ],
+      "kaynak": "yapay_zeka",
+      "aciklama": "yeni degisken: f_kisa_vadeli_asiri_satim_rsi = rsi(kapanis, 5) | f_hacim_destekli_goreli_ivme = (getiri(kapanis, 5) - getiri(xu100, 5)) * zskor(hacim, 10)",
+      "ayarlar": {
+        "degerlendirme": {
+          "istikrar_oran": 0.5401,
+          "ufuk": 10
+        },
+        "sinyal": {
+          "uyum_min": 0.6564,
+          "tuzak_z": -1.209,
+          "zarar_kes_atr": 2.4227
+        }
+      },
+      "ek_degiskenler": [
+        {
+          "id": "f_oynaklik_sikismasi",
+          "formul": "zskor(oran(yuksek - dusuk, kapanis), 40)",
+          "grup": 9,
+          "beklenen_yon": "negatif",
+          "hesap": "Gun ici fiyat oynakliginin tarihsel ortalamasina gore sikismasi kisa vadeli pozitif kirilim habercisidir.",
+          "kaynak": "formul",
+          "dalga": 1,
+          "durum": "aday",
+          "olcum": "kesitsel"
+        },
+        {
+          "id": "f_doviz_bazli_rsi",
+          "formul": "rsi(oran(kapanis, usdtry), 14)",
+          "grup": 9,
+          "beklenen_yon": "pozitif",
+          "hesap": "Dolar bazli goreli guc endeksi, yerel kur etkisinden arindirilmis gercek teknik toparlanma ivmesini yansitir.",
+          "kaynak": "formul",
+          "dalga": 1,
+          "durum": "aday",
+          "olcum": "kesitsel"
+        },
+        {
+          "id": "f_kisa_vadeli_asiri_satim_rsi",
+          "formul": "rsi(kapanis, 5)",
+          "grup": 9,
+          "beklenen_yon": "negatif",
+          "hesap": "Makro faktörlerden bağımsız 5 günlük aşırı alım/satım seviyelerini yakalayarak kısa vadeli ortalamaya dönüş (mean-reversion) eğilimini ölçer.",
+          "kaynak": "formul",
+          "dalga": 1,
+          "durum": "aday",
+          "olcum": "kesitsel"
+        },
+        {
+          "id": "f_hacim_destekli_goreli_ivme",
+          "formul": "(getiri(kapanis, 5) - getiri(xu100, 5)) * zskor(hacim, 10)",
+          "grup": 9,
+          "beklenen_yon": "pozitif",
+          "hesap": "Hissenin endekse karşı son 5 gündeki getiri üstünlüğünü hacim artış z-skoru ile teyit ederek kurumsal para girişini hedefler.",
+          "kaynak": "formul",
+          "dalga": 1,
+          "durum": "aday",
+          "olcum": "kesitsel"
+        }
+      ],
+      "cikarilan_degiskenler": [],
+      "ek_hisseler": [
+        {
+          "kod": "EKGYO",
+          "ad": "Emlak Konut GYO",
+          "sektor": "Gayrimenkul",
+          "kategori": "insaat"
+        },
+        {
+          "kod": "KRDMD",
+          "ad": "Kardemir (D)",
+          "sektor": "Demir-celik",
+          "kategori": "metal"
+        }
+      ]
+    },
+    {
+      "id": "g-20270102165101-454d10",
+      "ebeveyn": [
+        "g-20261226161644-86dfc6"
+      ],
+      "kaynak": "yapay_zeka",
+      "aciklama": "yeni degisken: f_volatilite_sikisma_orani = oran(ort(yuksek - dusuk, 5), ort(yuksek - dusuk, 20)) | f_gunluk_kapanis_baski_gucu = ort(oran(kapanis - dusuk, yuksek - dusuk), 5)",
+      "ayarlar": {
+        "degerlendirme": {
+          "istikrar_oran": 0.5401,
+          "ufuk": 10
+        },
+        "sinyal": {
+          "uyum_min": 0.6564,
+          "tuzak_z": -1.209,
+          "zarar_kes_atr": 2.4227
+        }
+      },
+      "ek_degiskenler": [
+        {
+          "id": "f_oynaklik_sikismasi",
+          "formul": "zskor(oran(yuksek - dusuk, kapanis), 40)",
+          "grup": 9,
+          "beklenen_yon": "negatif",
+          "hesap": "Gun ici fiyat oynakliginin tarihsel ortalamasina gore sikismasi kisa vadeli pozitif kirilim habercisidir.",
+          "kaynak": "formul",
+          "dalga": 1,
+          "durum": "aday",
+          "olcum": "kesitsel"
+        },
+        {
+          "id": "f_doviz_bazli_rsi",
+          "formul": "rsi(oran(kapanis, usdtry), 14)",
+          "grup": 9,
+          "beklenen_yon": "pozitif",
+          "hesap": "Dolar bazli goreli guc endeksi, yerel kur etkisinden arindirilmis gercek teknik toparlanma ivmesini yansitir.",
+          "kaynak": "formul",
+          "dalga": 1,
+          "durum": "aday",
+          "olcum": "kesitsel"
+        },
+        {
+          "id": "f_volatilite_sikisma_orani",
+          "formul": "oran(ort(yuksek - dusuk, 5), ort(yuksek - dusuk, 20))",
+          "grup": 9,
+          "beklenen_yon": "negatif",
+          "hesap": "Kısa vadeli fiyat aralığının uzun vadeliye oranla daralmasını izleyerek volatilite patlaması öncesindeki sıkışma fazlarını tespit eder.",
+          "kaynak": "formul",
+          "dalga": 1,
+          "durum": "aday",
+          "olcum": "kesitsel"
+        },
+        {
+          "id": "f_gunluk_kapanis_baski_gucu",
+          "formul": "ort(oran(kapanis - dusuk, yuksek - dusuk), 5)",
+          "grup": 9,
+          "beklenen_yon": "pozitif",
+          "hesap": "Fiyatın gün içi en yüksek ve en düşük seviyelere göre nerede kapandığını ölçerek alıcıların seans sonu hakimiyet gücünü modeller.",
+          "kaynak": "formul",
+          "dalga": 1,
+          "durum": "aday",
+          "olcum": "kesitsel"
+        }
+      ],
+      "cikarilan_degiskenler": [],
+      "ek_hisseler": [
+        {
+          "kod": "EKGYO",
+          "ad": "Emlak Konut GYO",
+          "sektor": "Gayrimenkul",
+          "kategori": "insaat"
+        },
+        {
+          "kod": "KRDMD",
+          "ad": "Kardemir (D)",
+          "sektor": "Demir-celik",
+          "kategori": "metal"
+        }
+      ]
+    },
+    {
+      "id": "g-20270102165112-ea4e60",
+      "ebeveyn": [
+        "g-20261226161644-86dfc6"
+      ],
+      "kaynak": "evren",
+      "aciklama": "evrene eklenen: VAKBN, MGROS",
+      "ayarlar": {
+        "degerlendirme": {
+          "istikrar_oran": 0.5401,
+          "ufuk": 10
+        },
+        "sinyal": {
+          "uyum_min": 0.6564,
+          "tuzak_z": -1.209,
+          "zarar_kes_atr": 2.4227
+        }
+      },
+      "ek_degiskenler": [
+        {
+          "id": "f_oynaklik_sikismasi",
+          "formul": "zskor(oran(yuksek - dusuk, kapanis), 40)",
+          "grup": 9,
+          "beklenen_yon": "negatif",
+          "hesap": "Gun ici fiyat oynakliginin tarihsel ortalamasina gore sikismasi kisa vadeli pozitif kirilim habercisidir.",
+          "kaynak": "formul",
+          "dalga": 1,
+          "durum": "aday",
+          "olcum": "kesitsel"
+        },
+        {
+          "id": "f_doviz_bazli_rsi",
+          "formul": "rsi(oran(kapanis, usdtry), 14)",
+          "grup": 9,
+          "beklenen_yon": "pozitif",
+          "hesap": "Dolar bazli goreli guc endeksi, yerel kur etkisinden arindirilmis gercek teknik toparlanma ivmesini yansitir.",
+          "kaynak": "formul",
+          "dalga": 1,
+          "durum": "aday",
+          "olcum": "kesitsel"
+        }
+      ],
+      "cikarilan_degiskenler": [],
+      "ek_hisseler": [
+        {
+          "kod": "EKGYO",
+          "ad": "Emlak Konut GYO",
+          "sektor": "Gayrimenkul",
+          "kategori": "insaat"
+        },
+        {
+          "kod": "KRDMD",
+          "ad": "Kardemir (D)",
+          "sektor": "Demir-celik",
+          "kategori": "metal"
+        },
+        {
+          "kod": "VAKBN",
+          "ad": "Vakifbank",
+          "sektor": "Bankacilik",
+          "kategori": "finans"
+        },
+        {
+          "kod": "MGROS",
+          "ad": "Migros",
+          "sektor": "Perakende",
+          "kategori": "tuketim"
+        }
+      ]
+    },
+    {
+      "id": "g-20270102165113-88a1c8",
+      "ebeveyn": [
+        "g-20261226161644-86dfc6",
+        "g-20261226161656-2c483a"
+      ],
+      "kaynak": "caprazlama",
+      "aciklama": "g-20261226161644-86dfc6 x g-20261226161656-2c483a",
+      "ayarlar": {
+        "degerlendirme": {
+          "ic_esik": 0.0231,
+          "istikrar_oran": 0.5401,
+          "ufuk": 10
+        },
+        "agirlik": {
+          "tek_grup_max": 0.2881
+        },
+        "sinyal": {
+          "uyum_min": 0.6564,
+          "tuzak_z": -1.209,
+          "zarar_kes_atr": 2.4227
+        }
+      },
+      "ek_degiskenler": [
+        {
+          "id": "f_oynaklik_sikismasi",
+          "formul": "zskor(oran(yuksek - dusuk, kapanis), 40)",
+          "grup": 9,
+          "beklenen_yon": "negatif",
+          "hesap": "Gun ici fiyat oynakliginin tarihsel ortalamasina gore sikismasi kisa vadeli pozitif kirilim habercisidir.",
+          "kaynak": "formul",
+          "dalga": 1,
+          "durum": "aday",
+          "olcum": "kesitsel"
+        },
+        {
+          "id": "f_doviz_bazli_rsi",
+          "formul": "rsi(oran(kapanis, usdtry), 14)",
+          "grup": 9,
+          "beklenen_yon": "pozitif",
+          "hesap": "Dolar bazli goreli guc endeksi, yerel kur etkisinden arindirilmis gercek teknik toparlanma ivmesini yansitir.",
+          "kaynak": "formul",
+          "dalga": 1,
+          "durum": "aday",
+          "olcum": "kesitsel"
+        }
+      ],
+      "cikarilan_degiskenler": [],
+      "ek_hisseler": [
+        {
+          "kod": "EKGYO",
+          "ad": "Emlak Konut GYO",
+          "sektor": "Gayrimenkul",
+          "kategori": "insaat"
+        },
+        {
+          "kod": "KRDMD",
+          "ad": "Kardemir (D)",
+          "sektor": "Demir-celik",
+          "kategori": "metal"
+        }
+      ]
+    },
+    {
+      "id": "g-20270102165113-5feb27",
+      "ebeveyn": [
+        "g-20261226161644-86dfc6"
+      ],
+      "kaynak": "temizlik",
+      "aciklama": "cikarilan: z_sapma_60, z_sapma_250, rsi_14, hacim_oran, vix_seviye, vix_5g, dxy_20g, abd10y_20g, brent_1h, altin_1h, beta_60, adx_yon, atr_oran, sma_50_200, defter_piyasa, roe, kar_buyume, sektor_momentum_60g, fin_net_faiz_marji, fin_usdtry_20g, hold_banka_20g, ulas_brent_20g, ulas_usdtry_20g, enerji_crack_20g, enerji_brent_20g, metal_hrc_20g, imalat_eurtry_20g, imalat_gaz_20g, savunma_kuresel_20g, tuketim_guven_deg, iletisim_tufe_deg, insaat_brent_20g, politika_faizi_deg, reel_faiz, tufe_deg, usdtry_20g, haber_skoru, haber_hacmi, takvim_tatil, tuketici_guven, rastgele_kontrol",
+      "ayarlar": {
+        "degerlendirme": {
+          "istikrar_oran": 0.5401,
+          "ufuk": 10
+        },
+        "sinyal": {
+          "uyum_min": 0.6564,
+          "tuzak_z": -1.209,
+          "zarar_kes_atr": 2.4227
+        }
+      },
+      "ek_degiskenler": [
+        {
+          "id": "f_oynaklik_sikismasi",
+          "formul": "zskor(oran(yuksek - dusuk, kapanis), 40)",
+          "grup": 9,
+          "beklenen_yon": "negatif",
+          "hesap": "Gun ici fiyat oynakliginin tarihsel ortalamasina gore sikismasi kisa vadeli pozitif kirilim habercisidir.",
+          "kaynak": "formul",
+          "dalga": 1,
+          "durum": "aday",
+          "olcum": "kesitsel"
+        },
+        {
+          "id": "f_doviz_bazli_rsi",
+          "formul": "rsi(oran(kapanis, usdtry), 14)",
+          "grup": 9,
+          "beklenen_yon": "pozitif",
+          "hesap": "Dolar bazli goreli guc endeksi, yerel kur etkisinden arindirilmis gercek teknik toparlanma ivmesini yansitir.",
+          "kaynak": "formul",
+          "dalga": 1,
+          "durum": "aday",
+          "olcum": "kesitsel"
+        }
+      ],
+      "cikarilan_degiskenler": [
+        "abd10y_20g",
+        "adx_yon",
+        "altin_1h",
+        "atr_oran",
+        "beta_60",
+        "brent_1h",
+        "defter_piyasa",
+        "dxy_20g",
+        "enerji_brent_20g",
+        "enerji_crack_20g",
+        "fin_net_faiz_marji",
+        "fin_usdtry_20g",
+        "haber_hacmi",
+        "haber_skoru",
+        "hacim_oran",
+        "hold_banka_20g",
+        "iletisim_tufe_deg",
+        "imalat_eurtry_20g",
+        "imalat_gaz_20g",
+        "insaat_brent_20g",
+        "kar_buyume",
+        "metal_hrc_20g",
+        "politika_faizi_deg",
+        "rastgele_kontrol",
+        "reel_faiz",
+        "roe",
+        "rsi_14",
+        "savunma_kuresel_20g",
+        "sektor_momentum_60g",
+        "sma_50_200",
+        "takvim_tatil",
+        "tufe_deg",
+        "tuketici_guven",
+        "tuketim_guven_deg",
+        "ulas_brent_20g",
+        "ulas_usdtry_20g",
+        "usdtry_20g",
+        "vix_5g",
+        "vix_seviye",
+        "z_sapma_250",
+        "z_sapma_60"
+      ],
+      "ek_hisseler": [
+        {
+          "kod": "EKGYO",
+          "ad": "Emlak Konut GYO",
+          "sektor": "Gayrimenkul",
+          "kategori": "insaat"
+        },
+        {
+          "kod": "KRDMD",
+          "ad": "Kardemir (D)",
+          "sektor": "Demir-celik",
+          "kategori": "metal"
+        }
+      ]
+    },
+    {
+      "id": "g-20270102165113-130963",
+      "ebeveyn": [
+        "g-20261226161644-86dfc6"
+      ],
+      "kaynak": "mutasyon",
+      "aciklama": "agirlik.tek_grup_max: 0.35 -> 0.3939; sinyal.esik: 0.3 -> 0.2896; degerlendirme.istikrar_oran: 0.5401 -> 0.4624",
+      "ayarlar": {
+        "degerlendirme": {
+          "istikrar_oran": 0.4624,
+          "ufuk": 10
+        },
+        "agirlik": {
+          "tek_grup_max": 0.3939
+        },
+        "sinyal": {
+          "esik": 0.2896,
+          "uyum_min": 0.6564,
+          "tuzak_z": -1.209,
+          "zarar_kes_atr": 2.4227
+        }
+      },
+      "ek_degiskenler": [
+        {
+          "id": "f_oynaklik_sikismasi",
+          "formul": "zskor(oran(yuksek - dusuk, kapanis), 40)",
+          "grup": 9,
+          "beklenen_yon": "negatif",
+          "hesap": "Gun ici fiyat oynakliginin tarihsel ortalamasina gore sikismasi kisa vadeli pozitif kirilim habercisidir.",
+          "kaynak": "formul",
+          "dalga": 1,
+          "durum": "aday",
+          "olcum": "kesitsel"
+        },
+        {
+          "id": "f_doviz_bazli_rsi",
+          "formul": "rsi(oran(kapanis, usdtry), 14)",
+          "grup": 9,
+          "beklenen_yon": "pozitif",
+          "hesap": "Dolar bazli goreli guc endeksi, yerel kur etkisinden arindirilmis gercek teknik toparlanma ivmesini yansitir.",
+          "kaynak": "formul",
+          "dalga": 1,
+          "durum": "aday",
+          "olcum": "kesitsel"
+        }
+      ],
+      "cikarilan_degiskenler": [],
+      "ek_hisseler": [
+        {
+          "kod": "EKGYO",
+          "ad": "Emlak Konut GYO",
+          "sektor": "Gayrimenkul",
+          "kategori": "insaat"
+        },
+        {
+          "kod": "KRDMD",
+          "ad": "Kardemir (D)",
+          "sektor": "Demir-celik",
+          "kategori": "metal"
+        }
+      ]
+    },
+    {
+      "id": "g-20270102165113-d0ce63",
+      "ebeveyn": [
+        "g-20261226161644-86dfc6"
+      ],
+      "kaynak": "mutasyon",
+      "aciklama": "agirlik.tek_grup_max: 0.35 -> 0.2656; degerlendirme.q_esik: 0.01 -> 0.005; degerlendirme.ic_esik: 0.03 -> 0.0407",
+      "ayarlar": {
+        "degerlendirme": {
+          "ic_esik": 0.0407,
+          "q_esik": 0.005,
+          "istikrar_oran": 0.5401,
+          "ufuk": 10
+        },
+        "agirlik": {
+          "tek_grup_max": 0.2656
+        },
+        "sinyal": {
+          "uyum_min": 0.6564,
+          "tuzak_z": -1.209,
+          "zarar_kes_atr": 2.4227
+        }
+      },
+      "ek_degiskenler": [
+        {
+          "id": "f_oynaklik_sikismasi",
+          "formul": "zskor(oran(yuksek - dusuk, kapanis), 40)",
+          "grup": 9,
+          "beklenen_yon": "negatif",
+          "hesap": "Gun ici fiyat oynakliginin tarihsel ortalamasina gore sikismasi kisa vadeli pozitif kirilim habercisidir.",
+          "kaynak": "formul",
+          "dalga": 1,
+          "durum": "aday",
+          "olcum": "kesitsel"
+        },
+        {
+          "id": "f_doviz_bazli_rsi",
+          "formul": "rsi(oran(kapanis, usdtry), 14)",
+          "grup": 9,
+          "beklenen_yon": "pozitif",
+          "hesap": "Dolar bazli goreli guc endeksi, yerel kur etkisinden arindirilmis gercek teknik toparlanma ivmesini yansitir.",
+          "kaynak": "formul",
+          "dalga": 1,
+          "durum": "aday",
+          "olcum": "kesitsel"
+        }
+      ],
+      "cikarilan_degiskenler": [],
+      "ek_hisseler": [
+        {
+          "kod": "EKGYO",
+          "ad": "Emlak Konut GYO",
+          "sektor": "Gayrimenkul",
+          "kategori": "insaat"
+        },
+        {
+          "kod": "KRDMD",
+          "ad": "Kardemir (D)",
+          "sektor": "Demir-celik",
+          "kategori": "metal"
+        }
+      ]
+    },
+    {
+      "id": "g-20270102165113-85b700",
+      "ebeveyn": [
+        "g-20261226161644-86dfc6"
+      ],
+      "kaynak": "mutasyon",
+      "aciklama": "backtest.max_tutma_gun: 20 -> 10; degerlendirme.q_esik: 0.01 -> 0.005; sinyal.tuzak_z: -1.209 -> -1.4952",
+      "ayarlar": {
+        "degerlendirme": {
+          "q_esik": 0.005,
+          "istikrar_oran": 0.5401,
+          "ufuk": 10
+        },
+        "sinyal": {
+          "uyum_min": 0.6564,
+          "tuzak_z": -1.4952,
+          "zarar_kes_atr": 2.4227
+        },
+        "backtest": {
+          "max_tutma_gun": 10
+        }
+      },
+      "ek_degiskenler": [
+        {
+          "id": "f_oynaklik_sikismasi",
+          "formul": "zskor(oran(yuksek - dusuk, kapanis), 40)",
+          "grup": 9,
+          "beklenen_yon": "negatif",
+          "hesap": "Gun ici fiyat oynakliginin tarihsel ortalamasina gore sikismasi kisa vadeli pozitif kirilim habercisidir.",
+          "kaynak": "formul",
+          "dalga": 1,
+          "durum": "aday",
+          "olcum": "kesitsel"
+        },
+        {
+          "id": "f_doviz_bazli_rsi",
+          "formul": "rsi(oran(kapanis, usdtry), 14)",
+          "grup": 9,
+          "beklenen_yon": "pozitif",
+          "hesap": "Dolar bazli goreli guc endeksi, yerel kur etkisinden arindirilmis gercek teknik toparlanma ivmesini yansitir.",
+          "kaynak": "formul",
+          "dalga": 1,
+          "durum": "aday",
+          "olcum": "kesitsel"
+        }
+      ],
+      "cikarilan_degiskenler": [],
+      "ek_hisseler": [
+        {
+          "kod": "EKGYO",
+          "ad": "Emlak Konut GYO",
+          "sektor": "Gayrimenkul",
+          "kategori": "insaat"
+        },
+        {
+          "kod": "KRDMD",
+          "ad": "Kardemir (D)",
+          "sektor": "Demir-celik",
+          "kategori": "metal"
+        }
+      ]
+    },
+    {
+      "id": "g-20270102165113-0c8caa",
+      "ebeveyn": [
+        "g-20261226161644-86dfc6"
+      ],
+      "kaynak": "mutasyon",
+      "aciklama": "sinyal.esik: 0.3 -> 0.2862",
+      "ayarlar": {
+        "degerlendirme": {
+          "istikrar_oran": 0.5401,
+          "ufuk": 10
+        },
+        "sinyal": {
+          "esik": 0.2862,
+          "uyum_min": 0.6564,
+          "tuzak_z": -1.209,
+          "zarar_kes_atr": 2.4227
+        }
+      },
+      "ek_degiskenler": [
+        {
+          "id": "f_oynaklik_sikismasi",
+          "formul": "zskor(oran(yuksek - dusuk, kapanis), 40)",
+          "grup": 9,
+          "beklenen_yon": "negatif",
+          "hesap": "Gun ici fiyat oynakliginin tarihsel ortalamasina gore sikismasi kisa vadeli pozitif kirilim habercisidir.",
+          "kaynak": "formul",
+          "dalga": 1,
+          "durum": "aday",
+          "olcum": "kesitsel"
+        },
+        {
+          "id": "f_doviz_bazli_rsi",
+          "formul": "rsi(oran(kapanis, usdtry), 14)",
+          "grup": 9,
+          "beklenen_yon": "pozitif",
+          "hesap": "Dolar bazli goreli guc endeksi, yerel kur etkisinden arindirilmis gercek teknik toparlanma ivmesini yansitir.",
+          "kaynak": "formul",
+          "dalga": 1,
+          "durum": "aday",
+          "olcum": "kesitsel"
+        }
+      ],
+      "cikarilan_degiskenler": [],
+      "ek_hisseler": [
+        {
+          "kod": "EKGYO",
+          "ad": "Emlak Konut GYO",
+          "sektor": "Gayrimenkul",
+          "kategori": "insaat"
+        },
+        {
+          "kod": "KRDMD",
+          "ad": "Kardemir (D)",
+          "sektor": "Demir-celik",
+          "kategori": "metal"
+        }
+      ]
+    },
+    {
+      "id": "g-20270102165113-22a08b",
+      "ebeveyn": [
+        "g-20261226161644-86dfc6"
+      ],
+      "kaynak": "mutasyon",
+      "aciklama": "sinyal.xu100_sok: -0.05 -> -0.0615; ek test uzun_gecmis: acik",
+      "ayarlar": {
+        "degerlendirme": {
+          "istikrar_oran": 0.5401,
+          "ufuk": 10,
+          "ek_testler": [
+            "uzun_gecmis"
+          ]
+        },
+        "sinyal": {
+          "uyum_min": 0.6564,
+          "tuzak_z": -1.209,
+          "zarar_kes_atr": 2.4227,
+          "xu100_sok": -0.0615
+        }
+      },
+      "ek_degiskenler": [
+        {
+          "id": "f_oynaklik_sikismasi",
+          "formul": "zskor(oran(yuksek - dusuk, kapanis), 40)",
+          "grup": 9,
+          "beklenen_yon": "negatif",
+          "hesap": "Gun ici fiyat oynakliginin tarihsel ortalamasina gore sikismasi kisa vadeli pozitif kirilim habercisidir.",
+          "kaynak": "formul",
+          "dalga": 1,
+          "durum": "aday",
+          "olcum": "kesitsel"
+        },
+        {
+          "id": "f_doviz_bazli_rsi",
+          "formul": "rsi(oran(kapanis, usdtry), 14)",
+          "grup": 9,
+          "beklenen_yon": "pozitif",
+          "hesap": "Dolar bazli goreli guc endeksi, yerel kur etkisinden arindirilmis gercek teknik toparlanma ivmesini yansitir.",
+          "kaynak": "formul",
+          "dalga": 1,
+          "durum": "aday",
+          "olcum": "kesitsel"
+        }
+      ],
+      "cikarilan_degiskenler": [],
+      "ek_hisseler": [
+        {
+          "kod": "EKGYO",
+          "ad": "Emlak Konut GYO",
+          "sektor": "Gayrimenkul",
+          "kategori": "insaat"
+        },
+        {
+          "kod": "KRDMD",
+          "ad": "Kardemir (D)",
+          "sektor": "Demir-celik",
+          "kategori": "metal"
+        }
+      ]
+    }
+  ],
+  "notlar": {
+    "formul_kaynagi": "gemini"
+  }
+}

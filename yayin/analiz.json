@@ -1,0 +1,1124 @@
+{
+  "AKBNK": {
+    "tarih": "2026-12-31",
+    "fiyat": 61.05,
+    "teknik": [
+      {
+        "gosterge": "RSI (14)",
+        "deger": 55.9017,
+        "yorum": "nötr"
+      },
+      {
+        "gosterge": "Stokastik %K",
+        "deger": 95.935,
+        "yorum": "aşırı alım"
+      },
+      {
+        "gosterge": "MACD histogram",
+        "deger": 0.7563,
+        "yorum": "yükselen ivme"
+      },
+      {
+        "gosterge": "ADX (14)",
+        "deger": 21.2488,
+        "yorum": "zayıf trend / yatay"
+      },
+      {
+        "gosterge": "SMA50 / SMA200",
+        "deger": -0.0958,
+        "yorum": "ölüm kesişimi bölgesi"
+      },
+      {
+        "gosterge": "Bollinger konumu",
+        "deger": 1.0183,
+        "yorum": "üst banda yakın"
+      },
+      {
+        "gosterge": "ATR / fiyat",
+        "deger": 0.0276,
+        "yorum": "normal oynaklık"
+      }
+    ],
+    "temel": {
+      "donem": "2026-09-30",
+      "kullanilabilir_tarih": "2026-11-19",
+      "fk": null,
+      "pd_dd": null,
+      "roe": 0.1947,
+      "kar_buyume": 0.3358,
+      "satis_buyume": 0.1692,
+      "piyasa_degeri": null
+    }
+  },
+  "GARAN": {
+    "tarih": "2026-12-31",
+    "fiyat": 142.0,
+    "teknik": [
+      {
+        "gosterge": "RSI (14)",
+        "deger": 54.6404,
+        "yorum": "nötr"
+      },
+      {
+        "gosterge": "Stokastik %K",
+        "deger": 73.1708,
+        "yorum": "nötr"
+      },
+      {
+        "gosterge": "MACD histogram",
+        "deger": 0.3928,
+        "yorum": "yükselen ivme"
+      },
+      {
+        "gosterge": "ADX (14)",
+        "deger": 10.6449,
+        "yorum": "zayıf trend / yatay"
+      },
+      {
+        "gosterge": "SMA50 / SMA200",
+        "deger": 0.0478,
+        "yorum": "altın kesişim bölgesi"
+      },
+      {
+        "gosterge": "Bollinger konumu",
+        "deger": 0.8537,
+        "yorum": "üst banda yakın"
+      },
+      {
+        "gosterge": "ATR / fiyat",
+        "deger": 0.0254,
+        "yorum": "normal oynaklık"
+      }
+    ],
+    "temel": {
+      "donem": "2026-09-30",
+      "kullanilabilir_tarih": "2026-11-19",
+      "fk": null,
+      "pd_dd": null,
+      "roe": 0.2379,
+      "kar_buyume": 0.1324,
+      "satis_buyume": 0.2726,
+      "piyasa_degeri": null
+    }
+  },
+  "ISCTR": {
+    "tarih": "2026-12-31",
+    "fiyat": 14.25,
+    "teknik": [
+      {
+        "gosterge": "RSI (14)",
+        "deger": 74.9006,
+        "yorum": "aşırı alım"
+      },
+      {
+        "gosterge": "Stokastik %K",
+        "deger": 100.0,
+        "yorum": "aşırı alım"
+      },
+      {
+        "gosterge": "MACD histogram",
+        "deger": 0.3561,
+        "yorum": "yükselen ivme"
+      },
+      {
+        "gosterge": "ADX (14)",
+        "deger": 39.0128,
+        "yorum": "güçlü trend (yukarı)"
+      },
+      {
+        "gosterge": "SMA50 / SMA200",
+        "deger": -0.0635,
+        "yorum": "ölüm kesişimi bölgesi"
+      },
+      {
+        "gosterge": "Bollinger konumu",
+        "deger": 0.9793,
+        "yorum": "üst banda yakın"
+      },
+      {
+        "gosterge": "ATR / fiyat",
+        "deger": 0.031,
+        "yorum": "normal oynaklık"
+      }
+    ],
+    "temel": {
+      "donem": "2026-09-30",
+      "kullanilabilir_tarih": "2026-11-19",
+      "fk": null,
+      "pd_dd": null,
+      "roe": 0.1397,
+      "kar_buyume": 0.1648,
+      "satis_buyume": 0.233,
+      "piyasa_degeri": null
+    }
+  },
+  "YKBNK": {
+    "tarih": "2026-12-31",
+    "fiyat": 34.64,
+    "teknik": [
+      {
+        "gosterge": "RSI (14)",
+        "deger": 63.0172,
+        "yorum": "nötr"
+      },
+      {
+        "gosterge": "Stokastik %K",
+        "deger": 90.7894,
+        "yorum": "aşırı alım"
+      },
+      {
+        "gosterge": "MACD histogram",
+        "deger": 0.551,
+        "yorum": "yükselen ivme"
+      },
+      {
+        "gosterge": "ADX (14)",
+        "deger": 23.8961,
+        "yorum": "zayıf trend / yatay"
+      },
+      {
+        "gosterge": "SMA50 / SMA200",
+        "deger": -0.0382,
+        "yorum": "ölüm kesişimi bölgesi"
+      },
+      {
+        "gosterge": "Bollinger konumu",
+        "deger": 0.9964,
+        "yorum": "üst banda yakın"
+      },
+      {
+        "gosterge": "ATR / fiyat",
+        "deger": 0.0275,
+        "yorum": "normal oynaklık"
+      }
+    ],
+    "temel": {
+      "donem": "2026-09-30",
+      "kullanilabilir_tarih": "2026-11-19",
+      "fk": null,
+      "pd_dd": null,
+      "roe": 0.172,
+      "kar_buyume": 0.1471,
+      "satis_buyume": 0.2339,
+      "piyasa_degeri": null
+    }
+  },
+  "KCHOL": {
+    "tarih": "2026-12-31",
+    "fiyat": 186.7,
+    "teknik": [
+      {
+        "gosterge": "RSI (14)",
+        "deger": 52.5411,
+        "yorum": "nötr"
+      },
+      {
+        "gosterge": "Stokastik %K",
+        "deger": 89.6226,
+        "yorum": "aşırı alım"
+      },
+      {
+        "gosterge": "MACD histogram",
+        "deger": 1.3593,
+        "yorum": "yükselen ivme"
+      },
+      {
+        "gosterge": "ADX (14)",
+        "deger": 30.6071,
+        "yorum": "güçlü trend (aşağı)"
+      },
+      {
+        "gosterge": "SMA50 / SMA200",
+        "deger": -0.0409,
+        "yorum": "ölüm kesişimi bölgesi"
+      },
+      {
+        "gosterge": "Bollinger konumu",
+        "deger": 0.8914,
+        "yorum": "üst banda yakın"
+      },
+      {
+        "gosterge": "ATR / fiyat",
+        "deger": 0.0226,
+        "yorum": "normal oynaklık"
+      }
+    ],
+    "temel": {
+      "donem": "2026-09-30",
+      "kullanilabilir_tarih": "2026-11-19",
+      "fk": 7.27,
+      "pd_dd": 0.56,
+      "roe": 0.0764,
+      "kar_buyume": 4.9041,
+      "satis_buyume": 0.1538,
+      "piyasa_degeri": 473471192261.0
+    }
+  },
+  "SAHOL": {
+    "tarih": "2026-12-31",
+    "fiyat": 78.45,
+    "teknik": [
+      {
+        "gosterge": "RSI (14)",
+        "deger": 56.9615,
+        "yorum": "nötr"
+      },
+      {
+        "gosterge": "Stokastik %K",
+        "deger": 96.9465,
+        "yorum": "aşırı alım"
+      },
+      {
+        "gosterge": "MACD histogram",
+        "deger": 0.7809,
+        "yorum": "yükselen ivme"
+      },
+      {
+        "gosterge": "ADX (14)",
+        "deger": 28.0768,
+        "yorum": "güçlü trend (yukarı)"
+      },
+      {
+        "gosterge": "SMA50 / SMA200",
+        "deger": -0.1085,
+        "yorum": "ölüm kesişimi bölgesi"
+      },
+      {
+        "gosterge": "Bollinger konumu",
+        "deger": 1.0829,
+        "yorum": "üst banda yakın"
+      },
+      {
+        "gosterge": "ATR / fiyat",
+        "deger": 0.0259,
+        "yorum": "normal oynaklık"
+      }
+    ],
+    "temel": {
+      "donem": "2026-09-30",
+      "kullanilabilir_tarih": "2026-11-19",
+      "fk": 6.51,
+      "pd_dd": 0.37,
+      "roe": 0.0572,
+      "kar_buyume": 4.9274,
+      "satis_buyume": -0.2562,
+      "piyasa_degeri": 164774490790.0
+    }
+  },
+  "ARCLK": {
+    "tarih": "2026-12-31",
+    "fiyat": 58.7,
+    "teknik": [
+      {
+        "gosterge": "RSI (14)",
+        "deger": 46.2511,
+        "yorum": "nötr"
+      },
+      {
+        "gosterge": "Stokastik %K",
+        "deger": 75.2577,
+        "yorum": "nötr"
+      },
+      {
+        "gosterge": "MACD histogram",
+        "deger": 0.568,
+        "yorum": "yükselen ivme"
+      },
+      {
+        "gosterge": "ADX (14)",
+        "deger": 34.1082,
+        "yorum": "güçlü trend (aşağı)"
+      },
+      {
+        "gosterge": "SMA50 / SMA200",
+        "deger": -0.3032,
+        "yorum": "ölüm kesişimi bölgesi"
+      },
+      {
+        "gosterge": "Bollinger konumu",
+        "deger": 0.6596,
+        "yorum": "bant içi"
+      },
+      {
+        "gosterge": "ATR / fiyat",
+        "deger": 0.0255,
+        "yorum": "normal oynaklık"
+      }
+    ],
+    "temel": {
+      "donem": "2026-09-30",
+      "kullanilabilir_tarih": "2026-11-19",
+      "fk": null,
+      "pd_dd": 0.55,
+      "roe": -0.0919,
+      "kar_buyume": 0.7348,
+      "satis_buyume": -0.0869,
+      "piyasa_degeri": 39665234116.0
+    }
+  },
+  "FROTO": {
+    "tarih": "2026-12-31",
+    "fiyat": 63.25,
+    "teknik": [
+      {
+        "gosterge": "RSI (14)",
+        "deger": 49.718,
+        "yorum": "nötr"
+      },
+      {
+        "gosterge": "Stokastik %K",
+        "deger": 72.2772,
+        "yorum": "nötr"
+      },
+      {
+        "gosterge": "MACD histogram",
+        "deger": 0.2636,
+        "yorum": "yükselen ivme"
+      },
+      {
+        "gosterge": "ADX (14)",
+        "deger": 15.0748,
+        "yorum": "zayıf trend / yatay"
+      },
+      {
+        "gosterge": "SMA50 / SMA200",
+        "deger": -0.1678,
+        "yorum": "ölüm kesişimi bölgesi"
+      },
+      {
+        "gosterge": "Bollinger konumu",
+        "deger": 0.6155,
+        "yorum": "bant içi"
+      },
+      {
+        "gosterge": "ATR / fiyat",
+        "deger": 0.0334,
+        "yorum": "normal oynaklık"
+      }
+    ],
+    "temel": {
+      "donem": "2026-09-30",
+      "kullanilabilir_tarih": "2026-11-19",
+      "fk": 6.83,
+      "pd_dd": 1.13,
+      "roe": 0.1658,
+      "kar_buyume": -0.2884,
+      "satis_buyume": -0.038,
+      "piyasa_degeri": 221950575000.0
+    }
+  },
+  "TOASO": {
+    "tarih": "2026-12-31",
+    "fiyat": 306.75,
+    "teknik": [
+      {
+        "gosterge": "RSI (14)",
+        "deger": 74.1387,
+        "yorum": "aşırı alım"
+      },
+      {
+        "gosterge": "Stokastik %K",
+        "deger": 92.7374,
+        "yorum": "aşırı alım"
+      },
+      {
+        "gosterge": "MACD histogram",
+        "deger": 1.6678,
+        "yorum": "yükselen ivme"
+      },
+      {
+        "gosterge": "ADX (14)",
+        "deger": 26.9679,
+        "yorum": "güçlü trend (yukarı)"
+      },
+      {
+        "gosterge": "SMA50 / SMA200",
+        "deger": -0.088,
+        "yorum": "ölüm kesişimi bölgesi"
+      },
+      {
+        "gosterge": "Bollinger konumu",
+        "deger": 0.8651,
+        "yorum": "üst banda yakın"
+      },
+      {
+        "gosterge": "ATR / fiyat",
+        "deger": 0.0325,
+        "yorum": "normal oynaklık"
+      }
+    ],
+    "temel": {
+      "donem": "2026-09-30",
+      "kullanilabilir_tarih": "2026-11-19",
+      "fk": 8.74,
+      "pd_dd": 2.11,
+      "roe": 0.2412,
+      "kar_buyume": 3.4608,
+      "satis_buyume": 0.5492,
+      "piyasa_degeri": 153375000000.0
+    }
+  },
+  "ASELS": {
+    "tarih": "2026-12-31",
+    "fiyat": 406.75,
+    "teknik": [
+      {
+        "gosterge": "RSI (14)",
+        "deger": 76.1408,
+        "yorum": "aşırı alım"
+      },
+      {
+        "gosterge": "Stokastik %K",
+        "deger": 97.1326,
+        "yorum": "aşırı alım"
+      },
+      {
+        "gosterge": "MACD histogram",
+        "deger": 5.7327,
+        "yorum": "yükselen ivme"
+      },
+      {
+        "gosterge": "ADX (14)",
+        "deger": 25.3074,
+        "yorum": "güçlü trend (yukarı)"
+      },
+      {
+        "gosterge": "SMA50 / SMA200",
+        "deger": -0.0613,
+        "yorum": "ölüm kesişimi bölgesi"
+      },
+      {
+        "gosterge": "Bollinger konumu",
+        "deger": 1.0774,
+        "yorum": "üst banda yakın"
+      },
+      {
+        "gosterge": "ATR / fiyat",
+        "deger": 0.0303,
+        "yorum": "normal oynaklık"
+      }
+    ],
+    "temel": {
+      "donem": "2026-09-30",
+      "kullanilabilir_tarih": "2026-11-19",
+      "fk": 38.17,
+      "pd_dd": 5.54,
+      "roe": 0.1451,
+      "kar_buyume": 0.8027,
+      "satis_buyume": 0.3274,
+      "piyasa_degeri": 1854780000000.0
+    }
+  },
+  "BIMAS": {
+    "tarih": "2026-12-31",
+    "fiyat": 417.0,
+    "teknik": [
+      {
+        "gosterge": "RSI (14)",
+        "deger": 67.5788,
+        "yorum": "nötr"
+      },
+      {
+        "gosterge": "Stokastik %K",
+        "deger": 89.8876,
+        "yorum": "aşırı alım"
+      },
+      {
+        "gosterge": "MACD histogram",
+        "deger": 2.9612,
+        "yorum": "yükselen ivme"
+      },
+      {
+        "gosterge": "ADX (14)",
+        "deger": 19.4516,
+        "yorum": "zayıf trend / yatay"
+      },
+      {
+        "gosterge": "SMA50 / SMA200",
+        "deger": -0.0083,
+        "yorum": "ölüm kesişimi bölgesi"
+      },
+      {
+        "gosterge": "Bollinger konumu",
+        "deger": 1.0127,
+        "yorum": "üst banda yakın"
+      },
+      {
+        "gosterge": "ATR / fiyat",
+        "deger": 0.024,
+        "yorum": "normal oynaklık"
+      }
+    ],
+    "temel": {
+      "donem": "2026-09-30",
+      "kullanilabilir_tarih": "2026-11-19",
+      "fk": 14.41,
+      "pd_dd": 2.26,
+      "roe": 0.1566,
+      "kar_buyume": 0.6968,
+      "satis_buyume": 0.1124,
+      "piyasa_degeri": 500400000000.0
+    }
+  },
+  "EREGL": {
+    "tarih": "2026-12-31",
+    "fiyat": 32.5,
+    "teknik": [
+      {
+        "gosterge": "RSI (14)",
+        "deger": 60.5157,
+        "yorum": "nötr"
+      },
+      {
+        "gosterge": "Stokastik %K",
+        "deger": 92.2156,
+        "yorum": "aşırı alım"
+      },
+      {
+        "gosterge": "MACD histogram",
+        "deger": 0.3178,
+        "yorum": "yükselen ivme"
+      },
+      {
+        "gosterge": "ADX (14)",
+        "deger": 17.9294,
+        "yorum": "zayıf trend / yatay"
+      },
+      {
+        "gosterge": "SMA50 / SMA200",
+        "deger": -0.1257,
+        "yorum": "ölüm kesişimi bölgesi"
+      },
+      {
+        "gosterge": "Bollinger konumu",
+        "deger": 1.0765,
+        "yorum": "üst banda yakın"
+      },
+      {
+        "gosterge": "ATR / fiyat",
+        "deger": 0.0275,
+        "yorum": "normal oynaklık"
+      }
+    ],
+    "temel": {
+      "donem": "2026-09-30",
+      "kullanilabilir_tarih": "2026-11-19",
+      "fk": 24.21,
+      "pd_dd": 0.68,
+      "roe": 0.0279,
+      "kar_buyume": 0.0165,
+      "satis_buyume": 0.1563,
+      "piyasa_degeri": 227500000000.0
+    }
+  },
+  "SISE": {
+    "tarih": "2026-12-31",
+    "fiyat": 32.9,
+    "teknik": [
+      {
+        "gosterge": "RSI (14)",
+        "deger": 58.3431,
+        "yorum": "nötr"
+      },
+      {
+        "gosterge": "Stokastik %K",
+        "deger": 95.6522,
+        "yorum": "aşırı alım"
+      },
+      {
+        "gosterge": "MACD histogram",
+        "deger": 0.4073,
+        "yorum": "yükselen ivme"
+      },
+      {
+        "gosterge": "ADX (14)",
+        "deger": 24.1636,
+        "yorum": "zayıf trend / yatay"
+      },
+      {
+        "gosterge": "SMA50 / SMA200",
+        "deger": -0.1974,
+        "yorum": "ölüm kesişimi bölgesi"
+      },
+      {
+        "gosterge": "Bollinger konumu",
+        "deger": 1.101,
+        "yorum": "üst banda yakın"
+      },
+      {
+        "gosterge": "ATR / fiyat",
+        "deger": 0.0299,
+        "yorum": "normal oynaklık"
+      }
+    ],
+    "temel": {
+      "donem": "2026-09-30",
+      "kullanilabilir_tarih": "2026-11-19",
+      "fk": 9.88,
+      "pd_dd": 0.36,
+      "roe": 0.0369,
+      "kar_buyume": 0.7359,
+      "satis_buyume": -0.0285,
+      "piyasa_degeri": 100779745274.0
+    }
+  },
+  "PETKM": {
+    "tarih": "2026-12-31",
+    "fiyat": 15.65,
+    "teknik": [
+      {
+        "gosterge": "RSI (14)",
+        "deger": 58.1777,
+        "yorum": "nötr"
+      },
+      {
+        "gosterge": "Stokastik %K",
+        "deger": 94.4444,
+        "yorum": "aşırı alım"
+      },
+      {
+        "gosterge": "MACD histogram",
+        "deger": 0.2118,
+        "yorum": "yükselen ivme"
+      },
+      {
+        "gosterge": "ADX (14)",
+        "deger": 19.6671,
+        "yorum": "zayıf trend / yatay"
+      },
+      {
+        "gosterge": "SMA50 / SMA200",
+        "deger": -0.2033,
+        "yorum": "ölüm kesişimi bölgesi"
+      },
+      {
+        "gosterge": "Bollinger konumu",
+        "deger": 1.1711,
+        "yorum": "üst banda yakın"
+      },
+      {
+        "gosterge": "ATR / fiyat",
+        "deger": 0.0313,
+        "yorum": "normal oynaklık"
+      }
+    ],
+    "temel": {
+      "donem": "2026-09-30",
+      "kullanilabilir_tarih": "2026-11-19",
+      "fk": null,
+      "pd_dd": 0.51,
+      "roe": -0.0345,
+      "kar_buyume": 0.8119,
+      "satis_buyume": 0.1961,
+      "piyasa_degeri": 39663359033.0
+    }
+  },
+  "TUPRS": {
+    "tarih": "2026-12-31",
+    "fiyat": 374.5,
+    "teknik": [
+      {
+        "gosterge": "RSI (14)",
+        "deger": 65.8296,
+        "yorum": "nötr"
+      },
+      {
+        "gosterge": "Stokastik %K",
+        "deger": 98.6607,
+        "yorum": "aşırı alım"
+      },
+      {
+        "gosterge": "MACD histogram",
+        "deger": 4.1243,
+        "yorum": "yükselen ivme"
+      },
+      {
+        "gosterge": "ADX (14)",
+        "deger": 18.6424,
+        "yorum": "zayıf trend / yatay"
+      },
+      {
+        "gosterge": "SMA50 / SMA200",
+        "deger": 0.1038,
+        "yorum": "altın kesişim bölgesi"
+      },
+      {
+        "gosterge": "Bollinger konumu",
+        "deger": 1.0487,
+        "yorum": "üst banda yakın"
+      },
+      {
+        "gosterge": "ATR / fiyat",
+        "deger": 0.0309,
+        "yorum": "normal oynaklık"
+      }
+    ],
+    "temel": {
+      "donem": "2026-09-30",
+      "kullanilabilir_tarih": "2026-11-19",
+      "fk": 5.56,
+      "pd_dd": 1.38,
+      "roe": 0.248,
+      "kar_buyume": 2.793,
+      "satis_buyume": 0.3776,
+      "piyasa_degeri": 721585102000.0
+    }
+  },
+  "THYAO": {
+    "tarih": "2026-12-31",
+    "fiyat": 344.0,
+    "teknik": [
+      {
+        "gosterge": "RSI (14)",
+        "deger": 64.2161,
+        "yorum": "nötr"
+      },
+      {
+        "gosterge": "Stokastik %K",
+        "deger": 94.6667,
+        "yorum": "aşırı alım"
+      },
+      {
+        "gosterge": "MACD histogram",
+        "deger": -0.0135,
+        "yorum": "düşen ivme"
+      },
+      {
+        "gosterge": "ADX (14)",
+        "deger": 25.3916,
+        "yorum": "güçlü trend (yukarı)"
+      },
+      {
+        "gosterge": "SMA50 / SMA200",
+        "deger": 0.013,
+        "yorum": "altın kesişim bölgesi"
+      },
+      {
+        "gosterge": "Bollinger konumu",
+        "deger": 0.7981,
+        "yorum": "bant içi"
+      },
+      {
+        "gosterge": "ATR / fiyat",
+        "deger": 0.0253,
+        "yorum": "normal oynaklık"
+      }
+    ],
+    "temel": {
+      "donem": "2026-09-30",
+      "kullanilabilir_tarih": "2026-11-19",
+      "fk": 3.25,
+      "pd_dd": 0.42,
+      "roe": 0.1288,
+      "kar_buyume": 0.04,
+      "satis_buyume": 0.326,
+      "piyasa_degeri": 474720000000.0
+    }
+  },
+  "PGSUS": {
+    "tarih": "2026-12-31",
+    "fiyat": 170.4,
+    "teknik": [
+      {
+        "gosterge": "RSI (14)",
+        "deger": 64.0559,
+        "yorum": "nötr"
+      },
+      {
+        "gosterge": "Stokastik %K",
+        "deger": 85.625,
+        "yorum": "aşırı alım"
+      },
+      {
+        "gosterge": "MACD histogram",
+        "deger": 0.1159,
+        "yorum": "yükselen ivme"
+      },
+      {
+        "gosterge": "ADX (14)",
+        "deger": 28.9784,
+        "yorum": "güçlü trend (yukarı)"
+      },
+      {
+        "gosterge": "SMA50 / SMA200",
+        "deger": -0.0663,
+        "yorum": "ölüm kesişimi bölgesi"
+      },
+      {
+        "gosterge": "Bollinger konumu",
+        "deger": 0.7754,
+        "yorum": "bant içi"
+      },
+      {
+        "gosterge": "ATR / fiyat",
+        "deger": 0.0344,
+        "yorum": "normal oynaklık"
+      }
+    ],
+    "temel": {
+      "donem": "2026-09-30",
+      "kullanilabilir_tarih": "2026-11-19",
+      "fk": 34.24,
+      "pd_dd": 0.65,
+      "roe": 0.0189,
+      "kar_buyume": -0.8717,
+      "satis_buyume": 0.2892,
+      "piyasa_degeri": 85199996948.0
+    }
+  },
+  "TCELL": {
+    "tarih": "2026-12-31",
+    "fiyat": 83.95,
+    "teknik": [
+      {
+        "gosterge": "RSI (14)",
+        "deger": 49.8917,
+        "yorum": "nötr"
+      },
+      {
+        "gosterge": "Stokastik %K",
+        "deger": 91.791,
+        "yorum": "aşırı alım"
+      },
+      {
+        "gosterge": "MACD histogram",
+        "deger": 0.7821,
+        "yorum": "yükselen ivme"
+      },
+      {
+        "gosterge": "ADX (14)",
+        "deger": 31.9146,
+        "yorum": "güçlü trend (aşağı)"
+      },
+      {
+        "gosterge": "SMA50 / SMA200",
+        "deger": -0.1368,
+        "yorum": "ölüm kesişimi bölgesi"
+      },
+      {
+        "gosterge": "Bollinger konumu",
+        "deger": 0.7555,
+        "yorum": "bant içi"
+      },
+      {
+        "gosterge": "ATR / fiyat",
+        "deger": 0.0273,
+        "yorum": "normal oynaklık"
+      }
+    ],
+    "temel": {
+      "donem": "2026-09-30",
+      "kullanilabilir_tarih": "2026-11-19",
+      "fk": 8.41,
+      "pd_dd": 0.55,
+      "roe": 0.0659,
+      "kar_buyume": 0.0556,
+      "satis_buyume": 0.0874,
+      "piyasa_degeri": 184689993286.0
+    }
+  },
+  "TTKOM": {
+    "tarih": "2026-12-31",
+    "fiyat": 42.7,
+    "teknik": [
+      {
+        "gosterge": "RSI (14)",
+        "deger": 48.2318,
+        "yorum": "nötr"
+      },
+      {
+        "gosterge": "Stokastik %K",
+        "deger": 95.3334,
+        "yorum": "aşırı alım"
+      },
+      {
+        "gosterge": "MACD histogram",
+        "deger": 0.408,
+        "yorum": "yükselen ivme"
+      },
+      {
+        "gosterge": "ADX (14)",
+        "deger": 32.7456,
+        "yorum": "güçlü trend (aşağı)"
+      },
+      {
+        "gosterge": "SMA50 / SMA200",
+        "deger": -0.1715,
+        "yorum": "ölüm kesişimi bölgesi"
+      },
+      {
+        "gosterge": "Bollinger konumu",
+        "deger": 0.7288,
+        "yorum": "bant içi"
+      },
+      {
+        "gosterge": "ATR / fiyat",
+        "deger": 0.0265,
+        "yorum": "normal oynaklık"
+      }
+    ],
+    "temel": {
+      "donem": "2026-09-30",
+      "kullanilabilir_tarih": "2026-11-19",
+      "fk": 5.6,
+      "pd_dd": 0.52,
+      "roe": 0.093,
+      "kar_buyume": 0.0203,
+      "satis_buyume": 0.1485,
+      "piyasa_degeri": 149450002670.0
+    }
+  },
+  "ENKAI": {
+    "tarih": "2026-12-31",
+    "fiyat": 82.45,
+    "teknik": [
+      {
+        "gosterge": "RSI (14)",
+        "deger": 58.5522,
+        "yorum": "nötr"
+      },
+      {
+        "gosterge": "Stokastik %K",
+        "deger": 84.8648,
+        "yorum": "aşırı alım"
+      },
+      {
+        "gosterge": "MACD histogram",
+        "deger": 0.5961,
+        "yorum": "yükselen ivme"
+      },
+      {
+        "gosterge": "ADX (14)",
+        "deger": 15.3316,
+        "yorum": "zayıf trend / yatay"
+      },
+      {
+        "gosterge": "SMA50 / SMA200",
+        "deger": -0.1088,
+        "yorum": "ölüm kesişimi bölgesi"
+      },
+      {
+        "gosterge": "Bollinger konumu",
+        "deger": 0.9339,
+        "yorum": "üst banda yakın"
+      },
+      {
+        "gosterge": "ATR / fiyat",
+        "deger": 0.0286,
+        "yorum": "normal oynaklık"
+      }
+    ],
+    "temel": {
+      "donem": "2026-09-30",
+      "kullanilabilir_tarih": "2026-11-19",
+      "fk": 12.24,
+      "pd_dd": 1.15,
+      "roe": 0.094,
+      "kar_buyume": -0.016,
+      "satis_buyume": 0.2568,
+      "piyasa_degeri": 496488239673.0
+    }
+  },
+  "EKGYO": {
+    "tarih": "2026-12-31",
+    "fiyat": 15.55,
+    "teknik": [
+      {
+        "gosterge": "RSI (14)",
+        "deger": 49.6848,
+        "yorum": "nötr"
+      },
+      {
+        "gosterge": "Stokastik %K",
+        "deger": 69.7143,
+        "yorum": "nötr"
+      },
+      {
+        "gosterge": "MACD histogram",
+        "deger": 0.202,
+        "yorum": "yükselen ivme"
+      },
+      {
+        "gosterge": "ADX (14)",
+        "deger": 32.3286,
+        "yorum": "güçlü trend (yukarı)"
+      },
+      {
+        "gosterge": "SMA50 / SMA200",
+        "deger": -0.1321,
+        "yorum": "ölüm kesişimi bölgesi"
+      },
+      {
+        "gosterge": "Bollinger konumu",
+        "deger": 0.8125,
+        "yorum": "üst banda yakın"
+      },
+      {
+        "gosterge": "ATR / fiyat",
+        "deger": 0.0339,
+        "yorum": "normal oynaklık"
+      }
+    ],
+    "temel": {
+      "donem": "2026-09-30",
+      "kullanilabilir_tarih": "2026-11-19",
+      "fk": null,
+      "pd_dd": 0.36,
+      "roe": -0.0094,
+      "kar_buyume": -1.0632,
+      "satis_buyume": -0.0356,
+      "piyasa_degeri": 59090000725.0
+    }
+  },
+  "KRDMD": {
+    "tarih": "2026-12-31",
+    "fiyat": 33.26,
+    "teknik": [
+      {
+        "gosterge": "RSI (14)",
+        "deger": 41.1292,
+        "yorum": "nötr"
+      },
+      {
+        "gosterge": "Stokastik %K",
+        "deger": 34.7328,
+        "yorum": "nötr"
+      },
+      {
+        "gosterge": "MACD histogram",
+        "deger": -0.0757,
+        "yorum": "düşen ivme"
+      },
+      {
+        "gosterge": "ADX (14)",
+        "deger": 25.2279,
+        "yorum": "güçlü trend (aşağı)"
+      },
+      {
+        "gosterge": "SMA50 / SMA200",
+        "deger": -0.0797,
+        "yorum": "ölüm kesişimi bölgesi"
+      },
+      {
+        "gosterge": "Bollinger konumu",
+        "deger": 0.2909,
+        "yorum": "bant içi"
+      },
+      {
+        "gosterge": "ATR / fiyat",
+        "deger": 0.0352,
+        "yorum": "normal oynaklık"
+      }
+    ],
+    "temel": {
+      "donem": "2026-09-30",
+      "kullanilabilir_tarih": "2026-11-19",
+      "fk": 6.62,
+      "pd_dd": 0.33,
+      "roe": 0.0499,
+      "kar_buyume": 5.0,
+      "satis_buyume": -0.0101,
+      "piyasa_degeri": 25950315517.0
+    }
+  }
+}

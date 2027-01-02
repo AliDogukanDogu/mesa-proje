@@ -1,0 +1,83 @@
+{
+  "sayac": {
+    "sharpe": {
+      "dogru": 8,
+      "toplam": 14
+    },
+    "kar_faktoru": {
+      "dogru": 10,
+      "toplam": 14
+    },
+    "isabet": {
+      "dogru": 5,
+      "toplam": 13
+    },
+    "rastgele_yuzdelik": {
+      "dogru": 2,
+      "toplam": 6
+    },
+    "max_dusus": {
+      "dogru": 9,
+      "toplam": 11
+    },
+    "istikrar": {
+      "dogru": 7,
+      "toplam": 13
+    },
+    "toplam_getiri": {
+      "dogru": 5,
+      "toplam": 14
+    }
+  },
+  "gecmis": [
+    {
+      "agirliklar": {
+        "sharpe": 1.0,
+        "kar_faktoru": 1.0,
+        "isabet": 1.0,
+        "rastgele_yuzdelik": 1.0,
+        "max_dusus": 1.0,
+        "istikrar": 1.0,
+        "toplam_getiri": 1.0
+      }
+    },
+    {
+      "agirliklar": {
+        "sharpe": 1.0,
+        "kar_faktoru": 1.0,
+        "isabet": 1.0,
+        "rastgele_yuzdelik": 1.0,
+        "max_dusus": 1.0,
+        "istikrar": 1.0,
+        "toplam_getiri": 1.0
+      }
+    },
+    {
+      "agirliklar": {
+        "sharpe": 1.0208,
+        "kar_faktoru": 1.276,
+        "isabet": 0.7656,
+        "rastgele_yuzdelik": 0.875,
+        "max_dusus": 1.5312,
+        "istikrar": 1.0208,
+        "toplam_getiri": 0.5104
+      }
+    },
+    {
+      "agirliklar": {
+        "sharpe": 1.0635,
+        "kar_faktoru": 1.2998,
+        "isabet": 0.7562,
+        "rastgele_yuzdelik": 0.709,
+        "max_dusus": 1.4543,
+        "istikrar": 1.0083,
+        "toplam_getiri": 0.709
+      }
+    }
+  ],
+  "islenen_haftalar": [
+    "2026-12-16",
+    "2026-12-18",
+    "2026-12-19"
+  ]
+}

@@ -1,0 +1,42 @@
+[
+  {
+    "tarih": "2026-12-16",
+    "olay": "yeni_sampiyon",
+    "yeni": "g-20261216041655-55d305",
+    "eski": "taban",
+    "bilesik": 1.5886,
+    "aciklama": "degerlendirme.istikrar_oran: 0.5 -> 0.5401; degerlendirme.ufuk: 5 -> 10; sinyal.zarar_kes_atr: 2.0 -> 2.4227"
+  },
+  {
+    "tarih": "2026-12-18",
+    "olay": "yeni_sampiyon",
+    "yeni": "g-20261218223930-54b11d",
+    "eski": "g-20261216041655-55d305",
+    "bilesik": 1.8222,
+    "aciklama": "evrene eklenen: EKGYO, KRDMD"
+  },
+  {
+    "tarih": "2026-12-19",
+    "olay": "yeni_sampiyon",
+    "yeni": "g-20261219152125-3f4789",
+    "eski": "g-20261218223930-54b11d",
+    "bilesik": 0.7362,
+    "aciklama": "sinyal.tuzak_z: -1.0 -> -1.209; sinyal.uyum_min: 0.6 -> 0.6564"
+  },
+  {
+    "tarih": "2026-12-26",
+    "olay": "yeni_sampiyon",
+    "yeni": "g-20261226161644-86dfc6",
+    "eski": "g-20261219152125-3f4789",
+    "bilesik": 0.6437,
+    "aciklama": "yeni degisken: f_oynaklik_sikismasi = zskor(oran(yuksek - dusuk, kapanis), 40) | f_doviz_bazli_rsi = rsi(oran(kapanis, usdtry), 14)"
+  },
+  {
+    "tarih": "2027-01-02",
+    "olay": "yeni_sampiyon",
+    "yeni": "g-20270102165113-d0ce63",
+    "eski": "g-20261226161644-86dfc6",
+    "bilesik": 1.7209,
+    "aciklama": "agirlik.tek_grup_max: 0.35 -> 0.2656; degerlendirme.q_esik: 0.01 -> 0.005; degerlendirme.ic_esik: 0.03 -> 0.0407"
+  }
+]
